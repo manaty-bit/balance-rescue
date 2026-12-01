@@ -1388,7 +1388,7 @@ body > footer a { color: var(--green); }
     }
     start();
   }
-  document.querySelector('[data-ml-app-home]').addEventListener('click',()=>{if(dropping)return;if(challengeRun?.active){finishChallenge();return}selectStage(0);window.scrollTo(0,0)});
+  document.querySelector('[data-ml-app-home]').addEventListener('click',()=>{if(dropping)return;if(challengeRun?.active){finishChallenge();if($('recordDialog').open)$('recordDialog').close()}selectStage(0);window.scrollTo(0,0)});
   $('stage').onclick=event=>{
     const button=event.target.closest('button[data-stage]');
     if(button&&Number(button.dataset.stage)!==stage)selectStage(Number(button.dataset.stage));
