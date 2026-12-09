@@ -78,10 +78,12 @@ function next(){if(!bag.length)refill();question=bag.pop();lastKey=question.key;
 function solutions(q){
  const {a,b,c,d,s,group}=q, steps=[];
  if(group)steps.push([0,eq(a,b,c,d,s)]);
- if(s!==1)steps.push([1,eq(a,b,c,d)]);
- if(c)steps.push([2,eq(a-c,b,0,d)]);
- if(b)steps.push([3,eq(a-c,0,0,d-b)]);
- steps.push([4,'x = '+fmt(...q.solution)]);
+ if(s!==1)steps.push([1,eq(a,b,c,d),'('+term(a,b,s,q.style)+') × '+s+' = ('+term(c,d,s,q.style)+') × '+s]);
+ if(c){const suffix=(c>0?' - ':' + ')+term(abs(c),0);steps.push([2,eq(a-c,b,0,d),term(a,b)+suffix+' = '+term(c,d)+suffix]);}
+ if(b){const suffix=(b>0?' - ':' + ')+abs(b);steps.push([3,eq(a-c,0,0,d-b),term(a-c,b)+suffix+' = '+d+suffix]);}
+ const k=a-c;
+ if(k!==1){const divisor=k<0?'('+k+')':String(k);steps.push([4,'x = '+fmt(...q.solution),term(k,0)+' ÷ '+divisor+' = '+(d-b)+' ÷ '+divisor]);}
+ if(!steps.length)steps.push([4,'x = '+fmt(...q.solution)]);
  return steps;
 }
 const nav=el('div',undefined,'br2-nav');nav.setAttribute('role','group');
@@ -98,12 +100,12 @@ const keypad=el('div',undefined,'br2-keypad');for(const key of ['7','8','9','4',
  const btn=el('button',key);btn.type='button';btn.dataset.key=key;keypad.append(btn);
  btn.onclick=()=>{if(answered)return;let v=input.value;if(key==='C')v='';else if(key==='⌫')v=v.slice(0,-1);else if(key==='−')v=v.startsWith('-')||v.startsWith('−')?v.slice(1):'-'+v;else v+=key;input.value=v.slice(0,32);};
 }
-const actions=el('div',undefined,'br2-actions'),check=el('button',undefined,'primary'),reveal=el('button'),nextBtn=el('button',undefined,'primary');
-check.type='submit';reveal.type=nextBtn.type='button';actions.append(check,reveal,nextBtn);
+const actions=el('div',undefined,'br2-actions'),check=el('button',undefined,'primary'),reveal=el('button'),nextBtn=el('button',undefined,'primary'),viewResults=el('button');
+check.type='submit';reveal.type=nextBtn.type=viewResults.type='button';actions.append(check,reveal,nextBtn,viewResults);
 const feedback=el('p',undefined,'br2-feedback');feedback.setAttribute('role','status');const explanation=el('div',undefined,'br2-explain');explanation.hidden=true;
 form.append(answerLabel,inputRow,help,keypad,actions,feedback,explanation);work.append(topic,prompt,display,form);
 const statsTitle=el('h2'),metrics=el('div',undefined,'br2-metrics'),table=el('table',undefined,'br2-table'),totalInfo=el('p',undefined,'br2-muted'),save=el('button'),clear=el('button'),privacy=el('p',undefined,'br2-muted'),skip=el('p',undefined,'br2-muted');
-save.type=clear.type='button';stats.append(statsTitle,metrics,table,totalInfo,save,clear,privacy,skip);layout.append(work,stats);panel.append(header,intro,layout);
+statsTitle.tabIndex=-1;viewResults.onclick=()=>{statsTitle.focus({preventScroll:true});stats.scrollIntoView({block:'start',behavior:'instant'});};save.type=clear.type='button';stats.append(statsTitle,metrics,table,totalInfo,save,clear,privacy,skip);layout.append(work,stats);panel.append(header,intro,layout);
 function pct(n,c){return n?Math.round(c/n*100)+'%':w().none;}
 function sum(list){return list.reduce((a,v)=>({n:a.n+v.n,c:a.c+v.c}),{n:0,c:0});}
 function renderStats(){
@@ -118,7 +120,7 @@ function renderQuestion(){
  topic.textContent=w().topic[question.t];display.replaceChildren(formula(question.display));input.disabled=answered;keypad.querySelectorAll('button').forEach(b=>b.disabled=answered);
  check.hidden=answered;reveal.hidden=answered;nextBtn.hidden=!answered;explanation.hidden=!answered;feedback.textContent=outcome?w()[outcome]:'';
  feedback.dataset.outcome=outcome;
- if(answered){explanation.replaceChildren();for(const [i,expr] of solutions(question)){const item=el('div',undefined,'br2-step');item.append(el('p',w().steps[i]),formula(expr));explanation.append(item);}explanation.append(el('p',w().verify));}
+ if(answered){explanation.replaceChildren();for(const [i,expr,operation] of solutions(question)){const item=el('div',undefined,'br2-step');item.append(el('p',w().steps[i]));if(operation)item.append(formula(operation));item.append(formula(expr));explanation.append(item);}const [n,d]=question.solution;const left=fmt(question.a*n+question.b*d,question.s*d),right=fmt(question.c*n+question.d*d,question.s*d);explanation.append(el('p',w().verify),formula(left+' = '+right));}
  else explanation.replaceChildren();
  renderStats();
 }
@@ -142,7 +144,7 @@ save.onclick=()=>{
 };
 let active=false,theme='fun';
 try{if(localStorage.getItem('balance-rescue-theme-v2')==='simple')theme='simple';}catch{}
-function updateTheme(){document.body.dataset.br2Theme=theme;themeBtn.textContent=theme==='fun'?'FUN':'SIMPLE';themeBtn.setAttribute('aria-label',lang()==='ja'?'表示テーマ '+themeBtn.textContent:'Display theme '+themeBtn.textContent);}
+function updateTheme(){document.body.dataset.br2Theme=theme;themeBtn.textContent=theme==='fun'?'FUN':'SIMPLE';themeBtn.setAttribute('aria-label',lang()==='ja'?'表示テーマ '+themeBtn.textContent+'（切り替え）':'Display theme '+themeBtn.textContent+' (toggle)');themeBtn.setAttribute('aria-pressed',String(theme==='fun'));}
 themeBtn.onclick=()=>{theme=theme==='fun'?'simple':'fun';try{localStorage.setItem('balance-rescue-theme-v2',theme);}catch{}updateTheme();};
 function toggle(nextMode){
  if(nextMode&&($('dropMode').disabled||$('quizMode').disabled))return;
@@ -155,7 +157,7 @@ document.querySelector('[data-ml-app-home]').addEventListener('click',()=>toggle
 function translate(){
  const t=w();learnBtn.textContent=t.learn;practiceBtn.textContent=t.practice;nav.setAttribute('aria-label',t.learnModes);selectLabel.textContent=t.select;
  select.replaceChildren(...[t.all,...t.topic].map((v,i)=>{const opt=el('option',v);opt.value=String(i-1);return opt;}));select.value=String(filter);
- intro.textContent=t.intro;prompt.textContent=t.question;answerLabel.textContent=t.answer;help.textContent=t.inputHelp;check.textContent=t.check;reveal.textContent=t.reveal;nextBtn.textContent=t.next;statsTitle.textContent=t.result;save.textContent=t.save;clear.textContent=t.clear;privacy.textContent=t.privacy;skip.textContent=t.skip;
+ intro.textContent=t.intro;prompt.textContent=t.question;answerLabel.textContent=t.answer;help.textContent=t.inputHelp;check.textContent=t.check;reveal.textContent=t.reveal;nextBtn.textContent=t.next;statsTitle.textContent=t.result;viewResults.textContent=lang()==='ja'?'結果を見る':'View results';save.textContent=t.save;clear.textContent=t.clear;privacy.textContent=t.privacy;skip.textContent=t.skip;
  updateTheme();renderQuestion();renderStats();
 }
 $('language').addEventListener('click',translate);
