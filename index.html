@@ -738,6 +738,13 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
 .top-navigation .stage-buttons [data-stage="6"][aria-current]{background:var(--green);color:white}
 @media(max-width:580px){.board-top{flex-wrap:wrap}#mission{white-space:normal}}
 </style>
+<style>
+.br2-answer-preview>math,.br2-answer-preview .fraction-digit{font-size:1.75rem;line-height:1.1}
+.free-blank .fraction-digit,.free-blank>math{font-size:1.15rem;line-height:1.1}
+.free-blank .fraction-cell{grid-template-columns:1fr;gap:1px;padding:3px}
+.free-blank .fraction-cell[data-active=true]{padding:2px}
+.free-blank .fraction-label{text-align:center}
+</style>
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><button id="language" type="button" lang="en">EN</button></header>
