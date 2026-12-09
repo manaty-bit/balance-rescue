@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>てんびんレスキュー | MANATY LAB</title>
+<title>BALANCE LAB | MANATY LAB</title>
 <style>
 @font-face {
   font-family: "Latin Modern Math";
@@ -442,17 +442,133 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
 @media(max-width:600px){body>header{padding-block:5px 4px}body>header .brand{gap:7px}body>header .ml-portal-link{min-width:36px;min-height:30px}body>header .ml-brand-symbol{width:34px;height:22px}body>header .brand-mark{display:none}}
 @media(min-width:900px) and (max-height:790px){body>header{padding-block:5px 3px}.top-navigation .intro p{margin-top:2px}}
 </style>
+<style id="balance-rescue-v2">
+.br2-nav{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.br2-nav button{min-width:86px}
+.br2-nav button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.br2-nav button:last-child{margin-left:auto;min-width:84px;font-size:.78rem;letter-spacing:.06em}
+.br2-practice .top-navigation :is(.toolbar,.stage-nav,.intro p),.br2-practice #practiceGuide,.br2-practice .play-layout{display:none!important}
+.br2-panel{display:grid;gap:10px}
+.br2-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.br2-header label{font-weight:750;font-size:.88rem}
+.br2-header select{max-width:100%;min-width:min(220px,100%)}
+.br2-layout{display:grid;gap:12px;align-items:start;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.br2-work,.br2-stats{display:grid;gap:9px}
+.br2-topic{color:var(--green);font-size:.85rem;font-weight:750}
+.br2-equation{font:400 clamp(1.7rem,4vw,3rem)/1.45 var(--math-display);background:#e8f2e8;border:1px solid var(--line);border-radius:13px;padding:16px 8px;text-align:center;overflow-x:auto;max-width:100%;min-width:0}
+.br2-panel math{font-family:var(--math-display);font-size:inherit}
+.br2-form{display:grid;gap:7px}
+.br2-input-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;font-size:1.5rem}
+.br2-input-row input{width:100%;font:400 1.35rem/1.4 var(--math-display);min-height:48px}
+.br2-keypad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:420px}
+.br2-keypad button{min-height:44px;padding:2px;font-size:1.08rem}
+.br2-actions{display:flex;gap:6px;flex-wrap:wrap}.br2-actions button{flex:1 1 120px}
+.br2-muted{font-size:.8rem;color:var(--muted)}
+.br2-feedback{font-weight:750;min-height:1.5em;color:var(--green)}
+.br2-feedback[data-outcome=incorrect],.br2-feedback[data-outcome=invalid]{color:#9a3627}
+.br2-explain{display:grid;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.br2-step{display:grid;gap:3px;border-bottom:1px solid var(--line);padding:6px 0}
+.br2-step p{font-size:.87rem;color:var(--muted)}
+.br2-step math{font-size:1.35rem;max-width:100%}
+.br2-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.br2-metrics>div{padding:8px 4px;background:#e8f2e8;border-radius:8px;display:grid;gap:3px;text-align:center}
+.br2-metrics span{font-size:.75rem;color:var(--muted)}
+.br2-metrics strong{font-size:1rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.br2-table{width:100%;border-collapse:collapse;font-size:.83rem;table-layout:fixed}
+.br2-table th,.br2-table td{border-bottom:1px solid var(--line);padding:8px 3px;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.br2-table th:first-child{width:53%;text-align:left;font-weight:600}
+body[data-br2-theme=simple][data-mode=drop] .board{color:var(--ink);background:#fffef8;border-color:var(--line);box-shadow:none;--rail:#3e846d;--landing:#12654f;--impact:#12654f}
+body[data-br2-theme=simple] .board::before{display:none}
+body[data-br2-theme=simple] .card,body[data-br2-theme=simple] .token{box-shadow:none}
+body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metrics>div{background:#fff}
+@media(min-width:980px){
+ .top-navigation{grid-template-areas:"intro stages" "learning stages" "toolbar stages"}
+ .br2-nav{grid-area:learning;margin:0}
+ .br2-practice .top-navigation{grid-template-columns:1fr;grid-template-areas:"intro" "learning"}
+ .br2-keypad{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none}
+}
+@media(max-width:849px){.br2-layout{grid-template-columns:1fr}.br2-keypad{grid-template-columns:repeat(5,minmax(0,1fr));max-width:none}}
+@media(max-width:570px){.operation-options{grid-template-columns:repeat(2,minmax(0,1fr))}.br2-nav{margin-bottom:5px}.br2-nav button{min-width:68px}.br2-equation{padding:8px 4px}.br2-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.br2-header select{flex:1;min-width:0}.br2-keypad button{min-width:0}.br2-panel .panel{padding:10px}}
+</style>
+<style id="balance-rescue-v21">
+/* Equal-size pans and bottom-supported, centred rows of tokens. */
+.pans{gap:clamp(8px,2.5vw,26px);align-items:stretch}
+.pan-side{grid-template-rows:auto minmax(0,1fr)}
+.pan,[data-mode=drop] .pan,[data-mode=quiz] .board .pan{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-height:clamp(100px,12vw,134px);padding:5px 3px 4px;container-type:inline-size}
+.pan-row{display:flex;align-items:flex-end;justify-content:center;gap:5px;width:100%;min-width:0}
+.pan-row .token,[data-mode=drop] .pan-row .token:not(.group-token){min-width:0;width:clamp(24px,18cqw,48px);min-height:0;height:clamp(28px,18cqw,48px);padding:2px;font:400 clamp(1rem,4.7cqw,1.45rem)/1.15 var(--math-display);border-radius:7px;box-shadow:inset 0 -2px #63471c24}
+.pan-row .token[data-bundle], [data-mode=drop] .pan-row .token[data-bundle]{width:auto;min-width:clamp(24px,18cqw,48px);max-width:100%;padding-inline:7px;overflow-wrap:anywhere}
+.pan-row .token[data-bundle] .token-value{max-width:100%}
+.pan[data-group=true]{flex-direction:row;align-items:flex-end;justify-content:center;flex-wrap:wrap}
+.pan-label{margin-bottom:3px}
+.scale::before{left:25%;right:25%}
+.board[data-practice-drop=true] .pans{margin-top:clamp(38px,7vh,75px)}
+.board[data-cleared=true] .pans{margin-top:18px}
+.stage-buttons{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:5px}
+.stage-buttons button{display:grid;gap:2px;align-content:center;text-align:center;padding:5px 3px;min-height:54px;line-height:1.2}
+.stage-buttons .stage-no{font-size:.73rem;font-weight:800;opacity:.8}
+.stage-buttons .stage-short{font-size:.76rem;font-weight:750;overflow-wrap:anywhere}
+.stage-buttons [aria-current=step] .stage-no{opacity:1}
+.top-navigation #stageName{font-size:.85rem;line-height:1.35}
+#guidedQuiz{display:grid;gap:8px;margin-bottom:8px}
+.guide-kicker{font-size:.78rem;color:var(--green);font-weight:800}
+.guide-current{font:400 1.45rem/1.5 var(--math-display);padding:8px 4px;background:#edf4ed;border-radius:9px;text-align:center;overflow-wrap:anywhere}
+.guide-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.guide-choices button{min-height:50px;font:400 1.25rem/1.4 var(--math-display);padding:6px 4px;overflow-wrap:anywhere}
+.guide-choices button[data-wrong=true]{border-color:#b94b40;color:#9a3627;background:#fff0eb}
+.guide-message{font-size:.88rem;color:#9a3627;min-height:1.35em}
+[data-mode=quiz] .quiz-action{display:none!important}
+@media(min-width:980px){.top-navigation .stage-nav{width:min(100%,570px);padding:8px 10px}.top-navigation .stage-buttons button{min-height:50px;padding:5px 3px}.top-navigation .stage-buttons .stage-short{font-size:.78rem}}
+@media(max-width:570px){.stage-nav{grid-template-columns:1fr}.stage-buttons{grid-column:1;grid-row:2}#stageName{grid-column:1;grid-row:3}.stage-buttons button{min-height:45px}.stage-buttons .stage-short{font-size:.72rem}.pan,[data-mode=drop] .pan,[data-mode=quiz] .board .pan{min-height:83px;gap:3px}.pan-row{gap:3px}.board[data-practice-drop=true] .pans{margin-top:36px}.guide-choices button{font-size:1.1rem}}
+</style>
+<style id="balance-rescue-keypad-v21">
+.br2-keypad{grid-template-columns:repeat(4,minmax(0,1fr));max-width:480px;width:100%;margin-inline:auto}
+.br2-keypad button{min-height:48px}
+.br2-input-row input{grid-column:2;grid-row:1;color:transparent;caret-color:transparent;min-height:60px}
+.br2-answer-preview{grid-column:2;grid-row:1;pointer-events:none;padding:5px 13px;text-align:center;color:var(--ink);font:400 1.55rem/1.2 var(--math-display)}
+.br2-answer-preview math{font-size:1.28rem}
+.br2-nav button{white-space:nowrap}
+@media(max-width:570px){.br2-keypad{max-width:none}.br2-keypad button{min-height:46px}.br2-nav button{padding-inline:8px}}
+</style>
+<style id="balance-lab-free">
+.free-operations{display:grid;gap:5px;margin-top:6px}
+.free-operations button{display:grid;grid-template-columns:minmax(72px,1fr) minmax(70px,1.25fr) minmax(68px,1fr);align-items:center;gap:5px;min-height:45px;padding:4px 8px;text-align:left;font-size:.91rem}
+.free-operations button[aria-pressed=true]{background:#e4f2e7;border:2px solid var(--green);padding:3px 7px;color:var(--green)}
+.free-blank{background:#fff;border:1px solid #b5c9be;min-height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:400 1.28rem/1.3 var(--math-display);overflow-wrap:anywhere;text-align:center}
+.free-blank math{font-family:var(--math-display)}
+.free-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.free-keys button{min-height:42px;padding:3px;font-size:1.05rem}
+.free-keys button[data-key=x]{font-family:var(--math-display);font-size:1.25rem}
+.free-keys button[aria-pressed=true]{background:#d8f0df;border-color:var(--green)}
+#drop{min-height:45px}
+@media(min-width:850px){.free-operations{grid-template-columns:repeat(2,minmax(0,1fr))}.free-operations button{grid-template-columns:auto minmax(46px,1fr) auto;font-size:clamp(.72rem,1.12vw,.92rem);gap:4px}.free-blank{min-height:34px}.free-keys{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:570px){.free-operations button{min-height:44px}.free-keys button{min-height:44px}.board[data-practice-drop=true] .pans{margin-top:38px}}
+</style>
+<style>
+/* Keep operation language legible on narrow control columns. */
+@media(min-width:850px) and (max-width:1199px){.free-operations{grid-template-columns:1fr}.free-operations button{grid-template-columns:minmax(72px,1fr) minmax(65px,1.25fr) minmax(68px,1fr);font-size:.9rem}.free-keys{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.free-blank:has(math){min-height:43px}
+.free-blank math{font-size:1.1em}
+@media(prefers-reduced-motion:no-preference){
+  .board[data-transform=multiply] .pan-row .token{animation:bl-grow .46s ease both}
+  .board[data-transform=divide] .pan-row .token{animation:bl-divide .46s ease both}
+  .board .pan-row .token.term-cancel{animation:bl-cancel .46s ease both}
+}
+@keyframes bl-grow{50%{transform:scale(1.14);filter:brightness(1.16)}}
+@keyframes bl-divide{50%{transform:scale(.77);opacity:.7}}
+@keyframes bl-cancel{40%{opacity:.8;filter:brightness(1.25)}100%{opacity:0;transform:scale(.6)}}
+</style>
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><button id="language" type="button" lang="en">EN</button></header>
 <main>
 <div class="top-navigation">
 <div class="intro">
- <div><h1 data-label="title" role="button" tabindex="0" data-ml-app-home aria-label="アプリのホーム画面へ / App home" title="アプリのホーム画面へ">てんびんレスキュー</h1><p data-label="intro">カードを両皿に落として、左に x、右に数だけ残そう。</p></div>
+ <div><h1 data-label="title" role="button" tabindex="0" data-ml-app-home aria-label="アプリのホーム画面へ / App home" title="アプリのホーム画面へ">BALANCE LAB</h1><p data-label="intro">等式の性質で、式を操る。両辺に同じ操作をしよう。</p></div>
 </div>
 <div class="toolbar">
 <div class="mode-tabs" role="group" aria-label="遊び方">
- <button id="dropMode" type="button" data-label="dropMode" aria-pressed="true">落ちゲー版</button>
+ <button id="dropMode" type="button" data-label="dropMode" aria-pressed="true">てんびん操作</button>
  <button id="quizMode" type="button" data-label="quizMode" aria-pressed="false">クイズ版</button>
 </div>
 <div class="session-tools">
@@ -488,7 +604,7 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
  <div class="scale" aria-hidden="true"><div class="hangers"></div></div>
 </section>
 <section class="panel shape-panel" aria-labelledby="shapeTitle">
- <h2 id="shapeTitle" data-label="shapeTitle">知っている形にしよう</h2>
+ <h2 id="shapeTitle" data-label="shapeTitle">式の変形を振り返ろう</h2>
  <div id="shapes" class="shapes" aria-hidden="true"></div>
  <p id="shapeStatus" class="shape-status" aria-live="polite"></p>
 </section>
@@ -505,10 +621,11 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
   </div>
  </div>
  <div id="dropControls" class="drop-controls" hidden>
- <div><strong data-label="chooseCard">落とすカードを選ぶ</strong><div class="cards" id="cards"></div></div>
+ <div><strong data-label="chooseCard">両辺に行う操作を決めよう</strong><div class="free-operations" id="cards" role="group"></div></div><div id="freeKeys" class="free-keys" role="group"></div>
  <div class="drop-action"><button type="button" class="primary" id="drop" data-label="drop" aria-describedby="dropPreview" disabled>両皿に落とす ↓</button></div>
  <p id="dropPreview" role="status"></p>
 </div>
+<section id="guidedQuiz" aria-label="Guided quiz" hidden></section>
 <form class="controls" id="controls">
   <div class="quiz-action quiz-inputs" hidden>
   <fieldset id="operation" class="quiz-action quiz-operations" hidden>
@@ -586,6 +703,25 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     {side:'left', multiplier:3, inside:-2, outerX:0, outerNumber:0, other:[0,2]},
     {side:'left', multiplier:-2, inside:1, outerX:0, outerNumber:0, other:[0,7]}
   ];
+  // Stable, bounded question bank. Vary signs, coefficient size, position of
+  // constants, and the location of the bracketed expression.
+  let bankSeed=20261209;
+  function rand(n){bankSeed=(Math.imul(bankSeed,1664525)+1013904223)>>>0;return Math.floor(bankSeed/4294967296*n);}
+  const pick=a=>a[rand(a.length)];
+  const signed=(max)=>pick([-1,1])*(1+rand(max));
+  function smallGcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1;}
+  const stateKey=s=>{const scale=s[4]??1,g=[...s.slice(0,4),scale].reduce(smallGcd);return [...s.slice(0,4),scale].map(v=>v/g).join(',');};
+  const groupKeys=new Set(groups.map(g=>JSON.stringify(g)));
+  while(groups.length<72){
+    const k=pick([-4,-3,-2,2,3,4]),inside=signed(5),side=pick(['left','right']);
+    const outerX=rand(3)===0?signed(4):0,outerNumber=rand(2)?signed(6):0;
+    const a=outerX+k,b=outerNumber+k*inside,c=rand(2)?signed(4):0;
+    if(a===c)continue;
+    const v=signed(7),d=b+(a-c)*v;
+    if(Math.abs(d)>45)continue;
+    const g={side,multiplier:k,inside,outerX,outerNumber,other:[c,d]};
+    const key=JSON.stringify(g);if(groupKeys.has(key))continue;groupKeys.add(key);groups.push(g);
+  }
   const grouped = groups.map(({side,multiplier,inside,outerX,outerNumber,other},i)=>{
     const expanded=[outerX+multiplier,outerNumber+multiplier*inside];
     const sides=side==='left'?[...expanded,...other]:[...other,...expanded];
@@ -609,6 +745,36 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     grouped
   ];
   // Four signed integer numerators and an optional common denominator.
+  for(let level=0;level<5;level++){
+    const seen=new Set(levels[level].map(stateKey));
+    let guard=0;
+    while(levels[level].length<72&&guard++<15000){
+      const v=signed(9),b=signed(9),a=pick([-6,-5,-4,-3,-2,2,3,4,5,6]),c=pick([-4,-3,-2,-1,1,2,3,4]);
+      let state;
+      if(level===0)state=[1,b,0,v+b];
+      else if(level===1){
+        const constant=rand(3)===0?0:b;
+        const rhs=rand(3)===0?signed(17):a*v;
+        state=[a,constant,0,rhs+constant];
+      }else if(level===2){if(a===c)continue;const constant=rand(4)===0?0:b;state=[a,constant,c,constant+(a-c)*v];}
+      else if(level===3){
+        const left=pick([-9,-8,-7,-6,-5,-4,-3,-2,1,2,3,4,5,6,7,8,9]),right=rand(3)===0?c:0;
+        if(left===right)continue;
+        const scale=10,constant=rand(4)===0?0:b;
+        state=[left,constant,right,constant+(left-right)*v,scale];
+      }else{
+        const scale=pick([2,3,4,5,6,8,12]),right=rand(3)===0?c:0;
+        if(a===right)continue;
+        const constant=rand(4)===0?0:b;
+        state=[a,constant,right,constant+(a-right)*v,scale];
+      }
+      if(Math.abs(state[3])>65)continue;
+      if(level>=3&&state.slice(0,4).every(n=>n%state[4]===0))continue;
+      const key=stateKey(state);
+      if(seen.has(key))continue;
+      seen.add(key);levels[level].push(state);
+    }
+  }
   const limit = 1_000_000_000n;
   const abs = n => n < 0n ? -n : n;
   function gcd(a,b) {
@@ -617,28 +783,46 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     while(b)[a,b]=[b,a%b];
     return a;
   }
+  function parseOperand(raw){
+    const s=String(raw).trim().replace(/[−－]/g,'-').replace(/[０-９]/g,c=>String(c.charCodeAt(0)-65296)).replace(/／/g,'/').replace(/．/g,'.');
+    if(s.length>32)return null;
+    const f=s.match(/^([+-]?\d{1,9})\/([+-]?\d{1,9})$/),t=s.match(/^([+-]?)(?:(\d{1,9})(?:\.(\d{1,8}))?|\.(\d{1,8}))$/);
+    let pair;
+    if(f)pair=[Number(f[1]),Number(f[2])];
+    else if(t){const dec=t[3]||t[4]||'';pair=[Number((t[2]||'0')+dec)*(t[1]==='-'?-1:1),10**dec.length];}
+    else return null;
+    if(!pair.every(Number.isSafeInteger)||!pair[1])return null;
+    let [p,q]=pair.map(BigInt);if(q<0n){p=-p;q=-q;}const g=gcd(p,q);p/=g;q/=g;
+    return abs(p)<=limit&&q<=limit?[Number(p),Number(q)]:null;
+  }
   function apply(state,operation,amount) {
-    if(groupFor(state))return {error:'openFirst'};
-    if(!Number.isSafeInteger(amount)||Math.abs(amount)>Number(limit))return {error:'invalid'};
-    if(amount===0)return {error:operation==='multiply'||operation==='divide'?'zeroOperation':'unchanged'};
-    let [a,b,c,d,scale=1n]=state.map(BigInt);
-    const n=BigInt(amount), delta=n*scale;
+    const pair=Array.isArray(amount)?amount:[amount,1];
+    if(pair.length!==2||!pair.every(Number.isSafeInteger)||pair.some(v=>Math.abs(v)>Number(limit))||!pair[1])return {error:'invalid'};
+    let [p,q]=pair.map(BigInt);if(q<0n){p=-p;q=-q;}
+    if(p===0n&&(operation==='multiply'||operation==='divide'))return {error:operation==='divide'?'zeroDivide':'zeroMultiply'};
+    let [a,b,c,d,scale=1n]=state.slice(0,5).map(BigInt);
     switch(operation){
-      case 'add': b+=delta; d+=delta; break;
-      case 'subtract': b-=delta; d-=delta; break;
-      case 'addVariable': a+=delta; c+=delta; break;
-      case 'remove': a-=delta; c-=delta; break;
-      case 'multiply': a*=n; b*=n; c*=n; d*=n; break;
-      case 'divide': scale*=n; break;
-      default: return {error:'invalid'};
+      case 'add':case 'subtract':case 'addVariable':case 'remove':{
+        const delta=p*scale*((operation==='subtract'||operation==='remove')?-1n:1n);
+        a*=q;b*=q;c*=q;d*=q;scale*=q;
+        if(operation==='add'||operation==='subtract'){b+=delta;d+=delta;}else{a+=delta;c+=delta;}break;
+      }
+      case 'multiply':a*=p;b*=p;c*=p;d*=p;scale*=q;break;
+      case 'divide':a*=q;b*=q;c*=q;d*=q;scale*=p;break;
+      default:return {error:'invalid'};
     }
     if(scale<0n){a=-a;b=-b;c=-c;d=-d;scale=-scale;}
-    const common=[a,b,c,d].reduce(gcd,scale);
-    const normalized=[a,b,c,d,scale].map(value=>value/common);
+    const common=[a,b,c,d].reduce(gcd,scale),normalized=[a,b,c,d,scale].map(value=>value/common);
     if(normalized.some(value=>abs(value)>limit))return {error:'limit'};
-    const result=(normalized[4]===1n?normalized.slice(0,4):normalized).map(Number);
-    if(result.length===state.length&&result.every((value,index)=>value===state[index]))return {error:'unchanged'};
-    return {state:result};
+    const prev=[...state.slice(0,4),state[4]??1];
+    const oldG=prev.map(BigInt).reduce(gcd);
+    if(normalized.every((value,index)=>value===BigInt(prev[index])/oldG))return {error:'unchanged'};
+    return {state:(normalized[4]===1n?normalized.slice(0,4):normalized).map(Number)};
+  }
+  function directMove([a,b,c,,scale=1]){
+    if(c)return [c>0?'remove':'addVariable',[Math.abs(c),scale]];
+    if(b)return [b>0?'subtract':'add',[Math.abs(b),scale]];
+    return ['divide',[a,scale]];
   }
   function nextMove([a,b,c,,scale=1]) {
     if(scale>1)return ['multiply',scale];
@@ -682,13 +866,13 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     if(!previous||award.total!==previous.total||award.correct>previous.correct)return award;
     return previous;
   }
-  window.BalanceRescue = { levels, apply, cards, nextMove, form, groupFor, expand, stageResult, retainStage, isDetour, puzzleScore };
+  window.BalanceRescue = { levels, apply, parseOperand, directMove, cards, nextMove, form, groupFor, expand, stageResult, retainStage, isDetour, puzzleScore };
 })();
 </script>
 <script>
 (() => {
   'use strict';
-  const {levels,apply,cards,nextMove,form,groupFor,expand,stageResult,retainStage,isDetour,puzzleScore} = window.BalanceRescue;
+  const {levels,apply,parseOperand,directMove,cards,nextMove,form,groupFor,expand,stageResult,retainStage,isDetour,puzzleScore} = window.BalanceRescue;
   const $ = id => document.getElementById(id);
   const words = {
     ja:{
@@ -697,33 +881,33 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
       challengeRules:'整数係数の方程式（分数解もあり）を60秒で何問解けるかな？ ヒントも使えます。延長・減点はなく、解けた問題数が自己ベストになります。',
       clock:(time,score)=>`残り ${time}秒 ｜ ${score}問クリア`,
       records:'学習記録',close:'閉じる',nickname:'賞状に載せる名前（任意）',saveAward:'賞状PNGを保存',
-      graduation:'卒業証明書',clearRecords:'記録を消去',confirmClear:'この端末のてんびんレスキューの記録を消去しますか？',
+      graduation:'卒業証明書',clearRecords:'記録を消去',confirmClear:'この端末のBALANCE LABの記録を消去しますか？',
       gold:'金賞状',silver:'銀賞状',anonymous:'学習者',completion:n=>`全${n}問 修了`,score:(n,total,pct)=>`符号を初回で正解 ${n}/${total}問（${pct}％）`,
       attempts:n=>`挑戦 ${n}回`,bestScore:n=>`60秒チャレンジ自己ベスト ${n}問`,
       challengeResult:n=>`チャレンジ終了！ ${n}問クリア`,
       stageProgress:(n,total)=>`ステージ修了 ${n}/${total}`,
       noRecords:'ステージをクリアすると、記録と賞状が残ります。',
-      saveError:'賞状を保存できませんでした。もう一度お試しください。',unit:'一次方程式',
-      title:'てんびんレスキュー',intro:'両方の皿に同じ操作をして、左に x を1つだけ残そう。',
+      saveError:'賞状を保存できませんでした。もう一度お試しください。',unit:'１次方程式',
+      title:'BALANCE LAB',intro:'等式の性質で、式を操る。',
       leftSide:'左辺',rightSide:'右辺',
-      shapeTitle:'知っている形にしよう',mission:(i,n)=>`問題 ${i} / ${n}`,nextStage:'次のステージ →',again:'最初からもう一度',
+      shapeTitle:'式の変形を振り返ろう',mission:(i,n)=>`問題 ${i} / ${n}`,nextStage:'次のステージ →',again:'最初からもう一度',
       formNames:['x が両辺にある形','x が左辺だけにある形','左辺に x の項だけがある形','左辺が x だけの形'],
       goalNames:['右辺の x をなくすと、前のステージと同じ形。','左辺のおもりをなくすと、x の項だけになる。','両辺を同じ数で割れば、x が1つになる。','x が1つに。最初の式に代入して確かめよう。'],
       reached:(name,goal)=>`${name}になった！ ${goal}`,
       challengeShape:name=>`${name}。次は、どの形にすると解きやすい？`,
       puzzleScore:({seconds,moves,points})=>`スコア ${points}点 ｜ ${seconds}秒・${moves}手`,
       scoreRule:'1,000点から1秒ごとに10点、1手ごとに60点。演出中の時間は含めません。',
-      complex:'あれ？ 複雑になっちゃった！ てんびんは釣り合ったまま。',penalty:n=>`符号ミス ＋${n}手`,
+      complex:'等式は成り立っています。次の操作を考えよう。',penalty:n=>`符号ミス ＋${n}手`,
       familiar:'ここからは前のステージで使った解き方が使えるよ。',
-      personalBest:(n,best)=>`救出！ ${n}枚 ／ 自己ベスト ${best}枚`,
-      quizMode:'クイズ版',dropMode:'落ちゲー版',chooseCard:'落とすカードを選ぶ',drop:'両皿に落とす ↓',
-      dropIntro:'カードを両皿に落として、左に x、右に数だけ残そう。',dropReady:'同じカードが左右の皿に落ちます。',dropSelected:label=>`選んだカード：${label} を両皿へ`,dropFalling:'着地で両辺に同じ操作！',moves:(n,best)=>`使ったカード：${n}枚${best? ' ／ 最少 '+best+'枚':''}`,
+      personalBest:(n,best)=>`解が求まりました！ ${n}回 ／ 自己ベスト ${best}回`,
+      quizMode:'誘導クイズ',dropMode:'てんびん操作',chooseCard:'両辺に行う操作を決めよう',drop:'GO · 両辺に適用',
+      dropIntro:'等式の性質で、式を操る。両辺に同じ操作をしよう。',dropReady:'同じカードが左右の皿に落ちます。',dropSelected:label=>`選んだカード：${label} を両皿へ`,dropFalling:'着地で両辺に同じ操作！',moves:(n,best)=>`操作回数：${n}回${best? ' ／ 最少 '+best+'回':''}`,
       multiply:'同じ数をかける',
       level:'ステージ',stages:['1 · おもりを取り除く','2 · 同じ組に分ける','3 · 両側の x を取り除く','4 · 小数を整数に','5 · 分数を整数に','6 · かっこと符号'],
       quizAddVariable:'文字の項を足す',quizRemoveVariable:'文字の項を引く',quizAdd:'両辺にたす',quizSubtract:'両辺からひく',quizMultiply:'両辺にかける',quizDivide:'両辺をわる',increase:'数を1増やす',decrease:'数を1減らす',operation:'両辺にする操作',amount:'数',apply:'両辺に適用',undo:'1手戻す',hint:'ヒント',next:'次の問題',
       history:'式の変形',terms:'利用条件',initial:'はじめの式',
       add:'おもりを足す',subtract:'おもりを引く',remove:'x を引く',divide:'同じ数で割る',
-      invalid:'整数を入力しよう。',zeroOperation:'0をかけたり、0で割ったりすると同じ解を保てないよ。0以外の数を選ぼう。',toggleSign:'正負の符号を切り替える',addVariable:'x の箱を足す',
+      invalid:'整数・小数・分数を正しく入力しよう。',zeroDivide:'0で割ることはできません。',zeroMultiply:'両辺に0をかけると元の方程式と同じ解を保てません。',zeroOperation:'0をかけたり、0で割ったりすると同じ解を保てないよ。0以外の数を選ぼう。',toggleSign:'正負の符号を切り替える',addVariable:'x の箱を足す',
       chooseSigns:'展開した2つの項の符号を選ぼう',checkSigns:'符号を確かめる',open:'かっこを開く',openDrop:side=>`「ひらく」を${side==='right'?'右':'左'}皿に落とす ↓`,
       openFirst:'先に、かっこの外の数を中の両方の項にかけよう。',openDone:'かっこが外れた！ 知っている形になったね。',
       signX:product=>`x の項に注目。${product} の符号はどちら？`,
@@ -733,7 +917,7 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
       limit:'この盤面で表示できる桁数を超えるよ。別の操作を選ぼう。',unchanged:'この操作では式が変わらないよ。別の操作を選ぼう。',
       explain:{addVariable:n=>`両辺に ${n===1?'x':n+'x'} を足した。`,multiply:n=>`両辺に ${n} をかけた。`,add:n=>`両辺に ${n} を足した。`,subtract:n=>`両辺から ${n} を引いた。`,remove:n=>`両辺から ${n===1?'x':n+'x'} を引いた。`,divide:n=>`両辺を ${n} で割った。`},
       hints:{addVariable:n=>`右辺で正負の x が打ち消し合うように、両辺に ${n===1?'x':n+'x'} を足そう。`,add:n=>`両辺に ${n} を足すと、左辺の負のおもりが打ち消せるよ。`,multiply:n=>`両辺のすべての項に ${n} をかけると整数の式になるよ。`,subtract:n=>`左の皿のおもりを減らすため、両辺から ${n} を引いてみよう。`,remove:n=>`右の x がなくなるように、両辺から ${n===1?'x':n+'x'} を引いてみよう。`,divide:n=>`左の x を1つにするため、両辺を ${n} で割ってみよう。`},
-      success:(n,l,r)=>`救出成功！ x = ${n}。最初の式で確かめると、左辺は ${l}、右辺は ${r}。`,
+      success:(n,l,r)=>`解が求まりました！ x = ${n}。最初の式で確かめると、左辺は ${l}、右辺は ${r}。`,
       ready:'まず、左の皿に x 以外があるか見てみよう。',balance:'てんびん'
     },
     en:{
@@ -742,32 +926,32 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
       challengeRules:'How many equations with integer coefficients (including fractional solutions) can you solve in 60 seconds? Hints are allowed. The clock is fixed and the score counts equations solved.',
       clock:(time,score)=>`${time}s left · ${score} cleared`,
       records:'Learning record',close:'Close',nickname:'Name for the certificate (optional)',saveAward:'Save certificate PNG',
-      graduation:'Graduation certificate',clearRecords:'Clear records',confirmClear:'Clear the Balance Rescue records on this device?',
+      graduation:'Graduation certificate',clearRecords:'Clear records',confirmClear:'Clear the BALANCE LAB records on this device?',
       gold:'Gold award',silver:'Silver award',anonymous:'Learner',completion:n=>`All ${n} problems completed`,score:(n,total,pct)=>`Signs correct on first try: ${n}/${total} (${pct}%)`,
       attempts:n=>`${n} attempts`,bestScore:n=>`60-second personal best: ${n} solved`,
       challengeResult:n=>`Challenge complete! ${n} solved`,stageProgress:(n,total)=>`${n}/${total} stages complete`,
       noRecords:'Clear a stage to add a record and certificate.',
       saveError:'The certificate could not be saved. Please try again.',unit:'Linear equations',
-      title:'Balance Rescue',intro:'Do the same thing to both pans until one x is left on its own.',
+      title:'BALANCE LAB',intro:'Explore equations through equivalent transformations.',
       leftSide:'Left side',rightSide:'Right side',
-      shapeTitle:'Make it a form you know',mission:(i,n)=>`Problem ${i} / ${n}`,nextStage:'Next stage →',again:'Play from the start again',
+      shapeTitle:'Review the equation steps',mission:(i,n)=>`Problem ${i} / ${n}`,nextStage:'Next stage →',again:'Play from the start again',
       formNames:['x on both sides','x on the left only','Only an x term on the left','Just one x on the left'],
       goalNames:['Clear the x boxes on the right to get a form from an earlier stage.','Clear the loose weights on the left to leave only an x term.','Divide both sides by the same number to leave one x.','Now substitute the value into the starting equation.'],
       reached:(name,goal)=>`You reached: ${name}. ${goal}`,
       challengeShape:name=>`${name}. Which form would be easier to solve next?`,
       puzzleScore:({seconds,moves,points})=>`Score ${points} · ${seconds}s · ${moves} moves`,
       scoreRule:'Start with 1,000 points. Each second costs 10 and each move costs 60. Animations are excluded.',
-      complex:'That got more complicated! The pans are still balanced.',penalty:n=>`Sign mistakes: +${n} moves`,
+      complex:'The equation remains equivalent. Think about your next operation.',penalty:n=>`Sign mistakes: +${n} moves`,
       familiar:'Now you can use a move from an earlier stage.',
-      personalBest:(n,best)=>`Rescued! ${n} cards · Best: ${best}`,
-      quizMode:'Quiz',dropMode:'Balance Drop',chooseCard:'Choose a card',drop:'Drop on both pans ↓',
-      dropIntro:'Drop cards onto both pans. Leave one x on the left and a number on the right.',dropReady:'The same card drops onto both pans.',dropSelected:label=>`Selected: ${label} on both pans`,dropFalling:'The same move lands on both sides!',moves:(n,best)=>`Cards used: ${n}${best?' · Best: '+best:''}`,
+      personalBest:(n,best)=>`Solved! ${n} operations · Best: ${best}`,
+      quizMode:'Guided Quiz',dropMode:'Balance',chooseCard:'Choose an operation for both sides',drop:'GO · Apply to both sides',
+      dropIntro:'Explore equation transformations by doing the same operation on both sides.',dropReady:'The same card drops onto both pans.',dropSelected:label=>`Selected: ${label} on both pans`,dropFalling:'The same move lands on both sides!',moves:(n,best)=>`Operations: ${n}${best?' · Best: '+best:''}`,
       multiply:'Multiply by the same number',
       level:'Stage',stages:['1 · Remove weights','2 · Make equal groups','3 · Remove x from both sides','4 · Clear decimals','5 · Clear fractions','6 · Brackets and signs'],
       quizAddVariable:'Add a variable term',quizRemoveVariable:'Subtract a variable term',quizAdd:'Add to both sides',quizSubtract:'Subtract from both sides',quizMultiply:'Multiply both sides',quizDivide:'Divide both sides',increase:'Increase amount by 1',decrease:'Decrease amount by 1',operation:'Operation on both sides',amount:'Amount',apply:'Apply to both sides',undo:'Undo',hint:'Hint',next:'Next problem',
       history:'Equation steps',terms:'Terms of Use',initial:'Starting equation',
       add:'Add weights',subtract:'Subtract weights',remove:'Subtract x boxes',divide:'Divide by the same number',
-      invalid:'Enter an integer.',zeroOperation:'Multiplying by zero loses the original solution, and division by zero is undefined. Choose a nonzero number.',toggleSign:'Change the sign',addVariable:'Add x boxes',
+      invalid:'Enter a valid integer, decimal or fraction.',zeroDivide:'Division by zero is undefined.',zeroMultiply:'Multiplying by zero does not preserve the original solution.',zeroOperation:'Multiplying by zero loses the original solution, and division by zero is undefined. Choose a nonzero number.',toggleSign:'Change the sign',addVariable:'Add x boxes',
       chooseSigns:'Choose the sign of each expanded term',checkSigns:'Check signs',open:'Open the brackets',openDrop:side=>`Drop Open on the ${side} pan ↓`,
       openFirst:'First multiply each term inside the brackets by the number outside.',openDone:'Brackets cleared! This is a form you already know.',
       signX:product=>`Check the x term. What is the sign of ${product}?`,
@@ -777,7 +961,7 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
       limit:'That exceeds the number of digits this board can display. Try another operation.',unchanged:'This operation leaves the equation unchanged. Choose another operation.',
       explain:{addVariable:n=>`Added ${n===1?'x':n+'x'} to both sides.`,multiply:n=>`Multiplied both sides by ${n}.`,add:n=>`Added ${n} to both sides.`,subtract:n=>`Subtracted ${n} from both sides.`,remove:n=>`Subtracted ${n===1?'x':n+'x'} from both sides.`,divide:n=>`Divided both sides by ${n}.`},
       hints:{addVariable:n=>`Add ${n===1?'x':n+'x'} to both sides to cancel the negative x term on the right.`,add:n=>`Add ${n} to both sides to cancel the negative constant on the left.`,multiply:n=>`Multiply every term on both sides by ${n} to get whole numbers.`,subtract:n=>`Try subtracting ${n} from both sides to remove weights from the left pan.`,remove:n=>`Try subtracting ${n===1?'x':n+'x'} from both sides to clear the x boxes on the right.`,divide:n=>`Try dividing both sides by ${n} to leave one x.`},
-      success:(n,l,r)=>`Rescued! x = ${n}. In the starting equation, the left side is ${l} and the right side is ${r}.`,
+      success:(n,l,r)=>`Solved! x = ${n}. In the starting equation, the left side is ${l} and the right side is ${r}.`,
       ready:'Look for anything other than x on the left pan.',balance:'Balance'
     }
   };
@@ -790,8 +974,34 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
   let selectedCard = null, dropping = false, played = 0, shapeGained = false;
   let signs = null, signPenalty = 0, detoured = false;
   let intermediate = null, questionClock = {elapsed:0,since:null};
+  let hintLevel=0, hintState=null;
+  let freeOp='subtract',freeRaw='',freeVariable=false;
+  let guideState=null,guideStep=0,guideMessage='',guideOptions=null;
   const practiceLevel=[[1,1,0,3]];
-  const challengeLevels=levels.slice(0,3).flat();
+  let challengeLevels=[],stageRound=[];
+  const recentKey='balance-lab-stage-recent-v2';
+  let recentStages=Array.from({length:6},()=>[]);
+  try{const data=JSON.parse(localStorage.getItem(recentKey));if(Array.isArray(data)&&data.length===6&&data.every(Array.isArray))recentStages=data.map(a=>a.filter(v=>typeof v==='string').slice(-48));}catch{}
+  function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  function stageId(s){return s.join(',');}
+  function makeRound(i){
+    const pool=levels[i],recent=new Set(recentStages[i]);
+    const fresh=shuffle(pool.filter(s=>!recent.has(stageId(s))));
+    const older=shuffle(pool.filter(s=>recent.has(stageId(s))));
+    const queue=fresh.concat(older),round=[],count=i===5?8:6;
+    const shape=s=>i===5?(()=>{const g=groupFor(s);return [g.side,Math.sign(g.multiplier),Math.sign(g.inside),Boolean(g.outerX),Boolean(g.outerNumber)].join(',');})():[Math.sign(s[0]),Math.sign(s[1]),Math.sign(s[2]),Math.sign(s[3]),s[4]??1].join(',');
+    while(queue.length&&round.length<count){
+      const last=round.at(-1),isFresh=!recent.has(stageId(queue[0]));
+      const index=last?queue.findIndex(s=>(!isFresh||!recent.has(stageId(s)))&&shape(s)!==shape(last)):-1;
+      round.push(queue.splice(index<0?0:index,1)[0]);
+    }
+    return round;
+  }
+  function rememberStage(i,s){
+    if(i<0)return;
+    const id=stageId(s);recentStages[i]=recentStages[i].filter(k=>k!==id).concat(id).slice(-48);
+    try{localStorage.setItem(recentKey,JSON.stringify(recentStages));}catch{}
+  }
   const storageKey='balance-rescue-record-v1';
   const best = new Map();
   let progress=readProgress(), stageAnswers=[], hadError=false, award=null, challengeRun=null, challengeTimer=null;
@@ -805,9 +1015,22 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
   function saveProgress(){
     try{localStorage.setItem(storageKey,JSON.stringify(progress));}catch{}
   }
-  const activeLevel=()=>challengeRun?.active?challengeLevels:stage===-1?practiceLevel:levels[stage];
-  const key = () => stage+':'+problem;
-  const cardLabel = (op,n) => ({add:'+',subtract:'−',addVariable:'+',remove:'−',multiply:'×',divide:'÷'})[op]+(['remove','addVariable'].includes(op)?(n===1?'x':n+'x'):n<0?'(−'+Math.abs(n)+')':n);
+  const activeLevel=()=>challengeRun?.active?challengeLevels:stage===-1?practiceLevel:stageRound;
+  const key = () => stage+':'+stageId(history[0].state);
+  const pairOf=n=>Array.isArray(n)?n:[n,1];
+  function operandText(op,n){
+    let [p,q]=pairOf(n);if(q<0){p=-p;q=-q;}
+    const raw=number(p,q,true);
+    return ['remove','addVariable'].includes(op)?(p===q?'x':p===-q?'−x':raw.includes('/')?'('+raw+')x':raw+'x'):raw;
+  }
+  const cardLabel=(op,n)=>{
+    const symbol={add:'+',subtract:'−',addVariable:'+',remove:'−',multiply:'×',divide:'÷'}[op],raw=operandText(op,n);
+    return symbol+(pairOf(n)[0]<0?'('+raw+')':raw);
+  };
+  function explainOperation(op,n){
+    const value=operandText(op,n);
+    return (language==='ja'?{add:'両辺に '+value+' をたした。',subtract:'両辺から '+value+' をひいた。',addVariable:'両辺に '+value+' をたした。',remove:'両辺から '+value+' をひいた。',multiply:'両辺に '+value+' をかけた。',divide:'両辺を '+value+' で割った。'}:{add:'Added '+value+' to both sides.',subtract:'Subtracted '+value+' from both sides.',addVariable:'Added '+value+' to both sides.',remove:'Subtracted '+value+' from both sides.',multiply:'Multiplied both sides by '+value+'.',divide:'Divided both sides by '+value+'.'})[op];
+  }
   const copy = () => words[language];
   const current = () => history.at(-1).state;
   const solved = state => form(state)===3;
@@ -817,6 +1040,11 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     let a=Math.abs(n),b=scale;
     while(b)[a,b]=[b,a%b];
     return String(n/a).replace('-','−')+'/'+(scale/a);
+  }
+  function verifyValue(a,b,n,d,s){
+    let p=BigInt(a)*BigInt(n)+BigInt(b)*BigInt(d),q=BigInt(s)*BigInt(d);
+    let u=p<0n?-p:p,v=q;while(v)[u,v]=[v,u%v];p/=u;q/=u;
+    return (q===1n?String(p):p+'/'+q).replace('-','−');
   }
   function xTerm(a,scale) {
     if(a===scale)return 'x';
@@ -853,14 +1081,13 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
   function sameOperation(state,operation,amount,compact=false){
     const [a,b,c,d,scale=1]=state;
     const symbol={add:'+',subtract:'−',addVariable:'+',remove:'−',multiply:'×',divide:'÷'}[operation];
-    const rawOperand=operation==='addVariable'||operation==='remove'?xTerm(amount,1):String(amount).replace('-','−');
-    const operand=amount<0?'('+rawOperand+')':rawOperand;
-    const side=(x,n)=>{
-      const expression=term(x,n,scale);
+    const rawOperand=operandText(operation,amount);
+    const operand=pairOf(amount)[0]<0?'('+rawOperand+')':rawOperand;
+    const side=(expression)=>{
       const needsGroup=!compact||symbol==='×'||symbol==='÷';
       return (needsGroup?'('+expression+')':expression)+' '+symbol+' '+operand;
     };
-    return side(a,b)+' = '+side(c,d);
+    return (groupFor(state)?equation(state).split(' = '):[term(a,b,scale),term(c,d,scale)]).map(side).join(' = ');
   }
   function signProduct(group,feedback){
     const signed=n=>'('+(n<0?'−':'+')+Math.abs(n)+')';
@@ -881,13 +1108,15 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     payload.className='group-payload';
     payload.replaceChildren(equationContent(box.slice(openParenthesis)));
     chip.append(equationContent(box.slice(0,openParenthesis)),payload);
+    $(group.side).dataset.group='true';
     $(group.side).replaceChildren(equationContent(before),chip,equationContent(after));
   }
   function pan(id,boxes,weights,scale,forceFraction=false) {
     const nodes=[];
-    function token(label,variable=false,negative=false){
+    function token(label,variable=false,negative=false,bundle=false){
       const node=document.createElement('span');
       node.className='token'+(variable?' variable':'')+(negative?' negative':'');
+      if(bundle)node.dataset.bundle='true';
       const value=document.createElement('span');
       value.className='token-value';
       value.append(equationContent(label));
@@ -895,25 +1124,56 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
       nodes.push(node);
     }
     if(scale>1){
-      // Fractional coefficients and constants retain their exact values.
-      if(boxes)token(xTerm(boxes,scale),true,boxes<0);
-      if(weights)token(number(weights,scale,forceFraction),false,weights<0);
+      if(boxes)token(xTerm(boxes,scale),true,boxes<0,true);
+      if(weights)token(number(weights,scale,forceFraction),false,weights<0,true);
     }else{
-      if(Math.abs(boxes)>8)token(xTerm(boxes,1),true,boxes<0);
+      if(Math.abs(boxes)>4)token(xTerm(boxes,1),true,boxes<0,true);
       else for(let i=0;i<Math.abs(boxes);i++)token(boxes<0?'−x':'x',true,boxes<0);
-      if(Math.abs(weights)>8){
-        token(weights<0?Math.abs(weights)+' × (−1)':weights+' × 1',false,weights<0);
-      }else{
-        for(let i=0;i<Math.abs(weights);i++)token(weights<0?'−1':'1',false,weights<0);
-      }
+      // Large constants retain their exact value as a compact weight. Smaller
+      // constants remain visible as individual unit tiles.
+      if(Math.abs(weights)>8||nodes.length+Math.abs(weights)>8)token(String(weights).replace('-','−'),false,weights<0,true);
+      else for(let i=0;i<Math.abs(weights);i++)token(weights<0?'−1':'1',false,weights<0);
     }
     if(!nodes.length)token('0');
-    $(id).replaceChildren(...nodes);
+    const panNode=$(id);delete panNode.dataset.group;
+    const rows=[];
+    // Put the incomplete row ABOVE the full row, never floating at the bottom.
+    const top=nodes.length>4?nodes.length-4:0;
+    const groups=top?[nodes.slice(0,top),nodes.slice(top)]:[nodes];
+    for(const items of groups){const row=document.createElement('div');row.className='pan-row';row.append(...items);rows.push(row);}
+    panNode.replaceChildren(...rows);
   }
   function hint(state) {
-    if(groupFor(state))return copy().openFirst;
-    const [operation,amount]=nextMove(state);
-    return copy().hints[operation](amount);
+    const group=groupFor(state), ja=language==='ja', level=hintLevel||1;
+    const prefix=(ja?'ヒント ':'Hint ')+level+'/3：';
+    if(group){
+      if(level===1)return prefix+(ja?'かっこの外の数が、中のどの項にかかるか考えよう。':'Which terms inside the brackets does the multiplier act on?');
+      if(level===2)return prefix+copy().openFirst;
+      return prefix+(ja?'類題：−3(x + 2) = −3x − 6。かっこの中の両方の項に −3 をかける。':'Example: −3(x + 2) = −3x − 6. Multiply both terms inside by −3.');
+    }
+    const [operation,amount]=mode==='drop'?directMove(state):nextMove(state);
+    const guidance={
+      multiply:ja?'小数や分数を整数にするには、両辺に何をかけるとよい？':'What can you multiply both sides by to clear decimals or fractions?',
+      remove:ja?'右辺の文字の項を0にするには、両辺にどんな操作をする？':'What operation cancels the variable term on the right?',
+      addVariable:ja?'右辺の負の文字の項を0にするには、両辺にどんな操作をする？':'What operation cancels the negative variable term on the right?',
+      subtract:ja?'左辺の定数項を0にするには、両辺にどんな操作をする？':'How can you cancel the constant on the left?',
+      add:ja?'左辺の負の定数項を0にするには、両辺にどんな操作をする？':'How can you cancel the negative constant on the left?',
+      divide:ja?'x の係数を1にするには、両辺を何で割る？':'What should you divide both sides by to make the coefficient of x equal to one?'
+    };
+    const example={
+      multiply:'0.2x = 0.6 → 2x = 6',
+      remove:'4x = 2x + 6 → 2x = 6',
+      addVariable:'x + 1 = −2x + 7 → 3x + 1 = 7',
+      subtract:'x + 3 = 8 → x = 5',
+      add:'x − 4 = 2 → x = 6',
+      divide:'3x = 7 → x = 7/3'
+    };
+    if(level===1)return prefix+guidance[operation];
+    const value=operandText(operation,amount);
+    const freeAction=ja?({add:'両辺に '+value+' をたしてみよう。',subtract:'両辺から '+value+' をひいてみよう。',addVariable:'両辺に '+value+' をたしてみよう。',remove:'両辺から '+value+' をひいてみよう。',multiply:'両辺に '+value+' をかけてみよう。',divide:'両辺を '+value+' で割ってみよう。'})[operation]:({add:'Try adding '+value+' to both sides.',subtract:'Try subtracting '+value+' from both sides.',addVariable:'Try adding '+value+' to both sides.',remove:'Try subtracting '+value+' from both sides.',multiply:'Try multiplying both sides by '+value+'.',divide:'Try dividing both sides by '+value+'.'})[operation];
+    const action=mode==='drop'?freeAction:copy().hints[operation](amount);
+    if(level===2)return prefix+action;
+    return prefix+(ja?'類題：':'Example: ')+example[operation]+(ja?'。':'. ')+action;
   }
   function renderShape(state) {
     const index=form(state), initial=form(history[0].state), w=copy();
@@ -945,7 +1205,8 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     $('shapes').replaceChildren(...nodes);
     const total=activeLevel().length;
     $('mission').textContent=w.mission(problem+1,total);
-    $('missionDots').replaceChildren(...Array.from({length:total},(_,i)=>{
+    $('missionDots').hidden=Boolean(challengeRun?.active);
+    $('missionDots').replaceChildren(...Array.from({length:challengeRun?.active?0:total},(_,i)=>{
       const dot=document.createElement('span');
       if(i===problem&&index!==3)dot.dataset.current='';
       if(i<problem||(i===problem&&index===3))dot.dataset.complete='';
@@ -953,7 +1214,7 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     }));
     const prompt=stage===2&&index<3&&feedback!=='hint'?w.challengeShape(w.formNames[index]):w.goalNames[index];
     const status=index===-2?w.openFirst:shapeGained&&form(history.at(-2).state)===-2?w.openDone:index===-1?w.scalePrompt:shapeGained&&form(history.at(-2).state)===-1?w.scaleDone:shapeGained?w.reached(w.formNames[index],stage===2&&index<3?w.familiar:w.goalNames[index]):prompt;
-    $('shapeStatus').replaceChildren(equationContent(status));
+    $('shapeStatus').replaceChildren(equationContent(index===-1&&mode==='drop'?(language==='ja'?'分数があっても大丈夫。両辺に同じ操作を続けよう。':'Fractions are fine. Keep applying the same operation to both sides.'):status));
     const last=problem===activeLevel().length-1;
     $('next').textContent=stage===-1?w.practiceDone:challengeRun?.active?w.next:last?(stage===levels.length-1?w.again:w.nextStage):w.next;
     const board=document.querySelector('.board');
@@ -961,37 +1222,68 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     board.dataset.aiming=String(Boolean(selectedCard)&&!dropping);
     board.dataset.practiceDrop=String(mode==='drop'&&!challengeRun?.active);
   }
+  function freeSelection(){
+    let raw=freeRaw;if(freeVariable&&(raw===''||raw==='-'))raw=raw==='-'?'-1':'1';
+    const amount=parseOperand(raw);
+    if(!amount||freeVariable&&['multiply','divide'].includes(freeOp))return null;
+    return [freeVariable?(freeOp==='add'?'addVariable':'remove'):freeOp,amount];
+  }
+  function freeLabel(){
+    const raw=freeRaw.replace(/-/g,'−');
+    if(freeVariable){if(raw===''||raw==='1')return 'x';if(raw==='−'||raw==='−1')return '−x';return (raw.includes('/')?'('+raw+')':raw)+'x';}
+    return raw||'□';
+  }
   function updateDropSelection(){
-    const w=copy();
-    $('drop').disabled=!selectedCard||dropping;
-    $('dropPreview').replaceChildren(equationContent(dropping?w.dropFalling:selectedCard?w.dropSelected(cardLabel(...selectedCard)):w.dropReady));
+    const ja=language==='ja',w=copy();selectedCard=freeSelection();
+    const issue=selectedCard?apply(current(),...selectedCard).error:null;
+    $('drop').disabled=!selectedCard||dropping||Boolean(issue);
+    const invalidDenominator=/\/[+-]?0+$/.test(freeRaw);
+    const prompt=invalidDenominator?(ja?'分母を0にすることはできません。':'A fraction cannot have a zero denominator.'):(ja?'操作を選んで、□に数や文字の項を入力しよう。':'Select an operation, then enter a number or a variable term.');
+    $('dropPreview').replaceChildren(equationContent(dropping?w.dropFalling:issue?w[issue]:selectedCard?w.dropSelected(cardLabel(...selectedCard)):prompt));
+    for(const b of $('cards').querySelectorAll('button')){
+      const active=b.dataset.op===freeOp;b.setAttribute('aria-pressed',String(active));b.disabled=dropping;
+      const blank=b.querySelector('.free-blank');
+      if(active&&freeRaw.includes('/')){
+        const [p,q]=freeRaw.split('/'),ns='http://www.w3.org/1998/Math/MathML';
+        const math=document.createElementNS(ns,'math'),frac=document.createElementNS(ns,'mfrac');
+        for(const v of [p,q]){const row=document.createElementNS(ns,'mrow');if(v.startsWith('-')){const sign=document.createElementNS(ns,'mo');sign.textContent='−';row.append(sign);}const n=document.createElementNS(ns,'mn');n.textContent=v.replace(/^-/,'')||'□';row.append(n);frac.append(row);}
+        math.append(frac);if(freeVariable){const letter=document.createElementNS(ns,'mi');letter.textContent='x';math.append(letter);}blank.replaceChildren(math);
+      }else blank.replaceChildren(equationContent(active?freeLabel():'□'));
+    }
+    for(const b of $('freeKeys').querySelectorAll('button')){
+      b.disabled=dropping||(b.dataset.key==='x'&&['multiply','divide'].includes(freeOp));
+      if(b.dataset.key==='x')b.setAttribute('aria-pressed',String(freeVariable));
+    }
+    document.querySelector('.board').dataset.aiming=String(Boolean(selectedCard)&&!issue&&!dropping);
+  }
+  function freeKey(key){
+    if(dropping||solved(current()))return;
+    if(key==='C'){freeRaw='';freeVariable=false;}
+    else if(key==='⌫'){if(freeVariable)freeVariable=false;else freeRaw=freeRaw.slice(0,-1);}
+    else if(key==='x'){if(!['multiply','divide'].includes(freeOp))freeVariable=!freeVariable;}
+    else if(key==='−'){freeRaw=freeRaw.startsWith('-')?freeRaw.slice(1):'-'+freeRaw;}
+    else if(key==='/'){if(/^-?\d+$/.test(freeRaw))freeRaw+='/';}
+    else if(key==='.'){if(!freeRaw.includes('/')&&!freeRaw.includes('.'))freeRaw+='.';}
+    else if(/^\d$/.test(key)&&freeRaw.length<18)freeRaw+=key;
+    updateDropSelection();
   }
   function renderDrop(done) {
-    const active=mode==='drop'&&!groupFor(current());
-    $('dropControls').hidden=!active||done;
-    $('moveCount').hidden=mode!=='drop';
-    const bestMoves=best.get(key());
-    $('moveCount').textContent=done&&bestMoves?copy().personalBest(played,bestMoves):copy().moves(played,bestMoves);
+    const active=mode==='drop'&&!signs;
+    $('dropControls').hidden=!active||done;$('moveCount').hidden=mode!=='drop';
+    const bestMoves=best.get(key());$('moveCount').textContent=done&&bestMoves?copy().personalBest(played,bestMoves):copy().moves(played,bestMoves);
     if(!active||done)return;
-    const available=cards(current(),played);
-    updateDropSelection();
-    $('cards').replaceChildren(...available.map(([operation,amount])=>{
-      const button=document.createElement('button');
-      button.type='button';
-      button.className='card';
-      button.dataset.card=operation;
-      button.append(equationContent(cardLabel(operation,amount)));
-      button.setAttribute('aria-label',copy().explain[operation](amount));
-      button.setAttribute('aria-pressed',String(selectedCard?.[0]===operation&&selectedCard[1]===amount));
-      button.disabled=dropping;
-      button.onclick=()=>{
-        selectedCard=[operation,amount];
-        for(const other of $('cards').children)other.setAttribute('aria-pressed',String(other===button));
-        updateDropSelection();
-        document.querySelector('.board').dataset.aiming='true';
-      };
-      return button;
+    const ja=language==='ja';
+    const rows=ja?[['add','両辺に','をたす'],['subtract','両辺から','をひく'],['multiply','両辺に','をかける'],['divide','両辺を','で割る']]:[['add','Add','to both sides'],['subtract','Subtract','from both sides'],['multiply','Multiply both sides by',''],['divide','Divide both sides by','']];
+    $('cards').replaceChildren(...rows.map(([op,before,after])=>{
+      const b=document.createElement('button');b.type='button';b.dataset.op=op;
+      const prefix=document.createElement('span'),blank=document.createElement('span'),suffix=document.createElement('span');
+      prefix.textContent=before;blank.className='free-blank';suffix.textContent=after;b.append(prefix,blank,suffix);
+      b.onclick=()=>{freeOp=op;if(['multiply','divide'].includes(op))freeVariable=false;updateDropSelection();};return b;
     }));
+    $('freeKeys').replaceChildren(...['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','x','C'].map(key=>{
+      const b=document.createElement('button');b.type='button';b.dataset.key=key;b.textContent=key==='/'?(ja?'分数':'Fraction'):key;
+      if(key==='x')b.replaceChildren(equationContent('x'));b.onclick=()=>freeKey(key);return b;
+    }));updateDropSelection();
   }
   function renderSigns(group){
     const w=copy();
@@ -1031,7 +1323,7 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     }));
   }
   function syncQuestionClock(){
-    const active=stage>=0&&!challengeRun?.active&&!dropping&&!document.hidden&&
+    const active=stage>=0&&!challengeRun?.active&&!dropping&&!document.hidden&&!document.body.classList.contains('br2-practice')&&
       !$('recordDialog').open&&!$('challengeDialog').open&&!solved(current());
     const now=performance.now();
     if(active){
@@ -1099,6 +1391,7 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     const done=solved(state);
     renderShape(state);
     renderDrop(done);
+    renderGuidedQuiz(state,done,group);
     $('operation').disabled=done;
     $('quizKeypad').disabled=done;
     $('apply').disabled=done;
@@ -1121,7 +1414,7 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     if(challengeActive)updateClock();
     $('undo').disabled=history.length===1||dropping;
     $('next').hidden=!done;
-    const scored=done&&stage>=0&&!challengeActive;
+    const scored=done&&stage>=0&&!challengeActive&&mode==='quiz';
     $('scorePanel').hidden=!scored;
     if(scored)$('puzzleScore').textContent=w.puzzleScore(puzzleScore(questionClock.elapsed,played));
     $('signPenalty').hidden=signPenalty===0;
@@ -1130,7 +1423,7 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     const [pa,pb,pc,pd,originalScale=1]=history[0].state;
     const latest=history.at(-1);
     const signError=group&&(feedback==='signX'||feedback==='signNumber');
-    const feedbackText=signError?w[feedback](signProduct(group,feedback)):done?w.success(number(d,scale,true),number(pa*d+pb*scale,originalScale*scale),number(pc*d+pd*scale,originalScale*scale)):feedback==='hint'?hint(state):feedback==='step'?(history.at(-1).operation==='open'?w.opened:detoured?w.complex:w.explain[history.at(-1).operation](history.at(-1).amount)):w[feedback];
+    const feedbackText=signError?w[feedback](signProduct(group,feedback)):done?w.success(number(d,scale,true),verifyValue(pa,pb,d,scale,originalScale),verifyValue(pc,pd,d,scale,originalScale)):feedback==='hint'?hint(state):feedback==='step'?(history.at(-1).operation==='open'?w.opened:explainOperation(history.at(-1).operation,history.at(-1).amount)+(language==='ja'?' 等式は成り立っています。':' The equation remains equivalent.')):w[feedback];
     $('feedback').replaceChildren(equationContent(feedbackText));
     const applied=latest.operation&&latest.operation!=='open'
       ?sameOperation(history.at(-2).state,latest.operation,latest.amount):'';
@@ -1142,13 +1435,15 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
       const expression=document.createElement('span');
       expression.className='history-equation';
       expression.append(equationContent((before?before+' → ':'')+equation(state)));
-      li.append(expression,' · ',equationContent(operation==='open'?w.opened:operation?w.explain[operation](amount):w.initial));
+      li.append(expression,' · ',equationContent(operation==='open'?w.opened:operation?explainOperation(operation,amount)+(groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':' Expanded brackets and simplified.'):''):w.initial));
       return li;
     }));
     $('history').scrollTop=$('history').scrollHeight;
   }
   function start() {
     history=[{state:activeLevel()[problem]}];
+    if(!challengeRun?.active)rememberStage(stage,history[0].state);
+    guideState=null;guideOptions=null;guideStep=0;
     hadError=false;
     intermediate=null;
     questionClock={elapsed:0,since:null};
@@ -1158,7 +1453,7 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     detoured=false;
     signs=null;
     shapeGained=false;
-    selectedCard=null;
+    selectedCard=null;freeRaw='';freeVariable=false;freeOp='subtract';
     $('amount').value=1;
     replaceAmount=true;
     render();
@@ -1182,8 +1477,60 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
       const stageTitle=index===-1?copy().practice:copy().stages[index];
       button.setAttribute('aria-label',stageTitle);
       button.title=stageTitle;
+      const no=document.createElement('span'),short=document.createElement('span');
+      no.className='stage-no';no.textContent='STAGE '+(index+1);
+      short.className='stage-short';short.textContent=(language==='ja'?['操作の基本','加減','乗除','両辺に文字','小数','分数','かっこ']:['Basics','Add / subtract','Multiply / divide','Variables','Decimals','Fractions','Brackets'])[index+1];
+      button.replaceChildren(no,short);
     }
     render();
+  }
+  function quizPlan(state){
+    const [op,n]=nextMove(state);
+    const correct=apply(state,op,n).state;
+    if(!correct)return null;
+    const same=(a,b)=>equation(a)===equation(b);
+    const ops=[[op,n],[op,n+1],[op,n-1],['add',1],['subtract',1],['multiply',2],['divide',2],['remove',1],['addVariable',1]];
+    const wrongOps=ops.filter(([o,v],i)=>!(o===op&&v===n)&&v!==0&&ops.findIndex(([x,y])=>x===o&&y===v)===i).filter(([o,v])=>{const alt=apply(state,o,v).state;return !alt||!same(alt,correct);}).slice(0,3);
+    const resultOptions=[correct];
+    // Distractors correspond to other legal operations, but not the selected
+    // operation. All options are distinct as displayed equations.
+    for(const [o,v] of [...wrongOps,...ops]){
+      const alt=apply(state,o,v).state;
+      if(alt&&!resultOptions.some(s=>same(s,alt)))resultOptions.push(alt);
+      if(resultOptions.length===4)break;
+    }
+    function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+    return {op,n,correct,operations:shuffle([[op,n],...wrongOps]),results:shuffle(resultOptions)};
+  }
+  function renderGuidedQuiz(state,done,group){
+    const panel=$('guidedQuiz');
+    panel.hidden=mode!=='quiz'||done||Boolean(group);
+    if(panel.hidden)return;
+    const ja=language==='ja';
+    if(guideState!==state||!guideOptions){guideState=state;guideStep=0;guideMessage='';guideOptions=quizPlan(state);}
+    if(!guideOptions){panel.textContent=ja?'式が大きくなりすぎました。1手戻してから再挑戦してください。':'The equation is too large. Undo a step and try again.';return;}
+    const {op,n,correct,operations,results}=guideOptions;
+    const p=document.createElement('p');p.className='guide-kicker';p.textContent=(ja?'STEP ':'STEP ')+(guideStep+1)+' / 2';
+    const title=document.createElement('h2');
+    const target={multiply:ja?'分母（または小数の桁）をそろえるために、両辺に何をかける？':'Which multiplication clears the current common denominator?',remove:ja?'右辺の文字の項を0にする操作は？':'Which operation cancels the variable on the right?',addVariable:ja?'右辺の文字の項を0にする操作は？':'Which operation cancels the variable on the right?',subtract:ja?'左辺の定数項を0にする操作は？':'Which operation cancels the constant on the left?',add:ja?'左辺の定数項を0にする操作は？':'Which operation cancels the constant on the left?',divide:ja?'x の係数を1にする操作は？':'Which operation makes the coefficient of x equal to one?'};
+    title.textContent=guideStep===0?target[op]:(ja?'計算すると、どの式になる？':'Which equation results from this operation?');
+    const expr=document.createElement('div');expr.className='guide-current';expr.append(equationContent(guideStep===0?equation(state):sameOperation(state,op,n,true)));
+    const choices=document.createElement('div');choices.className='guide-choices';
+    const msg=document.createElement('p');msg.className='guide-message';msg.setAttribute('role','status');msg.textContent=guideMessage?(ja?'もう一度、両辺の操作を確かめよう。':'Check the operation on both sides again.'):'';
+    const list=guideStep===0?operations:results;
+    for(const item of list){
+      const b=document.createElement('button');b.type='button';
+      b.append(equationContent(guideStep===0?cardLabel(...item):equation(item)));
+      b.onclick=()=>{
+        const ok=guideStep===0?item[0]===op&&item[1]===n:item===correct;
+        if(!ok){hadError=true;guideMessage='wrong';msg.textContent=ja?'もう一度、両辺の操作を確かめよう。':'Check the operation on both sides again.';b.dataset.wrong='true';return;}
+        guideMessage='';
+        if(guideStep===0){guideStep=1;renderGuidedQuiz(state,false,null);panel.querySelector('button')?.focus({preventScroll:true});}
+        else{guideState=null;perform(op,n);if(!solved(current()))panel.querySelector('button')?.focus({preventScroll:true});}
+      };
+      choices.append(b);
+    }
+    panel.replaceChildren(p,title,expr,choices,msg);
   }
   function perform(operation,amount){
     const before=current();
@@ -1212,10 +1559,19 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     if(result.state&&mode==='drop'&&!challengeRun?.active&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       dropping=true;
       const [a,b,,,scale=1]=before;
-      const cancels=a&&b&&((operation==='add'&&b===-amount*scale)||(operation==='subtract'&&b===amount*scale));
+      const cancels=false;
       intermediate={text:sameOperation(before,operation,amount,true),cancelFrom:cancels?xTerm(a,scale).length:0};
       render();
-      setTimeout(complete,420);
+      const board=document.querySelector('.board');
+      board.dataset.transform=operation;
+      // Mark exactly those terms that become zero, rather than every weight.
+      const [aa,bb,cc,dd]=result.state;
+      const [ba,bbefore,bc,bd]=before;
+      for(const [id,oldX,oldN,newX,newN] of [['left',ba,bbefore,aa,bb],['right',bc,bd,cc,dd]]){
+        if(oldX&&!newX)$(id).querySelectorAll('.token.variable').forEach(t=>t.classList.add('term-cancel'));
+        if(oldN&&!newN)$(id).querySelectorAll('.token:not(.variable):not(.group-token)').forEach(t=>t.classList.add('term-cancel'));
+      }
+      setTimeout(()=>{delete board.dataset.transform;complete();},480);
       return;
     }
     complete();
@@ -1244,10 +1600,7 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
   });
   $('controls').addEventListener('submit',event=>{
     event.preventDefault();
-    if(mode==='quiz'&&!groupFor(current())&&!solved(current())){
-      perform($('controls').elements.operation.value,$('amount').valueAsNumber);
-      replaceAmount=true;
-    }
+
   });
   function settle(targets,speed){
     const seconds=.32;
@@ -1359,26 +1712,27 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     focusOperation({preventScroll:true});
   };
   $('drop').onclick=()=>{
-    if(!selectedCard||dropping||solved(current()))return;
+    if(!selectedCard||dropping||solved(current())||apply(current(),...selectedCard).error)return;
     const [operation,amount]=selectedCard;
     dropping=true;
     render();
     fall(cardLabel(operation,amount),operation,[$('left'),$('right')],()=>{
-      selectedCard=null;
+      selectedCard=null;freeRaw='';freeVariable=false;
       dropping=false;
       perform(operation,amount);
     });
   };
   $('undo').onclick=()=>{
     if(history.length>1)history.pop();
+    guideState=null;guideOptions=null;guideStep=0;
     signs=null;
-    selectedCard=null;
+    selectedCard=null;freeRaw='';freeVariable=false;
     shapeGained=false;
     feedback='ready';
     render();
   };
   function focusOperation(options){
-    const target=groupFor(current())?$('openGroup'):mode==='drop'?$('cards').firstElementChild:$('operation').querySelector(':checked');
+    const target=groupFor(current())?$('openGroup'):mode==='drop'?$('cards').firstElementChild:$('guidedQuiz').querySelector('button');
     target?.focus(options);
   }
   function switchMode(next){
@@ -1389,11 +1743,12 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
   }
   $('quizMode').onclick=()=>switchMode('quiz');
   $('dropMode').onclick=()=>switchMode('drop');
-  $('hint').onclick=()=>{shapeGained=false;feedback='hint';render();};
+  $('hint').onclick=()=>{if(hintState!==current()){hintState=current();hintLevel=0;}hintLevel=Math.min(3,hintLevel+1);shapeGained=false;feedback='hint';render();};
   function selectStage(next){
     stage=next;
     problem=0;
     stageAnswers=[];
+    stageRound=next>=0?makeRound(next):practiceLevel;
     if(next>=0){
       progress.stages[next]??={attempts:0,best:null};
       progress.stages[next].attempts++;
@@ -1447,7 +1802,7 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
     $('challengeClock').hidden=true;
     progress.challengeBest=Math.max(progress.challengeBest,score);
     saveProgress();
-    ({problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,selectedCard,questionClock}=practiceState);
+    ({problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,selectedCard,questionClock,freeOp,freeRaw,freeVariable}=practiceState);
     render();
     showRecords({challenge:score,stamp:new Date().toISOString()});
   }
@@ -1462,7 +1817,8 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
   $('challengeDialog').addEventListener('close',syncQuestionClock);
   $('startChallenge').onclick=()=>{
     $('challengeDialog').close();
-    const practiceState={problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,selectedCard,questionClock};
+    const practiceState={problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,selectedCard,questionClock,freeOp,freeRaw,freeVariable};
+    challengeLevels=shuffle(levels.slice(0,3).flat());
     challengeRun={active:true,practiceState,deadline:performance.now()+60000,score:0};
     problem=0;
     start();
@@ -1524,6 +1880,7 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
   $('clearRecords').onclick=()=>{
     if(!confirm(copy().confirmClear))return;
     progress={stages:[],challengeBest:0};
+    recentStages=Array.from({length:6},()=>[]);try{localStorage.removeItem(recentKey);}catch{}
     best.clear();
     saveProgress();
     selectStage(-1);
@@ -1565,7 +1922,7 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
       if(!blob){$('awardError').textContent=w.saveError;return;}
       const link=document.createElement('a');
       link.href=URL.createObjectURL(blob);
-      link.download='balance-rescue-'+item.stamp.replace(/[^0-9]/g,'')+'.png';
+      link.download='balance-lab-'+item.stamp.replace(/[^0-9]/g,'')+'.png';
       link.click();
       setTimeout(()=>URL.revokeObjectURL(link.href),2000);
     },'image/png');
@@ -1573,7 +1930,10 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
   selectStage(stage);
   translate();
   document.addEventListener('visibilitychange',syncQuestionClock);
+  document.addEventListener('br2modechange',syncQuestionClock);
 })();
 </script>
-<script id="ml-brand-nav-js">(()=>{const el=document.querySelector('[data-ml-app-home]');if(!el)return;if(el.tagName!=='BUTTON')el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}});})();</script></body>
+<script id="ml-brand-nav-js">(()=>{const el=document.querySelector('[data-ml-app-home]');if(!el)return;if(el.tagName!=='BUTTON')el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}});})();</script>
+<script src="./practice-v2.js"></script>
+</body>
 </html>
