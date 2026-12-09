@@ -49,12 +49,13 @@ const storage='balance-rescue-practice-v2';
 let cumulative=empty(),session=empty(),combo=0,best=0,filter=-1,question=null,answered=false,outcome='',bag=[],lastKey='';
 try{const data=JSON.parse(localStorage.getItem(storage));if(Array.isArray(data)&&data.length===6&&data.every(v=>Number.isSafeInteger(v.n)&&Number.isSafeInteger(v.c)&&v.n>=v.c&&v.c>=0))cumulative=data;}catch{}
 function persist(){try{localStorage.setItem(storage,JSON.stringify(cumulative));}catch{}}
-const bank=[];
+const bank=[],displayKeys=new Set();
 function add(t,a,b,c,d,s=1,style='fraction',group=null){
  if(a===c)return;
  const solution=rational(d-b,a-c);
  const display=group?group.text:eq(a,b,c,d,s,style);
- if(!bank.some(q=>q.t===t&&q.display===display))bank.push({t,a,b,c,d,s,style,group,display,solution,key:t+':'+display});
+ if(displayKeys.has(display))return;
+ displayKeys.add(display);bank.push({t,a,b,c,d,s,style,group,display,solution,key:t+':'+display});
 }
 for(let i=0;i<12;i++){
  const v=[-5,-4,-3,-2,-1,1,2,3,4,5,6,7][i],b=[3,-2,5,-4,7,-6,2,-3,4,-5,8,-7][i];
@@ -73,8 +74,87 @@ for(let i=0;i<12;i++){
  add(5,gA,gB,0,rhs,1,'fraction',{text:groupText});
  add(5,gA,gB,c,gB+(gA-c)*v,1,'fraction',{text:String(k)+'(x'+(inside<0?' - ':' + ')+abs(inside)+')'+(outer?' + '+outer:'')+' = '+term(c,gB+(gA-c)*v)});
 }
-function refill(){bag=bank.filter(q=>filter<0||q.t===filter).slice();for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]];}if(bag.length>1&&bag.at(-1).key===lastKey)[bag[0],bag[bag.length-1]]=[bag.at(-1),bag[0]];}
-function next(){if(!bag.length)refill();question=bag.pop();lastKey=question.key;answered=false;outcome='';input.value='';renderQuestion();}
+// Deterministic curated templates: vary structure, sign and position,
+// not just the right-hand constant. Each topic has 144 distinct questions.
+let seed=20261209;
+function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n);}
+const pick=list=>list[rnd(list.length)];
+const signed=max=>pick([-1,1])*(1+rnd(max));
+function bracket(k,h,b){
+ return String(k)+'('+term(h,b)+')';
+}
+function appendTerm(expr,n,variable=false){
+ if(!n)return expr;
+ return expr+(n<0?' - ':' + ')+(variable?term(abs(n),0):abs(n));
+}
+for(let t=0;t<6;t++){
+ let guard=0;
+ while(bank.filter(q=>q.t===t).length<144&&guard++<12000){
+  const a=pick([-7,-6,-5,-4,-3,-2,2,3,4,5,6,7]),b=signed(12),v=signed(12),other=pick([-6,-5,-4,-3,-2,-1,1,2,3,4,5,6]);
+  const fractional=rnd(4)===0,p=fractional?signed(19):a*v;
+  if(t===0){
+   const style=rnd(4);
+   if(style===0)add(t,1,b,0,v+b);
+   else if(style===1)add(t,-1,b,0,b-v);
+   else if(style===2)add(t,0,v+b,1,b);
+   else add(t,0,b-v,-1,b);
+  }else if(t===1){
+   const constant=rnd(3)===0?0:b;
+   if(rnd(3)===0)add(t,0,p+constant,a,constant);
+   else add(t,a,constant,0,p+constant);
+  }else if(t===2){
+   if(a===other)continue;
+   const left=rnd(4)===0?0:b,delta=fractional?signed(23):(a-other)*v;
+   add(t,a,left,other,left+delta);
+  }else if(t===3||t===4){
+   const scale=t===3?pick([10,10,100]):pick([2,3,4,5,6,8,12]);
+   const right=rnd(3)===0?other:0,left=rnd(4)===0?0:b;
+   if(a===right)continue;
+   const d=left+(fractional?signed(19):(a-right)*v);
+   if([a,left,right,d].every(n=>n%scale===0))continue;
+   if(rnd(4)===0&&right===0)add(t,right,d,a,left,scale,t===3?'decimal':'fraction');
+   else add(t,a,left,right,d,scale,t===3?'decimal':'fraction');
+  }else{
+   const k=pick([-4,-3,-2,2,3,4]),h=pick([-2,-1,1,2,3]),inside=signed(5);
+   const outerX=rnd(3)===0?signed(4):0,outerN=rnd(2)?signed(7):0;
+   const A=k*h+outerX,B=k*inside+outerN,C=rnd(3)===0?0:other;
+   if(A===C)continue;
+   const D=B+(fractional?signed(21):(A-C)*v);
+   if(abs(D)>75)continue;
+   let expression=appendTerm(appendTerm(bracket(k,h,inside),outerX,true),outerN);
+   if(rnd(3)===0)add(t,C,D,A,B,1,'fraction',{text:term(C,D)+' = '+expression});
+   else add(t,A,B,C,D,1,'fraction',{text:expression+' = '+term(C,D)});
+  }
+ }
+}
+const recentStorage='balance-lab-practice-recent-v2';
+let recent=[];
+try{const data=JSON.parse(localStorage.getItem(recentStorage));if(Array.isArray(data))recent=data.filter(x=>typeof x==='string').slice(-96);}catch{}
+function remember(q){
+ recent=recent.filter(k=>k!==q.key).concat(q.key).slice(-96);
+ try{localStorage.setItem(recentStorage,JSON.stringify(recent));}catch{}
+}
+function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function refill(){
+ const pool=bank.filter(q=>filter<0||q.t===filter),seen=new Set(recent);
+ // Pop unused/recently unseen items first; preserve no repeats in a cycle.
+ bag=shuffle(pool.filter(q=>seen.has(q.key))).concat(shuffle(pool.filter(q=>!seen.has(q.key))));
+ if(bag.length>1&&bag.at(-1).key===lastKey)[bag[0],bag[bag.length-1]]=[bag.at(-1),bag[0]];
+}
+function next(){
+ if(!bag.length)refill();
+ // In mixed mode, avoid a run of identical topics where possible. Within a
+ // topic, prefer different coefficient/sign patterns when available.
+ const previous=question;
+ if(previous&&bag.length>1){
+  const recentSet=new Set(recent);
+  const tail=bag.at(-1),fresh=!recentSet.has(tail.key);
+  const shape=q=>[q.a===0,q.b===0,q.c===0,Math.sign(q.a),Math.sign(q.b),Math.sign(q.c),Boolean(q.group),q.group?.text.startsWith('(')].join(',');
+  const index=bag.findLastIndex(q=>(!fresh||!recentSet.has(q.key))&&q.key!==lastKey&&(filter<0?q.t!==previous.t:shape(q)!==shape(previous)));
+  if(index>=0)[bag[index],bag[bag.length-1]]=[bag[bag.length-1],bag[index]];
+ }
+ question=bag.pop();lastKey=question.key;remember(question);answered=false;outcome='';input.value='';renderQuestion();
+}
 function solutions(q){
  const {a,b,c,d,s,group}=q, steps=[];
  if(group)steps.push([0,eq(a,b,c,d,s)]);
