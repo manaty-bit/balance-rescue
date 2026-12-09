@@ -521,6 +521,15 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
 @media(min-width:980px){.top-navigation .stage-nav{width:min(100%,570px);padding:8px 10px}.top-navigation .stage-buttons button{min-height:50px;padding:5px 3px}.top-navigation .stage-buttons .stage-short{font-size:.78rem}}
 @media(max-width:570px){.stage-nav{grid-template-columns:1fr}.stage-buttons{grid-column:1;grid-row:2}#stageName{grid-column:1;grid-row:3}.stage-buttons button{min-height:45px}.stage-buttons .stage-short{font-size:.72rem}.pan,[data-mode=drop] .pan,[data-mode=quiz] .board .pan{min-height:83px;gap:3px}.pan-row{gap:3px}.board[data-practice-drop=true] .pans{margin-top:36px}.guide-choices button{font-size:1.1rem}}
 </style>
+<style id="balance-rescue-keypad-v21">
+.br2-keypad{grid-template-columns:repeat(4,minmax(0,1fr));max-width:480px;width:100%;margin-inline:auto}
+.br2-keypad button{min-height:48px}
+.br2-input-row input{grid-column:2;grid-row:1;color:transparent;caret-color:transparent;min-height:60px}
+.br2-answer-preview{grid-column:2;grid-row:1;pointer-events:none;padding:5px 13px;text-align:center;color:var(--ink);font:400 1.55rem/1.2 var(--math-display)}
+.br2-answer-preview math{font-size:1.28rem}
+.br2-nav button{white-space:nowrap}
+@media(max-width:570px){.br2-keypad{max-width:none}.br2-keypad button{min-height:46px}.br2-nav button{padding-inline:8px}}
+</style>
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><button id="language" type="button" lang="en">EN</button></header>
@@ -1306,9 +1315,10 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
   function quizPlan(state){
     const [op,n]=nextMove(state);
     const correct=apply(state,op,n).state;
+    if(!correct)return null;
     const same=(a,b)=>equation(a)===equation(b);
     const ops=[[op,n],[op,n+1],[op,n-1],['add',1],['subtract',1],['multiply',2],['divide',2],['remove',1],['addVariable',1]];
-    const wrongOps=ops.filter(([o,v],i)=>!(o===op&&v===n)&&v!==0&&ops.findIndex(([x,y])=>x===o&&y===v)===i).slice(0,3);
+    const wrongOps=ops.filter(([o,v],i)=>!(o===op&&v===n)&&v!==0&&ops.findIndex(([x,y])=>x===o&&y===v)===i).filter(([o,v])=>{const alt=apply(state,o,v).state;return !alt||!same(alt,correct);}).slice(0,3);
     const resultOptions=[correct];
     // Distractors correspond to other legal operations, but not the selected
     // operation. All options are distinct as displayed equations.
@@ -1326,10 +1336,11 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     if(panel.hidden)return;
     const ja=language==='ja';
     if(guideState!==state||!guideOptions){guideState=state;guideStep=0;guideMessage='';guideOptions=quizPlan(state);}
+    if(!guideOptions){panel.textContent=ja?'式が大きくなりすぎました。1手戻してから再挑戦してください。':'The equation is too large. Undo a step and try again.';return;}
     const {op,n,correct,operations,results}=guideOptions;
     const p=document.createElement('p');p.className='guide-kicker';p.textContent=(ja?'STEP ':'STEP ')+(guideStep+1)+' / 2';
     const title=document.createElement('h2');
-    const target={multiply:ja?'整数の式にするために、両辺にどんな操作をする？':'Which operation clears fractions or decimals?',remove:ja?'右辺の文字の項を0にする操作は？':'Which operation cancels the variable on the right?',addVariable:ja?'右辺の文字の項を0にする操作は？':'Which operation cancels the variable on the right?',subtract:ja?'左辺の定数項を0にする操作は？':'Which operation cancels the constant on the left?',add:ja?'左辺の定数項を0にする操作は？':'Which operation cancels the constant on the left?',divide:ja?'x の係数を1にする操作は？':'Which operation makes the coefficient of x equal to one?'};
+    const target={multiply:ja?'分母（または小数の桁）をそろえるために、両辺に何をかける？':'Which multiplication clears the current common denominator?',remove:ja?'右辺の文字の項を0にする操作は？':'Which operation cancels the variable on the right?',addVariable:ja?'右辺の文字の項を0にする操作は？':'Which operation cancels the variable on the right?',subtract:ja?'左辺の定数項を0にする操作は？':'Which operation cancels the constant on the left?',add:ja?'左辺の定数項を0にする操作は？':'Which operation cancels the constant on the left?',divide:ja?'x の係数を1にする操作は？':'Which operation makes the coefficient of x equal to one?'};
     title.textContent=guideStep===0?target[op]:(ja?'計算すると、どの式になる？':'Which equation results from this operation?');
     const expr=document.createElement('div');expr.className='guide-current';expr.append(equationContent(guideStep===0?equation(state):sameOperation(state,op,n,true)));
     const choices=document.createElement('div');choices.className='guide-choices';
