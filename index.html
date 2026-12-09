@@ -667,6 +667,12 @@ body[data-br2-theme=simple] .free-operations button[data-op]{background:#fff;bor
 body[data-br2-theme=simple] .free-operations button[data-op][aria-pressed=true]{background:var(--op-bg);border-color:var(--op-ink)}
 body[data-br2-theme=simple] .free-keys button,body[data-br2-theme=simple] .br2-keypad button{box-shadow:none}
 </style>
+<style>
+.top-navigation .intro{grid-area:intro}.top-navigation .br2-nav{grid-area:learning}.top-navigation .toolbar{grid-area:toolbar}.top-navigation .stage-nav{grid-area:stages}
+@media(min-width:581px) and (max-width:760px){.free-operations button[data-op]{grid-template-columns:auto minmax(0,1fr) minmax(32px,1fr);grid-template-areas:"symbol prefix blank" "symbol suffix blank";font-size:.76rem}.free-symbol{grid-area:symbol}.free-operations button>span:nth-child(2){grid-area:prefix}.free-blank{grid-area:blank}.free-operations button>span:nth-child(4){grid-area:suffix}}
+@media(max-width:849px){.br2-work{grid-template-columns:minmax(0,1fr) auto;align-items:center}.br2-work>.br2-kicker,.br2-work>.br2-metrics,.br2-work>.br2-header,.br2-work>.br2-equation{grid-column:1/-1}.br2-work>.br2-topic{grid-column:1;grid-row:4}.br2-work>p:not(.br2-topic):not(.br2-intro-note){grid-column:2;grid-row:4}}
+@media(max-width:370px){.br2-work>p:not(.br2-topic):not(.br2-intro-note){font-size:.69rem}.br2-topic{font-size:.7rem}.free-operations button[data-op]{font-size:.66rem}.free-symbol{font-size:1.05rem}}
+</style>
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><button id="language" type="button" lang="en">EN</button></header>
