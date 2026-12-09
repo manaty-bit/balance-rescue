@@ -38,10 +38,10 @@ function formula(str){
  math.append(row);return math;
 }
 const labels={ja:{
- learn:'学習',practice:'演習',simple:'SIMPLE',fun:'FUN',unit:'１次方程式',select:'出題範囲',all:'全範囲',topic:['基本（加減）','基本（乗除・分数解）','両辺に文字','小数','分数','かっこのある式'],
+ learn:'学習',practice:'ランダム演習',simple:'SIMPLE',fun:'FUN',unit:'１次方程式',select:'出題範囲',all:'全範囲',topic:['基本（加減）','基本（乗除・分数解）','両辺に文字','小数','分数','かっこのある式'],
  intro:'てんびんで学んだ解き方を、式だけで練習しよう。',question:'次の方程式を解きなさい。',answer:'解を入力',check:'答え合わせ',next:'次の問題',reveal:'解答・解説を見る',invalid:'整数・小数・分数で入力してください。分母を0にすることはできません。',
  correct:'正解！',incorrect:'不正解。解き方を確認しよう。',shown:'解答を表示しました。',result:'今回の演習結果',total:'解答数',right:'正解数',accuracy:'正答率',combo:'コンボ',best:'最高コンボ',none:'未演習',save:'結果を画像保存',clear:'今回の結果をリセット',confirm:'今回の演習結果をリセットしますか？',lifetime:'この端末の累計',privacy:'学習結果はこの端末内に保存します。個人情報の送信や機械学習は行いません。',steps:['分配法則でかっこを外す。','両辺に同じ数をかけ、整数の式にする。','両辺から右辺の文字の項を引く（負の項なら足す）。','両辺から左辺の定数項を引く（負の項なら足す）。','両辺を文字の係数で割る。'],verify:'最初の式に代入して確かめよう。',saveError:'画像を保存できませんでした。',inputHelp:'例：−3、1/2、0.5。分数は約分前でも判定します。',skip:'解答表示は不正解として集計します。',learnModes:'学習方法を選択'},
- en:{learn:'Learn',practice:'Practice',simple:'SIMPLE',fun:'FUN',unit:'Linear equations',select:'Topic',all:'All topics',topic:['Basic (addition/subtraction)','Basic (multiplication/division)','Variables on both sides','Decimals','Fractions','Brackets'],intro:'Practise solving equations without the balance.',question:'Solve the following equation.',answer:'Enter the solution',check:'Check answer',next:'Next question',reveal:'Show solution',invalid:'Enter an integer, decimal or fraction with a nonzero denominator.',correct:'Correct!',incorrect:'Not correct. Review the solution.',shown:'Solution revealed.',result:'Practice results',total:'Answered',right:'Correct',accuracy:'Accuracy',combo:'Combo',best:'Best combo',none:'Not attempted',save:'Save results PNG',clear:'Reset this session',confirm:'Reset these session results?',lifetime:'Device totals',privacy:'Learning results are stored on this device. No personal information is transmitted; no machine learning is used.',steps:['Expand the brackets.','Multiply both sides by the same number to clear fractions or decimals.','Subtract the variable term on the right from both sides (add its opposite if negative).','Subtract the constant on the left from both sides (add its opposite if negative).','Divide both sides by the coefficient of x.'],verify:'Check by substitution into the original equation.',saveError:'Could not save the image.',inputHelp:'Examples: −3, 1/2, 0.5. Equivalent fractions are accepted.',skip:'Revealing a solution counts as incorrect.',learnModes:'Choose a learning method'}
+ en:{learn:'Learn',practice:'Random practice',simple:'SIMPLE',fun:'FUN',unit:'Linear equations',select:'Topic',all:'All topics',topic:['Basic (addition/subtraction)','Basic (multiplication/division)','Variables on both sides','Decimals','Fractions','Brackets'],intro:'Practise solving equations without the balance.',question:'Solve the following equation.',answer:'Enter the solution',check:'Check answer',next:'Next question',reveal:'Show solution',invalid:'Enter an integer, decimal or fraction with a nonzero denominator.',correct:'Correct!',incorrect:'Not correct. Review the solution.',shown:'Solution revealed.',result:'Practice results',total:'Answered',right:'Correct',accuracy:'Accuracy',combo:'Combo',best:'Best combo',none:'Not attempted',save:'Save results PNG',clear:'Reset this session',confirm:'Reset these session results?',lifetime:'Device totals',privacy:'Learning results are stored on this device. No personal information is transmitted; no machine learning is used.',steps:['Expand the brackets.','Multiply both sides by the same number to clear fractions or decimals.','Subtract the variable term on the right from both sides (add its opposite if negative).','Subtract the constant on the left from both sides (add its opposite if negative).','Divide both sides by the coefficient of x.'],verify:'Check by substitution into the original equation.',saveError:'Could not save the image.',inputHelp:'Examples: −3, 1/2, 0.5. Equivalent fractions are accepted.',skip:'Revealing a solution counts as incorrect.',learnModes:'Choose a learning method'}
 };
 const lang=()=>document.documentElement.lang==='en'?'en':'ja', w=()=>labels[lang()];
 const empty=()=>Array.from({length:6},()=>({n:0,c:0}));
@@ -94,11 +94,33 @@ const panel=el('section',undefined,'br2-panel');panel.hidden=true;document.query
 const header=el('div',undefined,'br2-header'),selectLabel=el('label'),select=el('select');select.id='br2-topic';selectLabel.htmlFor=select.id;header.append(selectLabel,select);
 const intro=el('p'),layout=el('div',undefined,'br2-layout'),work=el('section',undefined,'panel br2-work'),stats=el('section',undefined,'panel br2-stats');
 const topic=el('p',undefined,'br2-topic'),prompt=el('p'),display=el('div',undefined,'br2-equation');display.setAttribute('aria-live','polite');
-const form=el('form',undefined,'br2-form'),answerLabel=el('label'),input=el('input');input.id='br2-answer';input.type='text';input.autocomplete='off';input.maxLength=32;input.inputMode='text';input.spellcheck=false;answerLabel.htmlFor=input.id;
-const inputRow=el('div',undefined,'br2-input-row');inputRow.append(formula('x ='),input);const help=el('p',undefined,'br2-muted');input.setAttribute('aria-describedby','br2-input-help');help.id='br2-input-help';
-const keypad=el('div',undefined,'br2-keypad');for(const key of ['7','8','9','4','5','6','1','2','3','−','0','/','.','⌫','C']){
- const btn=el('button',key);btn.type='button';btn.dataset.key=key;keypad.append(btn);
- btn.onclick=()=>{if(answered)return;let v=input.value;if(key==='C')v='';else if(key==='⌫')v=v.slice(0,-1);else if(key==='−')v=v.startsWith('-')||v.startsWith('−')?v.slice(1):'-'+v;else v+=key;input.value=v.slice(0,32);};
+const form=el('form',undefined,'br2-form'),answerLabel=el('label'),input=el('input');input.id='br2-answer';input.type='text';input.autocomplete='off';input.maxLength=32;input.inputMode='none';input.readOnly=true;input.spellcheck=false;answerLabel.htmlFor=input.id;
+const inputRow=el('div',undefined,'br2-input-row');const answerPreview=el('div',undefined,'br2-answer-preview');answerPreview.setAttribute('aria-hidden','true');inputRow.append(formula('x ='),input,answerPreview);const help=el('p',undefined,'br2-muted');input.setAttribute('aria-describedby','br2-input-help');help.id='br2-input-help';
+const keypad=el('div',undefined,'br2-keypad');keypad.setAttribute('aria-label','画面入力');
+function updateAnswerPreview(){
+ const raw=input.value;const parts=raw.split('/');
+ answerPreview.replaceChildren();
+ if(parts.length===2){
+  const math=m('math'),row=m('mrow'),fraction=m('mfrac');
+  function value(s){const n=m('mrow');if(s.startsWith('-')){n.append(m('mo','−'));s=s.slice(1);}n.append(m('mn',s||'□'));return n;}
+  fraction.append(value(parts[0]),value(parts[1]));row.append(fraction);math.append(row);answerPreview.append(math);
+ }else{answerPreview.textContent=raw.replace(/-/g,'−')||'□';}
+}
+function keyTap(key){
+ if(answered)return;
+ if(key==='決定'){submit();return;}
+ let v=input.value;
+ if(key==='C')v='';
+ else if(key==='⌫')v=v.slice(0,-1);
+ else if(key==='−'){const parts=v.split('/'),i=parts.length-1;parts[i]=parts[i].startsWith('-')?parts[i].slice(1):'-'+parts[i];v=parts.join('/');}
+ else if(key==='/'){if(!v.includes('/')&&/^-?\d+$/.test(v))v+='/';}
+ else if(key==='.'){if(!v.includes('/')&&!v.includes('.'))v+='.';}
+ else v+=key;
+ input.value=v.slice(0,32);updateAnswerPreview();
+}
+for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','C','決定']){
+ const btn=el('button',key==='/'?'分数':key);btn.type='button';btn.dataset.key=key;if(key==='決定')btn.className='primary';keypad.append(btn);
+ btn.onclick=()=>keyTap(key);
 }
 const actions=el('div',undefined,'br2-actions'),check=el('button',undefined,'primary'),reveal=el('button'),nextBtn=el('button',undefined,'primary'),viewResults=el('button');
 check.type='submit';reveal.type=nextBtn.type=viewResults.type='button';actions.append(check,reveal,nextBtn,viewResults);
@@ -118,7 +140,7 @@ function renderStats(){
 function renderQuestion(){
  if(!question)return;
  topic.textContent=w().topic[question.t];display.replaceChildren(formula(question.display));input.disabled=answered;keypad.querySelectorAll('button').forEach(b=>b.disabled=answered);
- check.hidden=answered;reveal.hidden=answered;nextBtn.hidden=!answered;explanation.hidden=!answered;feedback.textContent=outcome?w()[outcome]:'';
+ updateAnswerPreview();check.hidden=true;reveal.hidden=answered;nextBtn.hidden=!answered;explanation.hidden=!answered;feedback.textContent=outcome?w()[outcome]:'';
  feedback.dataset.outcome=outcome;
  if(answered){explanation.replaceChildren();for(const [i,expr,operation] of solutions(question)){const item=el('div',undefined,'br2-step');item.append(el('p',w().steps[i]));if(operation)item.append(formula(operation));item.append(formula(expr));explanation.append(item);}const [n,d]=question.solution;const left=fmt(question.a*n+question.b*d,question.s*d),right=fmt(question.c*n+question.d*d,question.s*d);explanation.append(el('p',w().verify),formula(left+' = '+right));}
  else explanation.replaceChildren();
@@ -131,7 +153,8 @@ function submit(show=false){
  for(const record of [session,cumulative]){record[question.t].n++;if(ok)record[question.t].c++;}
  combo=ok?combo+1:0;best=Math.max(best,combo);persist();renderQuestion();nextBtn.focus();
 }
-form.onsubmit=e=>{e.preventDefault();submit();};reveal.onclick=()=>submit(true);nextBtn.onclick=()=>{next();input.focus();};
+form.onsubmit=e=>{e.preventDefault();submit();};
+input.addEventListener('keydown',e=>{const map={Backspace:'⌫',Delete:'C',Enter:'決定','-':'−'};const k=map[e.key]||e.key;if(/^[0-9./]$/.test(k)||Object.values(map).includes(k)){e.preventDefault();keyTap(k);}});reveal.onclick=()=>submit(true);nextBtn.onclick=()=>{next();input.focus();};
 select.onchange=()=>{filter=Number(select.value);bag=[];next();};
 clear.onclick=()=>{if(confirm(w().confirm)){session=empty();combo=best=0;renderStats();}};
 save.onclick=()=>{
@@ -157,7 +180,7 @@ document.querySelector('[data-ml-app-home]').addEventListener('click',()=>toggle
 function translate(){
  const t=w();learnBtn.textContent=t.learn;practiceBtn.textContent=t.practice;nav.setAttribute('aria-label',t.learnModes);selectLabel.textContent=t.select;
  select.replaceChildren(...[t.all,...t.topic].map((v,i)=>{const opt=el('option',v);opt.value=String(i-1);return opt;}));select.value=String(filter);
- intro.textContent=t.intro;prompt.textContent=t.question;answerLabel.textContent=t.answer;help.textContent=t.inputHelp;check.textContent=t.check;reveal.textContent=t.reveal;nextBtn.textContent=t.next;statsTitle.textContent=t.result;viewResults.textContent=lang()==='ja'?'結果を見る':'View results';save.textContent=t.save;clear.textContent=t.clear;privacy.textContent=t.privacy;skip.textContent=t.skip;
+ intro.textContent=t.intro;prompt.textContent=t.question;answerLabel.textContent=t.answer;help.textContent=t.inputHelp;check.textContent=t.check;keypad.querySelector('[data-key="/"]').textContent=lang()==='ja'?'分数':'Fraction';keypad.querySelector('[data-key="決定"]').textContent=lang()==='ja'?'決定':'Submit';keypad.setAttribute('aria-label',lang()==='ja'?'画面入力':'On-screen keypad');reveal.textContent=t.reveal;nextBtn.textContent=t.next;statsTitle.textContent=t.result;viewResults.textContent=lang()==='ja'?'結果を見る':'View results';save.textContent=t.save;clear.textContent=t.clear;privacy.textContent=t.privacy;skip.textContent=t.skip;
  updateTheme();renderQuestion();renderStats();
 }
 $('language').addEventListener('click',translate);
