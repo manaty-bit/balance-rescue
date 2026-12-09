@@ -558,6 +558,115 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
 @keyframes bl-divide{50%{transform:scale(.77);opacity:.7}}
 @keyframes bl-cancel{40%{opacity:.8;filter:brightness(1.25)}100%{opacity:0;transform:scale(.6)}}
 </style>
+<style id="bl-compact-ui-v21">
+/* Shared compact learning and practice shell. */
+body>header{display:flex;align-items:center;gap:10px;padding:7px 0 5px}
+body>header .brand{margin-right:auto}
+.bl-utilities{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.bl-utilities button{min-height:34px;min-width:45px;padding:5px 10px;font-size:.8rem;white-space:nowrap}
+.bl-utilities .bl-theme[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.top-navigation{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0 0 9px;align-items:center}
+.top-navigation .intro{margin:0;min-width:0}
+.top-navigation .intro h1{font-size:clamp(1.45rem,2.25vw,2.15rem);line-height:1.12;letter-spacing:-.045em}
+.top-navigation .intro p{font-size:.79rem;line-height:1.35;margin-top:2px}
+.br2-nav{margin:0;gap:5px}
+.br2-nav button,.br2-nav button:last-child{min-height:35px;min-width:0;margin:0;padding:5px 13px;font-size:.86rem;letter-spacing:0}
+.top-navigation .toolbar{margin:0;gap:4px 9px}
+.top-navigation .toolbar button{min-height:34px;padding:4px 9px;font-size:.82rem}
+.top-navigation .stage-nav{display:grid;grid-template-columns:1fr;gap:4px;width:100%;margin:0;padding:6px 8px;align-self:center;justify-self:stretch}
+.top-navigation #stageLabel{font-size:.72rem}
+.top-navigation .stage-buttons{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;grid-column:1;grid-row:auto}
+.top-navigation .stage-buttons button{min-height:43px;padding:4px 2px;gap:1px}
+.top-navigation .stage-buttons .stage-no{font-size:.62rem}
+.top-navigation .stage-buttons .stage-short{font-size:clamp(.64rem,.84vw,.77rem)}
+.top-navigation #stageName{font-size:.74rem;min-height:0;grid-column:1;grid-row:auto}
+@media(min-width:980px){
+.top-navigation{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-areas:"intro stages" "learning stages" "toolbar stages";column-gap:14px;row-gap:3px}
+.top-navigation .stage-nav{width:100%;padding:7px 9px}
+.br2-practice .top-navigation{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"intro learning";gap:8px}
+.br2-practice .br2-nav{justify-self:end}
+}
+@media(max-width:979px){
+.top-navigation{grid-template-areas:"intro" "learning" "toolbar" "stages"}
+.br2-practice .top-navigation{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"intro learning"}
+}
+@media(max-width:580px){
+body>header,main,body>footer{width:calc(100% - 16px)}
+body>header .brand{font-size:.7rem;gap:5px}
+.bl-utilities{gap:4px}
+.bl-utilities button{min-height:32px;padding:4px 7px;font-size:.72rem;min-width:38px}
+.top-navigation .stage-buttons{grid-template-columns:repeat(4,minmax(0,1fr))}
+.top-navigation .stage-buttons .stage-short{font-size:.7rem}
+.top-navigation .toolbar{gap:3px}
+.top-navigation .toolbar button{padding:4px 6px;font-size:.75rem;min-height:34px}
+.br2-practice .top-navigation{grid-template-columns:1fr;grid-template-areas:"intro" "learning"}
+.br2-nav button,.br2-nav button:last-child{padding:5px 10px;min-height:34px;font-size:.8rem}
+}
+/* The four operations use consistent, accessible semantic colors. */
+.free-operations{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.free-operations button[data-op=add]{--op-bg:#e7f4e9;--op-ink:#20613e;--op-line:#89c49c}
+.free-operations button[data-op=subtract]{--op-bg:#fbe9e7;--op-ink:#963a34;--op-line:#dfa098}
+.free-operations button[data-op=multiply]{--op-bg:#e9f0fc;--op-ink:#285794;--op-line:#9db8e2}
+.free-operations button[data-op=divide]{--op-bg:#fff2d8;--op-ink:#875713;--op-line:#d9b66e}
+.free-operations button[data-op]{display:grid;grid-template-columns:auto auto minmax(38px,1fr) auto;gap:4px;background:var(--op-bg);border:2px solid transparent;color:var(--op-ink);padding:4px 5px;min-height:45px;font-size:clamp(.68rem,.85vw,.86rem);line-height:1.15;min-width:0}
+.free-operations button[data-op][aria-pressed=true]{border-color:var(--op-ink);background:var(--op-bg);color:var(--op-ink);padding:4px 5px;box-shadow:0 0 0 1px var(--op-line)}
+.free-symbol{font-size:1.25rem;line-height:1;font-weight:850;min-width:13px;text-align:center}
+.free-operations .free-blank{border-color:var(--op-line);min-height:32px;min-width:0;color:var(--ink);font-size:1.15rem}
+.free-keys,.br2-keypad{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:none;gap:5px;margin:0}
+.free-keys button,.br2-keypad button{min-height:43px;min-width:0;padding:4px;font-size:1.14rem;line-height:1.15;border-radius:9px;box-shadow:0 2px 0 #193e2920}
+.free-keys button:is([data-key="⌫"],[data-key="−"],[data-key="/"],[data-key="x"],[data-key="C"]),.br2-keypad button:is([data-key="⌫"],[data-key="−"],[data-key="/"],[data-key="C"]){background:#e8f0ec;color:#245948;border-color:#c5d8ce}
+.free-keys button[data-key=x][aria-pressed=true]{border:2px solid var(--green);background:#d6eadc}
+#drop{min-height:43px;font-size:1rem}
+.board[data-practice-drop=true] .pans{margin-top:clamp(34px,5vh,56px)}
+.board[data-cleared=true] .pans{margin-top:18px}
+.panel{border-radius:14px}
+.control-panel{padding:12px}
+@media(max-width:1100px) and (min-width:850px){.free-operations button[data-op]{grid-template-columns:auto auto minmax(28px,1fr) auto;font-size:.7rem;gap:3px}}
+@media(max-width:580px){.free-operations button[data-op]{grid-template-columns:auto minmax(0,1fr) minmax(30px,1fr);grid-template-areas:"symbol prefix blank" "symbol suffix blank";font-size:.73rem;min-height:48px}.free-symbol{grid-area:symbol}.free-operations button>span:nth-child(2){grid-area:prefix}.free-blank{grid-area:blank}.free-operations button>span:nth-child(4){grid-area:suffix}.free-keys button,.br2-keypad button{min-height:44px}.board[data-practice-drop=true] .pans{margin-top:32px}}
+/* Practice follows the two-panel rapid-training layout used in TWIN CIPHER. */
+.br2-panel{gap:8px}
+.br2-layout{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:10px;align-items:start}
+.br2-work,.br2-input-panel{display:grid;gap:9px;padding:14px;min-width:0}
+.br2-kicker{font-size:.72rem;font-weight:900;letter-spacing:.10em;color:var(--green)}
+.br2-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.br2-metrics>div{padding:8px 3px;border:1px solid #d5e3d9;background:#f0f6f0;min-width:0}
+.br2-metrics span{font-size:.68rem;line-height:1.2;font-weight:650}
+.br2-metrics strong{font-size:clamp(1.12rem,2vw,1.65rem);line-height:1.15;font-weight:850}
+.br2-metrics>[data-metric=combo]{background:#dcefe3;color:#15543b;border-color:#a6cbb2}
+.br2-metrics>[data-hot=true]{background:#fff0d2;color:#875713;border-color:#d9b66e}
+.br2-header{gap:7px;flex-wrap:nowrap}
+.br2-header select{flex:1;min-width:0;min-height:36px;padding:4px 8px;font-size:.83rem}
+.br2-topic{font-size:.78rem;justify-self:start;border-radius:6px;padding:4px 8px;background:#e4efe5}
+.br2-work>p:not(.br2-topic){font-size:.85rem}
+.br2-equation{display:grid;place-items:center;min-height:132px;padding:12px 6px;background:#e8f2e8;font-size:clamp(1.65rem,3.1vw,2.75rem);line-height:1.5}
+.br2-intro-note{color:var(--muted);font-size:.76rem!important}
+.br2-input-panel .br2-form{gap:7px}
+.br2-form>label{font-weight:800;font-size:1rem}
+.br2-input-row{grid-template-columns:auto minmax(0,1fr);gap:8px}
+.br2-input-row input{min-height:65px;border:2px solid #8ebba2;border-radius:10px;background:#f8fcf8}
+.br2-input-row[data-outcome=correct] input{background:#dff3e8;border-color:#59b29f}
+.br2-input-row:is([data-outcome=incorrect],[data-outcome=shown]) input{background:#fbe9e7;border-color:#d8897f}
+.br2-answer-preview{font-size:1.75rem}
+.br2-answer-preview math{font-size:1.35rem}
+.br2-keypad button[data-key="決定"]{background:var(--green);color:white;font-size:1rem}
+.br2-actions{gap:6px}
+.br2-actions button{min-height:36px;padding:5px 8px;font-size:.8rem}
+.br2-actions .primary:not([hidden]){min-height:44px;flex:1 0 100%}
+.br2-feedback:empty{display:none}
+.br2-explain{background:#f5f8f3;border:1px solid var(--line);padding:8px;border-radius:9px}
+.br2-step:last-of-type{border-bottom:0}
+.br2-stats{grid-column:1/-1;display:block;padding:8px 12px}
+.br2-stats summary{font-weight:800;font-size:.9rem;cursor:pointer;min-height:34px;line-height:34px;color:var(--green)}
+.br2-stats-body{display:grid;gap:8px;padding-top:5px}
+.br2-stats-actions{display:flex;gap:8px;flex-wrap:wrap}
+.br2-stats-actions button{flex:1 1 145px;min-height:36px;font-size:.85rem}
+.br2-stats .br2-table th,.br2-stats .br2-table td{padding:5px 4px}
+@media(max-width:849px){.br2-layout{grid-template-columns:1fr;gap:7px}.br2-work,.br2-input-panel{padding:10px;gap:6px}.br2-equation{min-height:76px;padding:8px 4px;font-size:clamp(1.5rem,5.4vw,2.2rem)}.br2-intro-note{display:none}.br2-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.br2-metrics>div{padding:5px 2px}.br2-metrics strong{font-size:1.12rem}.br2-metrics span{font-size:.61rem}.br2-input-row input{min-height:52px}.br2-work>p:not(.br2-topic){font-size:.77rem}.br2-form>label{font-size:.85rem}.br2-kicker{font-size:.65rem}.br2-topic{padding:2px 6px}.br2-header select{min-height:32px}.br2-keypad button{min-height:43px}}
+@media(min-width:850px) and (max-height:800px){.br2-equation{min-height:110px}.br2-work,.br2-input-panel{padding:10px;gap:7px}.br2-keypad button{min-height:41px}.br2-input-row input{min-height:54px}}
+body[data-br2-theme=simple] .free-operations button[data-op]{background:#fff;border-color:var(--op-line)}
+body[data-br2-theme=simple] .free-operations button[data-op][aria-pressed=true]{background:var(--op-bg);border-color:var(--op-ink)}
+body[data-br2-theme=simple] .free-keys button,body[data-br2-theme=simple] .br2-keypad button{box-shadow:none}
+</style>
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><button id="language" type="button" lang="en">EN</button></header>
@@ -1276,11 +1385,12 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     const rows=ja?[['add','両辺に','をたす'],['subtract','両辺から','をひく'],['multiply','両辺に','をかける'],['divide','両辺を','で割る']]:[['add','Add','to both sides'],['subtract','Subtract','from both sides'],['multiply','Multiply both sides by',''],['divide','Divide both sides by','']];
     $('cards').replaceChildren(...rows.map(([op,before,after])=>{
       const b=document.createElement('button');b.type='button';b.dataset.op=op;
-      const prefix=document.createElement('span'),blank=document.createElement('span'),suffix=document.createElement('span');
-      prefix.textContent=before;blank.className='free-blank';suffix.textContent=after;b.append(prefix,blank,suffix);
+      const prefix=document.createElement('span'),blank=document.createElement('span'),suffix=document.createElement('span'),symbol=document.createElement('span');
+      symbol.className='free-symbol';symbol.textContent={add:'+',subtract:'−',multiply:'×',divide:'÷'}[op];symbol.setAttribute('aria-hidden','true');
+      prefix.textContent=before;blank.className='free-blank';suffix.textContent=after;b.append(symbol,prefix,blank,suffix);
       b.onclick=()=>{freeOp=op;if(['multiply','divide'].includes(op))freeVariable=false;updateDropSelection();};return b;
     }));
-    $('freeKeys').replaceChildren(...['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','x','C'].map(key=>{
+    $('freeKeys').replaceChildren(...['7','8','9','⌫','4','5','6','−','1','2','3','x','0','/','.','C'].map(key=>{
       const b=document.createElement('button');b.type='button';b.dataset.key=key;b.textContent=key==='/'?(ja?'分数':'Fraction'):key;
       if(key==='x')b.replaceChildren(equationContent('x'));b.onclick=()=>freeKey(key);return b;
     }));updateDropSelection();
