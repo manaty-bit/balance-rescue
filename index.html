@@ -544,6 +544,20 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
 @media(min-width:850px){.free-operations{grid-template-columns:repeat(2,minmax(0,1fr))}.free-operations button{grid-template-columns:auto minmax(46px,1fr) auto;font-size:clamp(.72rem,1.12vw,.92rem);gap:4px}.free-blank{min-height:34px}.free-keys{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(max-width:570px){.free-operations button{min-height:44px}.free-keys button{min-height:44px}.board[data-practice-drop=true] .pans{margin-top:38px}}
 </style>
+<style>
+/* Keep operation language legible on narrow control columns. */
+@media(min-width:850px) and (max-width:1199px){.free-operations{grid-template-columns:1fr}.free-operations button{grid-template-columns:minmax(72px,1fr) minmax(65px,1.25fr) minmax(68px,1fr);font-size:.9rem}.free-keys{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.free-blank:has(math){min-height:43px}
+.free-blank math{font-size:1.1em}
+@media(prefers-reduced-motion:no-preference){
+  .board[data-transform=multiply] .pan-row .token{animation:bl-grow .46s ease both}
+  .board[data-transform=divide] .pan-row .token{animation:bl-divide .46s ease both}
+  .board .pan-row .token.term-cancel{animation:bl-cancel .46s ease both}
+}
+@keyframes bl-grow{50%{transform:scale(1.14);filter:brightness(1.16)}}
+@keyframes bl-divide{50%{transform:scale(.77);opacity:.7}}
+@keyframes bl-cancel{40%{opacity:.8;filter:brightness(1.25)}100%{opacity:0;transform:scale(.6)}}
+</style>
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><button id="language" type="button" lang="en">EN</button></header>
@@ -1083,7 +1097,9 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
       divide:'3x = 7 → x = 7/3'
     };
     if(level===1)return prefix+guidance[operation];
-    const action=mode==='drop'?explainOperation(operation,amount):copy().hints[operation](amount);
+    const value=operandText(operation,amount);
+    const freeAction=ja?({add:'両辺に '+value+' をたしてみよう。',subtract:'両辺から '+value+' をひいてみよう。',addVariable:'両辺に '+value+' をたしてみよう。',remove:'両辺から '+value+' をひいてみよう。',multiply:'両辺に '+value+' をかけてみよう。',divide:'両辺を '+value+' で割ってみよう。'})[operation]:({add:'Try adding '+value+' to both sides.',subtract:'Try subtracting '+value+' from both sides.',addVariable:'Try adding '+value+' to both sides.',remove:'Try subtracting '+value+' from both sides.',multiply:'Try multiplying both sides by '+value+'.',divide:'Try dividing both sides by '+value+'.'})[operation];
+    const action=mode==='drop'?freeAction:copy().hints[operation](amount);
     if(level===2)return prefix+action;
     return prefix+(ja?'類題：':'Example: ')+example[operation]+(ja?'。':'. ')+action;
   }
@@ -1148,10 +1164,18 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     const ja=language==='ja',w=copy();selectedCard=freeSelection();
     const issue=selectedCard?apply(current(),...selectedCard).error:null;
     $('drop').disabled=!selectedCard||dropping||Boolean(issue);
-    $('dropPreview').replaceChildren(equationContent(dropping?w.dropFalling:issue?w[issue]:selectedCard?w.dropSelected(cardLabel(...selectedCard)):(ja?'操作を選んで、□に数や文字の項を入力しよう。':'Select an operation, then enter a number or a variable term.')));
+    const invalidDenominator=/\/[+-]?0+$/.test(freeRaw);
+    const prompt=invalidDenominator?(ja?'分母を0にすることはできません。':'A fraction cannot have a zero denominator.'):(ja?'操作を選んで、□に数や文字の項を入力しよう。':'Select an operation, then enter a number or a variable term.');
+    $('dropPreview').replaceChildren(equationContent(dropping?w.dropFalling:issue?w[issue]:selectedCard?w.dropSelected(cardLabel(...selectedCard)):prompt));
     for(const b of $('cards').querySelectorAll('button')){
       const active=b.dataset.op===freeOp;b.setAttribute('aria-pressed',String(active));b.disabled=dropping;
-      b.querySelector('.free-blank').replaceChildren(equationContent(active?freeLabel():'□'));
+      const blank=b.querySelector('.free-blank');
+      if(active&&freeRaw.includes('/')){
+        const [p,q]=freeRaw.split('/'),ns='http://www.w3.org/1998/Math/MathML';
+        const math=document.createElementNS(ns,'math'),frac=document.createElementNS(ns,'mfrac');
+        for(const v of [p,q]){const row=document.createElementNS(ns,'mrow');if(v.startsWith('-')){const sign=document.createElementNS(ns,'mo');sign.textContent='−';row.append(sign);}const n=document.createElementNS(ns,'mn');n.textContent=v.replace(/^-/,'')||'□';row.append(n);frac.append(row);}
+        math.append(frac);if(freeVariable){const letter=document.createElementNS(ns,'mi');letter.textContent='x';math.append(letter);}blank.replaceChildren(math);
+      }else blank.replaceChildren(equationContent(active?freeLabel():'□'));
     }
     for(const b of $('freeKeys').querySelectorAll('button')){
       b.disabled=dropping||(b.dataset.key==='x'&&['multiply','divide'].includes(freeOp));
@@ -1338,7 +1362,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
       const expression=document.createElement('span');
       expression.className='history-equation';
       expression.append(equationContent((before?before+' → ':'')+equation(state)));
-      li.append(expression,' · ',equationContent(operation==='open'?w.opened:operation?explainOperation(operation,amount):w.initial));
+      li.append(expression,' · ',equationContent(operation==='open'?w.opened:operation?explainOperation(operation,amount)+(groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':' Expanded brackets and simplified.'):''):w.initial));
       return li;
     }));
     $('history').scrollTop=$('history').scrollHeight;
@@ -1464,7 +1488,16 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
       const cancels=false;
       intermediate={text:sameOperation(before,operation,amount,true),cancelFrom:cancels?xTerm(a,scale).length:0};
       render();
-      setTimeout(complete,420);
+      const board=document.querySelector('.board');
+      board.dataset.transform=operation;
+      // Mark exactly those terms that become zero, rather than every weight.
+      const [aa,bb,cc,dd]=result.state;
+      const [ba,bbefore,bc,bd]=before;
+      for(const [id,oldX,oldN,newX,newN] of [['left',ba,bbefore,aa,bb],['right',bc,bd,cc,dd]]){
+        if(oldX&&!newX)$(id).querySelectorAll('.token.variable').forEach(t=>t.classList.add('term-cancel'));
+        if(oldN&&!newN)$(id).querySelectorAll('.token:not(.variable):not(.group-token)').forEach(t=>t.classList.add('term-cancel'));
+      }
+      setTimeout(()=>{delete board.dataset.transform;complete();},480);
       return;
     }
     complete();
