@@ -988,7 +988,14 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     const pool=levels[i],recent=new Set(recentStages[i]);
     const fresh=shuffle(pool.filter(s=>!recent.has(stageId(s))));
     const older=shuffle(pool.filter(s=>recent.has(stageId(s))));
-    return fresh.concat(older).slice(0,i===5?8:6);
+    const queue=fresh.concat(older),round=[],count=i===5?8:6;
+    const shape=s=>i===5?(()=>{const g=groupFor(s);return [g.side,Math.sign(g.multiplier),Math.sign(g.inside),Boolean(g.outerX),Boolean(g.outerNumber)].join(',');})():[Math.sign(s[0]),Math.sign(s[1]),Math.sign(s[2]),Math.sign(s[3]),s[4]??1].join(',');
+    while(queue.length&&round.length<count){
+      const last=round.at(-1),isFresh=!recent.has(stageId(queue[0]));
+      const index=last?queue.findIndex(s=>(!isFresh||!recent.has(stageId(s)))&&shape(s)!==shape(last)):-1;
+      round.push(queue.splice(index<0?0:index,1)[0]);
+    }
+    return round;
   }
   function rememberStage(i,s){
     if(i<0)return;
@@ -1198,7 +1205,8 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     $('shapes').replaceChildren(...nodes);
     const total=activeLevel().length;
     $('mission').textContent=w.mission(problem+1,total);
-    $('missionDots').replaceChildren(...Array.from({length:total},(_,i)=>{
+    $('missionDots').hidden=Boolean(challengeRun?.active);
+    $('missionDots').replaceChildren(...Array.from({length:challengeRun?.active?0:total},(_,i)=>{
       const dot=document.createElement('span');
       if(i===problem&&index!==3)dot.dataset.current='';
       if(i<problem||(i===problem&&index===3))dot.dataset.complete='';
