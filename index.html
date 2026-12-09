@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>てんびんレスキュー | MANATY LAB</title>
+<title>BALANCE LAB | MANATY LAB</title>
 <style>
 @font-face {
   font-family: "Latin Modern Math";
@@ -536,11 +536,11 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
 <main>
 <div class="top-navigation">
 <div class="intro">
- <div><h1 data-label="title" role="button" tabindex="0" data-ml-app-home aria-label="アプリのホーム画面へ / App home" title="アプリのホーム画面へ">てんびんレスキュー</h1><p data-label="intro">カードを両皿に落として、左に x、右に数だけ残そう。</p></div>
+ <div><h1 data-label="title" role="button" tabindex="0" data-ml-app-home aria-label="アプリのホーム画面へ / App home" title="アプリのホーム画面へ">BALANCE LAB</h1><p data-label="intro">等式の性質で、式を操る。両辺に同じ操作をしよう。</p></div>
 </div>
 <div class="toolbar">
 <div class="mode-tabs" role="group" aria-label="遊び方">
- <button id="dropMode" type="button" data-label="dropMode" aria-pressed="true">落ちゲー版</button>
+ <button id="dropMode" type="button" data-label="dropMode" aria-pressed="true">てんびん操作</button>
  <button id="quizMode" type="button" data-label="quizMode" aria-pressed="false">クイズ版</button>
 </div>
 <div class="session-tools">
@@ -576,7 +576,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
  <div class="scale" aria-hidden="true"><div class="hangers"></div></div>
 </section>
 <section class="panel shape-panel" aria-labelledby="shapeTitle">
- <h2 id="shapeTitle" data-label="shapeTitle">知っている形にしよう</h2>
+ <h2 id="shapeTitle" data-label="shapeTitle">式の変形を振り返ろう</h2>
  <div id="shapes" class="shapes" aria-hidden="true"></div>
  <p id="shapeStatus" class="shape-status" aria-live="polite"></p>
 </section>
@@ -593,7 +593,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
   </div>
  </div>
  <div id="dropControls" class="drop-controls" hidden>
- <div><strong data-label="chooseCard">落とすカードを選ぶ</strong><div class="cards" id="cards"></div></div>
+ <div><strong data-label="chooseCard">両辺に行う操作を決めよう</strong><div class="cards" id="cards"></div></div>
  <div class="drop-action"><button type="button" class="primary" id="drop" data-label="drop" aria-describedby="dropPreview" disabled>両皿に落とす ↓</button></div>
  <p id="dropPreview" role="status"></p>
 </div>
@@ -786,27 +786,27 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
       challengeRules:'整数係数の方程式（分数解もあり）を60秒で何問解けるかな？ ヒントも使えます。延長・減点はなく、解けた問題数が自己ベストになります。',
       clock:(time,score)=>`残り ${time}秒 ｜ ${score}問クリア`,
       records:'学習記録',close:'閉じる',nickname:'賞状に載せる名前（任意）',saveAward:'賞状PNGを保存',
-      graduation:'卒業証明書',clearRecords:'記録を消去',confirmClear:'この端末のてんびんレスキューの記録を消去しますか？',
+      graduation:'卒業証明書',clearRecords:'記録を消去',confirmClear:'この端末のBALANCE LABの記録を消去しますか？',
       gold:'金賞状',silver:'銀賞状',anonymous:'学習者',completion:n=>`全${n}問 修了`,score:(n,total,pct)=>`符号を初回で正解 ${n}/${total}問（${pct}％）`,
       attempts:n=>`挑戦 ${n}回`,bestScore:n=>`60秒チャレンジ自己ベスト ${n}問`,
       challengeResult:n=>`チャレンジ終了！ ${n}問クリア`,
       stageProgress:(n,total)=>`ステージ修了 ${n}/${total}`,
       noRecords:'ステージをクリアすると、記録と賞状が残ります。',
       saveError:'賞状を保存できませんでした。もう一度お試しください。',unit:'１次方程式',
-      title:'てんびんレスキュー',intro:'両方の皿に同じ操作をして、左に x を1つだけ残そう。',
+      title:'BALANCE LAB',intro:'等式の性質で、式を操る。',
       leftSide:'左辺',rightSide:'右辺',
-      shapeTitle:'知っている形にしよう',mission:(i,n)=>`問題 ${i} / ${n}`,nextStage:'次のステージ →',again:'最初からもう一度',
+      shapeTitle:'式の変形を振り返ろう',mission:(i,n)=>`問題 ${i} / ${n}`,nextStage:'次のステージ →',again:'最初からもう一度',
       formNames:['x が両辺にある形','x が左辺だけにある形','左辺に x の項だけがある形','左辺が x だけの形'],
       goalNames:['右辺の x をなくすと、前のステージと同じ形。','左辺のおもりをなくすと、x の項だけになる。','両辺を同じ数で割れば、x が1つになる。','x が1つに。最初の式に代入して確かめよう。'],
       reached:(name,goal)=>`${name}になった！ ${goal}`,
       challengeShape:name=>`${name}。次は、どの形にすると解きやすい？`,
       puzzleScore:({seconds,moves,points})=>`スコア ${points}点 ｜ ${seconds}秒・${moves}手`,
       scoreRule:'1,000点から1秒ごとに10点、1手ごとに60点。演出中の時間は含めません。',
-      complex:'あれ？ 複雑になっちゃった！ てんびんは釣り合ったまま。',penalty:n=>`符号ミス ＋${n}手`,
+      complex:'等式は成り立っています。次の操作を考えよう。',penalty:n=>`符号ミス ＋${n}手`,
       familiar:'ここからは前のステージで使った解き方が使えるよ。',
-      personalBest:(n,best)=>`救出！ ${n}枚 ／ 自己ベスト ${best}枚`,
-      quizMode:'誘導クイズ',dropMode:'落ちゲー',chooseCard:'落とすカードを選ぶ',drop:'両皿に落とす ↓',
-      dropIntro:'カードを両皿に落として、左に x、右に数だけ残そう。',dropReady:'同じカードが左右の皿に落ちます。',dropSelected:label=>`選んだカード：${label} を両皿へ`,dropFalling:'着地で両辺に同じ操作！',moves:(n,best)=>`使ったカード：${n}枚${best? ' ／ 最少 '+best+'枚':''}`,
+      personalBest:(n,best)=>`解が求まりました！ ${n}回 ／ 自己ベスト ${best}回`,
+      quizMode:'誘導クイズ',dropMode:'てんびん操作',chooseCard:'両辺に行う操作を決めよう',drop:'両皿に落とす ↓',
+      dropIntro:'等式の性質で、式を操る。両辺に同じ操作をしよう。',dropReady:'同じカードが左右の皿に落ちます。',dropSelected:label=>`選んだカード：${label} を両皿へ`,dropFalling:'着地で両辺に同じ操作！',moves:(n,best)=>`操作回数：${n}回${best? ' ／ 最少 '+best+'回':''}`,
       multiply:'同じ数をかける',
       level:'ステージ',stages:['1 · おもりを取り除く','2 · 同じ組に分ける','3 · 両側の x を取り除く','4 · 小数を整数に','5 · 分数を整数に','6 · かっこと符号'],
       quizAddVariable:'文字の項を足す',quizRemoveVariable:'文字の項を引く',quizAdd:'両辺にたす',quizSubtract:'両辺からひく',quizMultiply:'両辺にかける',quizDivide:'両辺をわる',increase:'数を1増やす',decrease:'数を1減らす',operation:'両辺にする操作',amount:'数',apply:'両辺に適用',undo:'1手戻す',hint:'ヒント',next:'次の問題',
@@ -822,7 +822,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
       limit:'この盤面で表示できる桁数を超えるよ。別の操作を選ぼう。',unchanged:'この操作では式が変わらないよ。別の操作を選ぼう。',
       explain:{addVariable:n=>`両辺に ${n===1?'x':n+'x'} を足した。`,multiply:n=>`両辺に ${n} をかけた。`,add:n=>`両辺に ${n} を足した。`,subtract:n=>`両辺から ${n} を引いた。`,remove:n=>`両辺から ${n===1?'x':n+'x'} を引いた。`,divide:n=>`両辺を ${n} で割った。`},
       hints:{addVariable:n=>`右辺で正負の x が打ち消し合うように、両辺に ${n===1?'x':n+'x'} を足そう。`,add:n=>`両辺に ${n} を足すと、左辺の負のおもりが打ち消せるよ。`,multiply:n=>`両辺のすべての項に ${n} をかけると整数の式になるよ。`,subtract:n=>`左の皿のおもりを減らすため、両辺から ${n} を引いてみよう。`,remove:n=>`右の x がなくなるように、両辺から ${n===1?'x':n+'x'} を引いてみよう。`,divide:n=>`左の x を1つにするため、両辺を ${n} で割ってみよう。`},
-      success:(n,l,r)=>`救出成功！ x = ${n}。最初の式で確かめると、左辺は ${l}、右辺は ${r}。`,
+      success:(n,l,r)=>`解が求まりました！ x = ${n}。最初の式で確かめると、左辺は ${l}、右辺は ${r}。`,
       ready:'まず、左の皿に x 以外があるか見てみよう。',balance:'てんびん'
     },
     en:{
@@ -831,26 +831,26 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
       challengeRules:'How many equations with integer coefficients (including fractional solutions) can you solve in 60 seconds? Hints are allowed. The clock is fixed and the score counts equations solved.',
       clock:(time,score)=>`${time}s left · ${score} cleared`,
       records:'Learning record',close:'Close',nickname:'Name for the certificate (optional)',saveAward:'Save certificate PNG',
-      graduation:'Graduation certificate',clearRecords:'Clear records',confirmClear:'Clear the Balance Rescue records on this device?',
+      graduation:'Graduation certificate',clearRecords:'Clear records',confirmClear:'Clear the BALANCE LAB records on this device?',
       gold:'Gold award',silver:'Silver award',anonymous:'Learner',completion:n=>`All ${n} problems completed`,score:(n,total,pct)=>`Signs correct on first try: ${n}/${total} (${pct}%)`,
       attempts:n=>`${n} attempts`,bestScore:n=>`60-second personal best: ${n} solved`,
       challengeResult:n=>`Challenge complete! ${n} solved`,stageProgress:(n,total)=>`${n}/${total} stages complete`,
       noRecords:'Clear a stage to add a record and certificate.',
       saveError:'The certificate could not be saved. Please try again.',unit:'Linear equations',
-      title:'Balance Rescue',intro:'Do the same thing to both pans until one x is left on its own.',
+      title:'BALANCE LAB',intro:'Explore equations through equivalent transformations.',
       leftSide:'Left side',rightSide:'Right side',
-      shapeTitle:'Make it a form you know',mission:(i,n)=>`Problem ${i} / ${n}`,nextStage:'Next stage →',again:'Play from the start again',
+      shapeTitle:'Review the equation steps',mission:(i,n)=>`Problem ${i} / ${n}`,nextStage:'Next stage →',again:'Play from the start again',
       formNames:['x on both sides','x on the left only','Only an x term on the left','Just one x on the left'],
       goalNames:['Clear the x boxes on the right to get a form from an earlier stage.','Clear the loose weights on the left to leave only an x term.','Divide both sides by the same number to leave one x.','Now substitute the value into the starting equation.'],
       reached:(name,goal)=>`You reached: ${name}. ${goal}`,
       challengeShape:name=>`${name}. Which form would be easier to solve next?`,
       puzzleScore:({seconds,moves,points})=>`Score ${points} · ${seconds}s · ${moves} moves`,
       scoreRule:'Start with 1,000 points. Each second costs 10 and each move costs 60. Animations are excluded.',
-      complex:'That got more complicated! The pans are still balanced.',penalty:n=>`Sign mistakes: +${n} moves`,
+      complex:'The equation remains equivalent. Think about your next operation.',penalty:n=>`Sign mistakes: +${n} moves`,
       familiar:'Now you can use a move from an earlier stage.',
-      personalBest:(n,best)=>`Rescued! ${n} cards · Best: ${best}`,
-      quizMode:'Guided Quiz',dropMode:'Balance Drop',chooseCard:'Choose a card',drop:'Drop on both pans ↓',
-      dropIntro:'Drop cards onto both pans. Leave one x on the left and a number on the right.',dropReady:'The same card drops onto both pans.',dropSelected:label=>`Selected: ${label} on both pans`,dropFalling:'The same move lands on both sides!',moves:(n,best)=>`Cards used: ${n}${best?' · Best: '+best:''}`,
+      personalBest:(n,best)=>`Solved! ${n} operations · Best: ${best}`,
+      quizMode:'Guided Quiz',dropMode:'Balance',chooseCard:'Choose an operation for both sides',drop:'Drop on both pans ↓',
+      dropIntro:'Explore equation transformations by doing the same operation on both sides.',dropReady:'The same card drops onto both pans.',dropSelected:label=>`Selected: ${label} on both pans`,dropFalling:'The same move lands on both sides!',moves:(n,best)=>`Operations: ${n}${best?' · Best: '+best:''}`,
       multiply:'Multiply by the same number',
       level:'Stage',stages:['1 · Remove weights','2 · Make equal groups','3 · Remove x from both sides','4 · Clear decimals','5 · Clear fractions','6 · Brackets and signs'],
       quizAddVariable:'Add a variable term',quizRemoveVariable:'Subtract a variable term',quizAdd:'Add to both sides',quizSubtract:'Subtract from both sides',quizMultiply:'Multiply both sides',quizDivide:'Divide both sides',increase:'Increase amount by 1',decrease:'Decrease amount by 1',operation:'Operation on both sides',amount:'Amount',apply:'Apply to both sides',undo:'Undo',hint:'Hint',next:'Next problem',
@@ -866,7 +866,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
       limit:'That exceeds the number of digits this board can display. Try another operation.',unchanged:'This operation leaves the equation unchanged. Choose another operation.',
       explain:{addVariable:n=>`Added ${n===1?'x':n+'x'} to both sides.`,multiply:n=>`Multiplied both sides by ${n}.`,add:n=>`Added ${n} to both sides.`,subtract:n=>`Subtracted ${n} from both sides.`,remove:n=>`Subtracted ${n===1?'x':n+'x'} from both sides.`,divide:n=>`Divided both sides by ${n}.`},
       hints:{addVariable:n=>`Add ${n===1?'x':n+'x'} to both sides to cancel the negative x term on the right.`,add:n=>`Add ${n} to both sides to cancel the negative constant on the left.`,multiply:n=>`Multiply every term on both sides by ${n} to get whole numbers.`,subtract:n=>`Try subtracting ${n} from both sides to remove weights from the left pan.`,remove:n=>`Try subtracting ${n===1?'x':n+'x'} from both sides to clear the x boxes on the right.`,divide:n=>`Try dividing both sides by ${n} to leave one x.`},
-      success:(n,l,r)=>`Rescued! x = ${n}. In the starting equation, the left side is ${l} and the right side is ${r}.`,
+      success:(n,l,r)=>`Solved! x = ${n}. In the starting equation, the left side is ${l} and the right side is ${r}.`,
       ready:'Look for anything other than x on the left pan.',balance:'Balance'
     }
   };
@@ -1738,7 +1738,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
       if(!blob){$('awardError').textContent=w.saveError;return;}
       const link=document.createElement('a');
       link.href=URL.createObjectURL(blob);
-      link.download='balance-rescue-'+item.stamp.replace(/[^0-9]/g,'')+'.png';
+      link.download='balance-lab-'+item.stamp.replace(/[^0-9]/g,'')+'.png';
       link.click();
       setTimeout(()=>URL.revokeObjectURL(link.href),2000);
     },'image/png');
