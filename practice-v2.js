@@ -153,7 +153,7 @@ function next(){
   const index=bag.findLastIndex(q=>(!fresh||!recentSet.has(q.key))&&q.key!==lastKey&&(filter<0?q.t!==previous.t:shape(q)!==shape(previous)));
   if(index>=0)[bag[index],bag[bag.length-1]]=[bag[bag.length-1],bag[index]];
  }
- question=bag.pop();lastKey=question.key;remember(question);answered=false;outcome='';input.value='';renderQuestion();
+ question=bag.pop();lastKey=question.key;remember(question);answered=false;outcome='';input.value='';answerPart=0;renderQuestion();
 }
 function solutions(q){
  const {a,b,c,d,s,group}=q, steps=[];
@@ -169,34 +169,32 @@ function solutions(q){
 const nav=el('div',undefined,'br2-nav');nav.setAttribute('role','group');
 const learnBtn=el('button'),practiceBtn=el('button'),themeBtn=el('button');
 for(const btn of [learnBtn,practiceBtn,themeBtn])btn.type='button';
-nav.append(learnBtn,practiceBtn,themeBtn);document.querySelector('.intro').after(nav);
+nav.append(learnBtn,practiceBtn);document.querySelector('.intro').after(nav);
+const utilities=el('div',undefined,'bl-utilities');const languageBtn=$('language');languageBtn.before(utilities);utilities.append(themeBtn,languageBtn);themeBtn.classList.add('bl-theme');
 const panel=el('section',undefined,'br2-panel');panel.hidden=true;document.querySelector('.play-layout').after(panel);
 const header=el('div',undefined,'br2-header'),selectLabel=el('label'),select=el('select');select.id='br2-topic';selectLabel.htmlFor=select.id;header.append(selectLabel,select);
-const intro=el('p'),layout=el('div',undefined,'br2-layout'),work=el('section',undefined,'panel br2-work'),stats=el('section',undefined,'panel br2-stats');
+const intro=el('p',undefined,'br2-intro-note'),layout=el('div',undefined,'br2-layout'),work=el('section',undefined,'panel br2-work'),inputPanel=el('section',undefined,'panel br2-input-panel'),stats=el('details',undefined,'panel br2-stats');
 const topic=el('p',undefined,'br2-topic'),prompt=el('p'),display=el('div',undefined,'br2-equation');display.setAttribute('aria-live','polite');
 const form=el('form',undefined,'br2-form'),answerLabel=el('label'),input=el('input');input.id='br2-answer';input.type='text';input.autocomplete='off';input.maxLength=32;input.inputMode='none';input.readOnly=true;input.spellcheck=false;answerLabel.htmlFor=input.id;
-const inputRow=el('div',undefined,'br2-input-row');const answerPreview=el('div',undefined,'br2-answer-preview');answerPreview.setAttribute('aria-hidden','true');inputRow.append(formula('x ='),input,answerPreview);const help=el('p',undefined,'br2-muted');input.setAttribute('aria-describedby','br2-input-help');help.id='br2-input-help';
+const inputRow=el('div',undefined,'br2-input-row');const answerPreview=el('div',undefined,'br2-answer-preview');answerPreview.setAttribute('aria-label','Answer preview');inputRow.append(formula('x ='),input,answerPreview);const help=el('p',undefined,'br2-muted');input.setAttribute('aria-describedby','br2-input-help');help.id='br2-input-help';
 const keypad=el('div',undefined,'br2-keypad');keypad.setAttribute('aria-label','画面入力');
+let answerPart=0;
 function updateAnswerPreview(){
  const raw=input.value;const parts=raw.split('/');
  answerPreview.replaceChildren();
+ inputRow.dataset.fraction=String(parts.length===2);
+ keypad.querySelector('[data-key="/"]').setAttribute('aria-pressed',String(parts.length===2));
+ keypad.querySelector('[data-key="."]').disabled=answered||parts.length===2;
  if(parts.length===2){
-  const math=m('math'),row=m('mrow'),fraction=m('mfrac');
-  function value(s){const n=m('mrow');if(s.startsWith('-')){n.append(m('mo','−'));s=s.slice(1);}n.append(m('mn',s||'□'));return n;}
-  fraction.append(value(parts[0]),value(parts[1]));row.append(fraction);math.append(row);answerPreview.append(math);
- }else{answerPreview.textContent=raw.replace(/-/g,'−')||'□';}
+  answerPreview.replaceChildren(makeFractionInput(raw,answerPart,answered,lang(),part=>{answerPart=part;updateAnswerPreview();}));
+  help.textContent=lang()==='ja'?(answerPart===0?'分子を入力。分数ボタンまたは分母の枠で移動。':'分母を入力。分数ボタンまたは分子の枠で移動。'):(answerPart===0?'Enter numerator. Tap Fraction or denominator to move.':'Enter denominator. Tap Fraction or numerator to move.');
+ }else{help.textContent=w().inputHelp;const math=m('math'),row=m('mrow');if(raw.startsWith('-'))row.append(m('mo','−'));const digits=raw.replace(/^-/,'');row.append(m('mn',digits||'□'));math.append(row);answerPreview.replaceChildren(math);}
 }
 function keyTap(key){
  if(answered)return;
  if(key==='決定'){submit();return;}
- let v=input.value;
- if(key==='C')v='';
- else if(key==='⌫')v=v.slice(0,-1);
- else if(key==='−'){const parts=v.split('/'),i=parts.length-1;parts[i]=parts[i].startsWith('-')?parts[i].slice(1):'-'+parts[i];v=parts.join('/');}
- else if(key==='/'){if(!v.includes('/')&&/^-?\d+$/.test(v))v+='/';}
- else if(key==='.'){if(!v.includes('/')&&!v.includes('.'))v+='.';}
- else v+=key;
- input.value=v.slice(0,32);updateAnswerPreview();
+ const result=editFractionInput(input.value,answerPart,key,32);
+ input.value=result.raw;answerPart=result.part;updateAnswerPreview();
 }
 for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','C','決定']){
  const btn=el('button',key==='/'?'分数':key);btn.type='button';btn.dataset.key=key;if(key==='決定')btn.className='primary';keypad.append(btn);
@@ -205,14 +203,15 @@ for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','C
 const actions=el('div',undefined,'br2-actions'),check=el('button',undefined,'primary'),reveal=el('button'),nextBtn=el('button',undefined,'primary'),viewResults=el('button');
 check.type='submit';reveal.type=nextBtn.type=viewResults.type='button';actions.append(check,reveal,nextBtn,viewResults);
 const feedback=el('p',undefined,'br2-feedback');feedback.setAttribute('role','status');const explanation=el('div',undefined,'br2-explain');explanation.hidden=true;
-form.append(answerLabel,inputRow,help,keypad,actions,feedback,explanation);work.append(topic,prompt,display,form);
-const statsTitle=el('h2'),metrics=el('div',undefined,'br2-metrics'),table=el('table',undefined,'br2-table'),totalInfo=el('p',undefined,'br2-muted'),save=el('button'),clear=el('button'),privacy=el('p',undefined,'br2-muted'),skip=el('p',undefined,'br2-muted');
-statsTitle.tabIndex=-1;viewResults.onclick=()=>{statsTitle.focus({preventScroll:true});stats.scrollIntoView({block:'start',behavior:'instant'});};save.type=clear.type='button';stats.append(statsTitle,metrics,table,totalInfo,save,clear,privacy,skip);layout.append(work,stats);panel.append(header,intro,layout);
+form.append(answerLabel,inputRow,keypad,feedback,actions,help,explanation);inputPanel.append(form);
+const statsTitle=el('summary'),metrics=el('div',undefined,'br2-metrics'),table=el('table',undefined,'br2-table'),totalInfo=el('p',undefined,'br2-muted'),save=el('button'),clear=el('button'),privacy=el('p',undefined,'br2-muted'),skip=el('p',undefined,'br2-muted');
+const kicker=el('div','RANDOM PRACTICE','br2-kicker');const statsActions=el('div',undefined,'br2-stats-actions');const statsBody=el('div',undefined,'br2-stats-body');
+statsTitle.tabIndex=0;viewResults.onclick=()=>{stats.open=true;statsTitle.focus({preventScroll:true});stats.scrollIntoView({block:'nearest',behavior:'instant'});};save.type=clear.type='button';statsActions.append(save,clear);statsBody.append(table,totalInfo,statsActions,privacy,skip);stats.append(statsTitle,statsBody);work.append(kicker,metrics,header,topic,prompt,display,intro);layout.append(work,inputPanel,stats);panel.append(layout);
 function pct(n,c){return n?Math.round(c/n*100)+'%':w().none;}
 function sum(list){return list.reduce((a,v)=>({n:a.n+v.n,c:a.c+v.c}),{n:0,c:0});}
 function renderStats(){
  const t=w(),s=sum(session),all=sum(cumulative);metrics.replaceChildren();
- for(const [label,value] of [[t.total,s.n],[t.accuracy,pct(s.n,s.c)],[t.combo,combo],[t.best,best]]){const box=el('div');box.append(el('span',label),el('strong',String(value)));metrics.append(box);}
+ for(const [i,[label,value]] of [[t.combo,combo],[t.best,best],[t.right+' / '+t.total,s.c+' / '+s.n],[t.accuracy,s.n?pct(s.n,s.c):'—']].entries()){const box=el('div');box.dataset.metric=['combo','best','score','accuracy'][i];box.dataset.hot=String(i===0&&combo>=3);box.append(el('span',label),el('strong',String(value)));metrics.append(box);}
  const head=el('thead'),hr=el('tr');for(const label of [t.select,t.right+'/'+t.total,t.accuracy])hr.append(el('th',label));head.append(hr);
  const tbody=el('tbody');session.forEach((v,i)=>{const tr=el('tr');tr.append(el('th',t.topic[i]),el('td',v.n?v.c+'/'+v.n:'—'),el('td',pct(v.n,v.c)));tbody.append(tr);});table.replaceChildren(head,tbody);
  totalInfo.textContent=t.lifetime+'：'+all.c+'/'+all.n+' · '+pct(all.n,all.c);
@@ -222,6 +221,7 @@ function renderQuestion(){
  topic.textContent=w().topic[question.t];display.replaceChildren(formula(question.display));input.disabled=answered;keypad.querySelectorAll('button').forEach(b=>b.disabled=answered);
  updateAnswerPreview();check.hidden=true;reveal.hidden=answered;nextBtn.hidden=!answered;explanation.hidden=!answered;feedback.textContent=outcome?w()[outcome]:'';
  feedback.dataset.outcome=outcome;
+ inputRow.dataset.outcome=outcome;inputRow.classList.toggle('answered',answered);
  if(answered){explanation.replaceChildren();for(const [i,expr,operation] of solutions(question)){const item=el('div',undefined,'br2-step');item.append(el('p',w().steps[i]));if(operation)item.append(formula(operation));item.append(formula(expr));explanation.append(item);}const [n,d]=question.solution;const left=fmt(question.a*n+question.b*d,question.s*d),right=fmt(question.c*n+question.d*d,question.s*d);explanation.append(el('p',w().verify),formula(left+' = '+right));}
  else explanation.replaceChildren();
  renderStats();
@@ -234,7 +234,7 @@ function submit(show=false){
  combo=ok?combo+1:0;best=Math.max(best,combo);persist();renderQuestion();nextBtn.focus();
 }
 form.onsubmit=e=>{e.preventDefault();submit();};
-input.addEventListener('keydown',e=>{const map={Backspace:'⌫',Delete:'C',Enter:'決定','-':'−'};const k=map[e.key]||e.key;if(/^[0-9./]$/.test(k)||Object.values(map).includes(k)){e.preventDefault();keyTap(k);}});reveal.onclick=()=>submit(true);nextBtn.onclick=()=>{next();input.focus();};
+input.addEventListener('keydown',e=>{const map={Backspace:'⌫',Delete:'C',Enter:'決定','-':'−'};const k=map[e.key]||e.key;if(/^[0-9./]$/.test(k)||Object.values(map).includes(k)){e.preventDefault();keyTap(k);}});reveal.onclick=()=>submit(true);nextBtn.onclick=()=>{next();input.focus({preventScroll:true});};
 select.onchange=()=>{filter=Number(select.value);bag=[];next();};
 clear.onclick=()=>{if(confirm(w().confirm)){session=empty();combo=best=0;renderStats();}};
 save.onclick=()=>{
@@ -260,7 +260,7 @@ document.querySelector('[data-ml-app-home]').addEventListener('click',()=>toggle
 function translate(){
  const t=w();learnBtn.textContent=t.learn;practiceBtn.textContent=t.practice;nav.setAttribute('aria-label',t.learnModes);selectLabel.textContent=t.select;
  select.replaceChildren(...[t.all,...t.topic].map((v,i)=>{const opt=el('option',v);opt.value=String(i-1);return opt;}));select.value=String(filter);
- intro.textContent=t.intro;prompt.textContent=t.question;answerLabel.textContent=t.answer;help.textContent=t.inputHelp;check.textContent=t.check;keypad.querySelector('[data-key="/"]').textContent=lang()==='ja'?'分数':'Fraction';keypad.querySelector('[data-key="決定"]').textContent=lang()==='ja'?'決定':'Submit';keypad.setAttribute('aria-label',lang()==='ja'?'画面入力':'On-screen keypad');reveal.textContent=t.reveal;nextBtn.textContent=t.next;statsTitle.textContent=t.result;viewResults.textContent=lang()==='ja'?'結果を見る':'View results';save.textContent=t.save;clear.textContent=t.clear;privacy.textContent=t.privacy;skip.textContent=t.skip;
+ intro.textContent=t.intro;prompt.textContent=t.question;answerLabel.textContent=lang()==='ja'?'解を入力しよう':'Enter the solution';help.textContent=t.inputHelp;check.textContent=t.check;keypad.querySelector('[data-key="/"]').textContent=lang()==='ja'?'分数':'Fraction';keypad.querySelector('[data-key="決定"]').textContent=lang()==='ja'?'決定':'Submit';keypad.setAttribute('aria-label',lang()==='ja'?'画面入力':'On-screen keypad');reveal.textContent=t.reveal;nextBtn.textContent=t.next;statsTitle.textContent=t.result+(lang()==='ja'?'・分野別の正答率と画像保存':' · Topic accuracy and image export');viewResults.textContent=lang()==='ja'?'結果を見る':'View results';save.textContent=t.save;clear.textContent=t.clear;privacy.textContent=t.privacy;skip.textContent=t.skip;
  updateTheme();renderQuestion();renderStats();
 }
 $('language').addEventListener('click',translate);

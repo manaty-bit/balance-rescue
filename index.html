@@ -558,6 +558,193 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
 @keyframes bl-divide{50%{transform:scale(.77);opacity:.7}}
 @keyframes bl-cancel{40%{opacity:.8;filter:brightness(1.25)}100%{opacity:0;transform:scale(.6)}}
 </style>
+<style id="bl-compact-ui-v21">
+/* Shared compact learning and practice shell. */
+body>header{display:flex;align-items:center;gap:10px;padding:7px 0 5px}
+body>header .brand{margin-right:auto}
+.bl-utilities{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.bl-utilities button{min-height:34px;min-width:45px;padding:5px 10px;font-size:.8rem;white-space:nowrap}
+.bl-utilities .bl-theme[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+.top-navigation{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:0 0 9px;align-items:center}
+.top-navigation .intro{margin:0;min-width:0}
+.top-navigation .intro h1{font-size:clamp(1.45rem,2.25vw,2.15rem);line-height:1.12;letter-spacing:-.045em}
+.top-navigation .intro p{font-size:.79rem;line-height:1.35;margin-top:2px}
+.br2-nav{margin:0;gap:5px}
+.br2-nav button,.br2-nav button:last-child{min-height:35px;min-width:0;margin:0;padding:5px 13px;font-size:.86rem;letter-spacing:0}
+.top-navigation .toolbar{margin:0;gap:4px 9px}
+.top-navigation .toolbar button{min-height:34px;padding:4px 9px;font-size:.82rem}
+.top-navigation .stage-nav{display:grid;grid-template-columns:1fr;gap:4px;width:100%;margin:0;padding:6px 8px;align-self:center;justify-self:stretch}
+.top-navigation #stageLabel{font-size:.72rem}
+.top-navigation .stage-buttons{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;grid-column:1;grid-row:auto}
+.top-navigation .stage-buttons button{min-height:43px;padding:4px 2px;gap:1px}
+.top-navigation .stage-buttons .stage-no{font-size:.62rem}
+.top-navigation .stage-buttons .stage-short{font-size:clamp(.64rem,.84vw,.77rem)}
+.top-navigation #stageName{font-size:.74rem;min-height:0;grid-column:1;grid-row:auto}
+@media(min-width:980px){
+.top-navigation{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-areas:"intro stages" "learning stages" "toolbar stages";column-gap:14px;row-gap:3px}
+.top-navigation .stage-nav{width:100%;padding:7px 9px}
+.br2-practice .top-navigation{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"intro learning";gap:8px}
+.br2-practice .br2-nav{justify-self:end}
+}
+@media(max-width:979px){
+.top-navigation{grid-template-areas:"intro" "learning" "toolbar" "stages"}
+.br2-practice .top-navigation{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"intro learning"}
+}
+@media(max-width:580px){
+body>header,main,body>footer{width:calc(100% - 16px)}
+body>header .brand{font-size:.7rem;gap:5px}
+.bl-utilities{gap:4px}
+.bl-utilities button{min-height:32px;padding:4px 7px;font-size:.72rem;min-width:38px}
+.top-navigation .stage-buttons{grid-template-columns:repeat(4,minmax(0,1fr))}
+.top-navigation .stage-buttons .stage-short{font-size:.7rem}
+.top-navigation .toolbar{gap:3px}
+.top-navigation .toolbar button{padding:4px 6px;font-size:.75rem;min-height:34px}
+.br2-practice .top-navigation{grid-template-columns:1fr;grid-template-areas:"intro" "learning"}
+.br2-nav button,.br2-nav button:last-child{padding:5px 10px;min-height:34px;font-size:.8rem}
+}
+/* The four operations use consistent, accessible semantic colors. */
+.free-operations{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.free-operations button[data-op=add]{--op-bg:#e7f4e9;--op-ink:#20613e;--op-line:#89c49c}
+.free-operations button[data-op=subtract]{--op-bg:#fbe9e7;--op-ink:#963a34;--op-line:#dfa098}
+.free-operations button[data-op=multiply]{--op-bg:#e9f0fc;--op-ink:#285794;--op-line:#9db8e2}
+.free-operations button[data-op=divide]{--op-bg:#fff2d8;--op-ink:#875713;--op-line:#d9b66e}
+.free-operations button[data-op]{display:grid;grid-template-columns:auto auto minmax(38px,1fr) auto;gap:4px;background:var(--op-bg);border:2px solid transparent;color:var(--op-ink);padding:4px 5px;min-height:45px;font-size:clamp(.68rem,.85vw,.86rem);line-height:1.15;min-width:0}
+.free-operations button[data-op][aria-pressed=true]{border-color:var(--op-ink);background:var(--op-bg);color:var(--op-ink);padding:4px 5px;box-shadow:0 0 0 1px var(--op-line)}
+.free-symbol{font-size:1.25rem;line-height:1;font-weight:850;min-width:13px;text-align:center}
+.free-operations .free-blank{border-color:var(--op-line);min-height:32px;min-width:0;color:var(--ink);font-size:1.15rem}
+.free-keys,.br2-keypad{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:none;gap:5px;margin:0}
+.free-keys button,.br2-keypad button{min-height:43px;min-width:0;padding:4px;font-size:1.14rem;line-height:1.15;border-radius:9px;box-shadow:0 2px 0 #193e2920}
+.free-keys button:is([data-key="⌫"],[data-key="−"],[data-key="/"],[data-key="x"],[data-key="C"]),.br2-keypad button:is([data-key="⌫"],[data-key="−"],[data-key="/"],[data-key="C"]){background:#e8f0ec;color:#245948;border-color:#c5d8ce}
+.free-keys button[data-key=x][aria-pressed=true]{border:2px solid var(--green);background:#d6eadc}
+#drop{min-height:43px;font-size:1rem}
+.board[data-practice-drop=true] .pans{margin-top:clamp(34px,5vh,56px)}
+.board[data-cleared=true] .pans{margin-top:18px}
+.panel{border-radius:14px}
+.control-panel{padding:12px}
+@media(max-width:1100px) and (min-width:850px){.free-operations button[data-op]{grid-template-columns:auto auto minmax(28px,1fr) auto;font-size:.7rem;gap:3px}}
+@media(max-width:580px){.free-operations button[data-op]{grid-template-columns:auto minmax(0,1fr) minmax(30px,1fr);grid-template-areas:"symbol prefix blank" "symbol suffix blank";font-size:.73rem;min-height:48px}.free-symbol{grid-area:symbol}.free-operations button>span:nth-child(2){grid-area:prefix}.free-blank{grid-area:blank}.free-operations button>span:nth-child(4){grid-area:suffix}.free-keys button,.br2-keypad button{min-height:44px}.board[data-practice-drop=true] .pans{margin-top:32px}}
+/* Practice follows the two-panel rapid-training layout used in TWIN CIPHER. */
+.br2-panel{gap:8px}
+.br2-layout{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:10px;align-items:start}
+.br2-work,.br2-input-panel{display:grid;gap:9px;padding:14px;min-width:0}
+.br2-kicker{font-size:.72rem;font-weight:900;letter-spacing:.10em;color:var(--green)}
+.br2-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.br2-metrics>div{padding:8px 3px;border:1px solid #d5e3d9;background:#f0f6f0;min-width:0}
+.br2-metrics span{font-size:.68rem;line-height:1.2;font-weight:650}
+.br2-metrics strong{font-size:clamp(1.12rem,2vw,1.65rem);line-height:1.15;font-weight:850}
+.br2-metrics>[data-metric=combo]{background:#dcefe3;color:#15543b;border-color:#a6cbb2}
+.br2-metrics>[data-hot=true]{background:#fff0d2;color:#875713;border-color:#d9b66e}
+.br2-header{gap:7px;flex-wrap:nowrap}
+.br2-header select{flex:1;min-width:0;min-height:36px;padding:4px 8px;font-size:.83rem}
+.br2-topic{font-size:.78rem;justify-self:start;border-radius:6px;padding:4px 8px;background:#e4efe5}
+.br2-work>p:not(.br2-topic){font-size:.85rem}
+.br2-equation{display:grid;place-items:center;min-height:132px;padding:12px 6px;background:#e8f2e8;font-size:clamp(1.65rem,3.1vw,2.75rem);line-height:1.5}
+.br2-intro-note{color:var(--muted);font-size:.76rem!important}
+.br2-input-panel .br2-form{gap:7px}
+.br2-form>label{font-weight:800;font-size:1rem}
+.br2-input-row{grid-template-columns:auto minmax(0,1fr);gap:8px}
+.br2-input-row input{min-height:65px;border:2px solid #8ebba2;border-radius:10px;background:#f8fcf8}
+.br2-input-row[data-outcome=correct] input{background:#dff3e8;border-color:#59b29f}
+.br2-input-row:is([data-outcome=incorrect],[data-outcome=shown]) input{background:#fbe9e7;border-color:#d8897f}
+.br2-answer-preview{font-size:1.75rem}
+.br2-answer-preview math{font-size:1.35rem}
+.br2-keypad button[data-key="決定"]{background:var(--green);color:white;font-size:1rem}
+.br2-actions{gap:6px}
+.br2-actions button{min-height:36px;padding:5px 8px;font-size:.8rem}
+.br2-actions .primary:not([hidden]){min-height:44px;flex:1 0 100%}
+.br2-feedback:empty{display:none}
+.br2-explain{background:#f5f8f3;border:1px solid var(--line);padding:8px;border-radius:9px}
+.br2-step:last-of-type{border-bottom:0}
+.br2-stats{grid-column:1/-1;display:block;padding:8px 12px}
+.br2-stats summary{font-weight:800;font-size:.9rem;cursor:pointer;min-height:34px;line-height:34px;color:var(--green)}
+.br2-stats-body{display:grid;gap:8px;padding-top:5px}
+.br2-stats-actions{display:flex;gap:8px;flex-wrap:wrap}
+.br2-stats-actions button{flex:1 1 145px;min-height:36px;font-size:.85rem}
+.br2-stats .br2-table th,.br2-stats .br2-table td{padding:5px 4px}
+@media(max-width:849px){.br2-layout{grid-template-columns:1fr;gap:7px}.br2-work,.br2-input-panel{padding:10px;gap:6px}.br2-equation{min-height:76px;padding:8px 4px;font-size:clamp(1.5rem,5.4vw,2.2rem)}.br2-intro-note{display:none}.br2-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.br2-metrics>div{padding:5px 2px}.br2-metrics strong{font-size:1.12rem}.br2-metrics span{font-size:.61rem}.br2-input-row input{min-height:52px}.br2-work>p:not(.br2-topic){font-size:.77rem}.br2-form>label{font-size:.85rem}.br2-kicker{font-size:.65rem}.br2-topic{padding:2px 6px}.br2-header select{min-height:32px}.br2-keypad button{min-height:43px}}
+@media(min-width:850px) and (max-height:800px){.br2-equation{min-height:110px}.br2-work,.br2-input-panel{padding:10px;gap:7px}.br2-keypad button{min-height:41px}.br2-input-row input{min-height:54px}}
+body[data-br2-theme=simple] .free-operations button[data-op]{background:#fff;border-color:var(--op-line)}
+body[data-br2-theme=simple] .free-operations button[data-op][aria-pressed=true]{background:var(--op-bg);border-color:var(--op-ink)}
+body[data-br2-theme=simple] .free-keys button,body[data-br2-theme=simple] .br2-keypad button{box-shadow:none}
+</style>
+<style>
+.top-navigation .intro{grid-area:intro}.top-navigation .br2-nav{grid-area:learning}.top-navigation .toolbar{grid-area:toolbar}.top-navigation .stage-nav{grid-area:stages}
+@media(min-width:581px) and (max-width:760px){.free-operations button[data-op]{grid-template-columns:auto minmax(0,1fr) minmax(32px,1fr);grid-template-areas:"symbol prefix blank" "symbol suffix blank";font-size:.76rem}.free-symbol{grid-area:symbol}.free-operations button>span:nth-child(2){grid-area:prefix}.free-blank{grid-area:blank}.free-operations button>span:nth-child(4){grid-area:suffix}}
+@media(max-width:849px){.br2-work{grid-template-columns:minmax(0,1fr) auto;align-items:center}.br2-work>.br2-kicker,.br2-work>.br2-metrics,.br2-work>.br2-header,.br2-work>.br2-equation{grid-column:1/-1}.br2-work>.br2-topic{grid-column:1;grid-row:4}.br2-work>p:not(.br2-topic):not(.br2-intro-note){grid-column:2;grid-row:4}}
+@media(max-width:370px){.br2-work>p:not(.br2-topic):not(.br2-intro-note){font-size:.69rem}.br2-topic{font-size:.7rem}.free-operations button[data-op]{font-size:.66rem}.free-symbol{font-size:1.05rem}}
+</style>
+<style id="bl-fraction-input">
+.fraction-editor{display:inline-grid;grid-template-rows:auto 2px auto;gap:4px;align-items:center;min-width:58px;max-width:100%;vertical-align:middle;font:inherit}
+.fraction-editor .fraction-bar{background:currentColor;border-radius:2px;width:100%;height:2px}
+.fraction-editor .fraction-cell{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px;border:1px solid #a9c4b3;border-radius:5px;padding:3px 5px;min-height:32px;cursor:pointer;background:#fff;color:var(--ink);outline:none}
+.fraction-editor .fraction-cell[data-active=true]{border:2px solid #19604e;padding:2px 4px;background:#e8f4ec;box-shadow:0 0 0 1px #b6dbc3}
+.fraction-editor .fraction-cell[data-disabled=true]{cursor:default}
+.fraction-cell .fraction-label{font:600 .62rem/1 system-ui,sans-serif;white-space:nowrap;color:#426b58}
+.fraction-cell .fraction-digit{font:inherit;line-height:1.1;text-align:center;min-width:1.2em;overflow-wrap:anywhere}
+.free-blank:has(.fraction-editor){padding:4px;gap:3px;min-height:84px;font-size:1.15rem}
+.free-blank .fraction-editor{width:100%;min-width:0}
+.free-blank .fraction-label{font-size:.55rem}
+.free-blank .fraction-digit{font-size:1em}
+.free-blank .fraction-x{font-family:var(--math-display);font-size:1em}
+.free-keys button[data-key="/"][aria-pressed=true],.br2-keypad button[data-key="/"][aria-pressed=true]{background:#d9efdf;border:2px solid var(--green)}
+.br2-input-row[data-fraction=true] input{min-height:114px}
+.br2-input-row[data-fraction=true] .br2-answer-preview{pointer-events:auto;padding:4px 8px;display:flex;justify-content:center}
+.br2-answer-preview .fraction-editor{font-size:1.75rem;width:min(100%,220px)}
+.br2-answer-preview .fraction-cell{min-height:43px}
+.br2-answer-preview .fraction-label{font-size:.7rem}
+@media(max-width:580px){.free-blank:has(.fraction-editor){min-height:82px;padding:2px}.free-blank .fraction-editor{gap:2px}.free-blank .fraction-cell{padding:3px;grid-template-columns:1fr;gap:1px;min-height:36px}.free-blank .fraction-cell[data-active=true]{padding:2px}.free-blank .fraction-label{text-align:center}.br2-answer-preview .fraction-editor{font-size:1.75rem}.br2-input-row[data-fraction=true] input{min-height:112px}}
+</style>
+<script>
+function editFractionInput(raw,part,key,max=18){
+  const isFraction=raw.includes('/');
+  if(key==='C')return {raw:'',part:0};
+  if(key==='/'){
+    if(isFraction)return {raw,part:part===0?1:0};
+    if(!/^-?\d*$/.test(raw))return {raw,part};
+    return {raw:raw+'/',part:/^-?\d+$/.test(raw)?1:0};
+  }
+  if(!isFraction){
+    if(key==='⌫')raw=raw.slice(0,-1);
+    else if(key==='−')raw=raw.startsWith('-')?raw.slice(1):'-'+raw;
+    else if(key==='.'&&!raw.includes('.'))raw+='.';
+    else if(/^\d$/.test(key)&&raw.length<max)raw+=key;
+    return {raw,part:0};
+  }
+  const parts=raw.split('/'),i=part===1?1:0;let v=parts[i];
+  if(key==='⌫')v=v.slice(0,-1);
+  else if(key==='−')v=v.startsWith('-')?v.slice(1):'-'+v;
+  else if(/^\d$/.test(key)&&raw.length<max)v+=key;
+  parts[i]=v;return {raw:parts.join('/'),part:i};
+}
+function makeFractionInput(raw,part,disabled,language,onSelect){
+  const fraction=document.createElement('span');fraction.className='fraction-editor';
+  const values=raw.split('/');
+  for(let i=0;i<2;i++){
+    if(i===1){const bar=document.createElement('span');bar.className='fraction-bar';bar.setAttribute('aria-hidden','true');fraction.append(bar);}
+    const cell=document.createElement('span');cell.className='fraction-cell';cell.dataset.active=String(!disabled&&part===i);cell.dataset.disabled=String(disabled);cell.dataset.part=String(i);
+    const label=language==='ja'?(i===0?'分子':'分母'):(i===0?'NUM':'DEN');
+    const name=document.createElement('span');name.className='fraction-label';name.textContent=label;
+    const digit=document.createElement('span');digit.className='fraction-digit';digit.textContent=values[i]?.replace(/-/g,'−')||'□';
+    cell.append(name,digit);
+    if(!disabled){cell.addEventListener('click',e=>{e.stopPropagation();onSelect(i);});}
+    fraction.append(cell);
+  }
+  return fraction;
+}
+</script>
+<style>
+@media(min-width:581px){.top-navigation .stage-buttons{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.top-navigation .stage-buttons [data-stage="6"]:not([aria-current]){background:#e8f0fa;color:#30578b;border-color:#b6cbe5}
+.top-navigation .stage-buttons [data-stage="6"][aria-current]{background:var(--green);color:white}
+@media(max-width:580px){.board-top{flex-wrap:wrap}#mission{white-space:normal}}
+</style>
+<style>
+.br2-answer-preview>math,.br2-answer-preview .fraction-digit{font-size:1.75rem;line-height:1.1}
+.free-blank .fraction-digit,.free-blank>math{font-size:1.15rem;line-height:1.1}
+.free-blank .fraction-cell{grid-template-columns:1fr;gap:1px;padding:3px}
+.free-blank .fraction-cell[data-active=true]{padding:2px}
+.free-blank .fraction-label{text-align:center}
+</style>
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><button id="language" type="button" lang="en">EN</button></header>
@@ -587,6 +774,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
   <button type="button" data-stage="3">4</button>
   <button type="button" data-stage="4">5</button>
   <button type="button" data-stage="5">6</button>
+  <button type="button" data-stage="6">ランダム</button>
  </div>
  <span id="stageName"></span>
 </nav>
@@ -967,7 +1155,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
   };
   const preview = new URLSearchParams(location.search);
   const requestedStage = Number(preview.get('stage'));
-  let stage = Number.isInteger(requestedStage)&&requestedStage>=1&&requestedStage<=levels.length?requestedStage-1:0;
+  let stage = Number.isInteger(requestedStage)&&requestedStage>=1&&requestedStage<=levels.length+1?requestedStage-1:0;
   let language = 'ja', problem = 0, history = [], feedback = 'ready';
   let replaceAmount = true;
   let mode = preview.get('mode')==='quiz'?'quiz':'drop';
@@ -975,7 +1163,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
   let signs = null, signPenalty = 0, detoured = false;
   let intermediate = null, questionClock = {elapsed:0,since:null};
   let hintLevel=0, hintState=null;
-  let freeOp='subtract',freeRaw='',freeVariable=false;
+  let freeOp='subtract',freeRaw='',freeVariable=false,freePart=0;
   let guideState=null,guideStep=0,guideMessage='',guideOptions=null;
   const practiceLevel=[[1,1,0,3]];
   let challengeLevels=[],stageRound=[];
@@ -985,6 +1173,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
   function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function stageId(s){return s.join(',');}
   function makeRound(i){
+    if(i===levels.length)return shuffle(levels.map((_,topic)=>makeRound(topic)[0]));
     const pool=levels[i],recent=new Set(recentStages[i]);
     const fresh=shuffle(pool.filter(s=>!recent.has(stageId(s))));
     const older=shuffle(pool.filter(s=>recent.has(stageId(s))));
@@ -998,6 +1187,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     return round;
   }
   function rememberStage(i,s){
+    if(i===levels.length)i=levels.findIndex(pool=>pool.includes(s));
     if(i<0)return;
     const id=stageId(s);recentStages[i]=recentStages[i].filter(k=>k!==id).concat(id).slice(-48);
     try{localStorage.setItem(recentKey,JSON.stringify(recentStages));}catch{}
@@ -1032,11 +1222,13 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     return (language==='ja'?{add:'両辺に '+value+' をたした。',subtract:'両辺から '+value+' をひいた。',addVariable:'両辺に '+value+' をたした。',remove:'両辺から '+value+' をひいた。',multiply:'両辺に '+value+' をかけた。',divide:'両辺を '+value+' で割った。'}:{add:'Added '+value+' to both sides.',subtract:'Subtracted '+value+' from both sides.',addVariable:'Added '+value+' to both sides.',remove:'Subtracted '+value+' from both sides.',multiply:'Multiplied both sides by '+value+'.',divide:'Divided both sides by '+value+'.'})[op];
   }
   const copy = () => words[language];
+  const stageTitleFor=i=>i===levels.length?(language==='ja'?'ランダム・全分野':'Random · All topics'):i===-1?copy().practice:copy().stages[i];
+  const questionTopic=()=>stage===levels.length?levels.findIndex(pool=>pool.includes(history[0]?.state)):stage;
   const current = () => history.at(-1).state;
   const solved = state => form(state)===3;
   function number(n,scale,forceFraction=false) {
     if(n%scale===0)return String(n/scale).replace('-','−');
-    if(!forceFraction&&!challengeRun?.active&&stage===3&&100%scale===0)return String(n*(100/scale)/100).replace('-','−');
+    if(!forceFraction&&!challengeRun?.active&&questionTopic()===3&&100%scale===0)return String(n*(100/scale)/100).replace('-','−');
     let a=Math.abs(n),b=scale;
     while(b)[a,b]=[b,a%b];
     return String(n/a).replace('-','−')+'/'+(scale/a);
@@ -1204,7 +1396,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     }
     $('shapes').replaceChildren(...nodes);
     const total=activeLevel().length;
-    $('mission').textContent=w.mission(problem+1,total);
+    $('mission').textContent=w.mission(problem+1,total)+(stage===levels.length&&!challengeRun?.active?' · '+stageTitleFor(questionTopic()):'');
     $('missionDots').hidden=Boolean(challengeRun?.active);
     $('missionDots').replaceChildren(...Array.from({length:challengeRun?.active?0:total},(_,i)=>{
       const dot=document.createElement('span');
@@ -1216,7 +1408,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     const status=index===-2?w.openFirst:shapeGained&&form(history.at(-2).state)===-2?w.openDone:index===-1?w.scalePrompt:shapeGained&&form(history.at(-2).state)===-1?w.scaleDone:shapeGained?w.reached(w.formNames[index],stage===2&&index<3?w.familiar:w.goalNames[index]):prompt;
     $('shapeStatus').replaceChildren(equationContent(index===-1&&mode==='drop'?(language==='ja'?'分数があっても大丈夫。両辺に同じ操作を続けよう。':'Fractions are fine. Keep applying the same operation to both sides.'):status));
     const last=problem===activeLevel().length-1;
-    $('next').textContent=stage===-1?w.practiceDone:challengeRun?.active?w.next:last?(stage===levels.length-1?w.again:w.nextStage):w.next;
+    $('next').textContent=stage===-1?w.practiceDone:challengeRun?.active?w.next:last?(stage===levels.length?(language==='ja'?'もう一度ランダム演習 →':'Another random round →'):stage===levels.length-1?w.again:w.nextStage):w.next;
     const board=document.querySelector('.board');
     board.dataset.cleared=String(index===3);
     board.dataset.aiming=String(Boolean(selectedCard)&&!dropping);
@@ -1239,32 +1431,29 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     $('drop').disabled=!selectedCard||dropping||Boolean(issue);
     const invalidDenominator=/\/[+-]?0+$/.test(freeRaw);
     const prompt=invalidDenominator?(ja?'分母を0にすることはできません。':'A fraction cannot have a zero denominator.'):(ja?'操作を選んで、□に数や文字の項を入力しよう。':'Select an operation, then enter a number or a variable term.');
-    $('dropPreview').replaceChildren(equationContent(dropping?w.dropFalling:issue?w[issue]:selectedCard?w.dropSelected(cardLabel(...selectedCard)):prompt));
+    const fractionPrompt=ja?(freePart===0?'分子を入力。分数ボタンまたは分母の枠で移動。':'分母を入力。分数ボタンまたは分子の枠で移動。'):(freePart===0?'Enter numerator. Tap Fraction or denominator to move.':'Enter denominator. Tap Fraction or numerator to move.');
+    $('dropPreview').replaceChildren(equationContent(dropping?w.dropFalling:issue?w[issue]:invalidDenominator?prompt:freeRaw.includes('/')?fractionPrompt:selectedCard?w.dropSelected(cardLabel(...selectedCard)):prompt));
     for(const b of $('cards').querySelectorAll('button')){
       const active=b.dataset.op===freeOp;b.setAttribute('aria-pressed',String(active));b.disabled=dropping;
       const blank=b.querySelector('.free-blank');
       if(active&&freeRaw.includes('/')){
-        const [p,q]=freeRaw.split('/'),ns='http://www.w3.org/1998/Math/MathML';
-        const math=document.createElementNS(ns,'math'),frac=document.createElementNS(ns,'mfrac');
-        for(const v of [p,q]){const row=document.createElementNS(ns,'mrow');if(v.startsWith('-')){const sign=document.createElementNS(ns,'mo');sign.textContent='−';row.append(sign);}const n=document.createElementNS(ns,'mn');n.textContent=v.replace(/^-/,'')||'□';row.append(n);frac.append(row);}
-        math.append(frac);if(freeVariable){const letter=document.createElementNS(ns,'mi');letter.textContent='x';math.append(letter);}blank.replaceChildren(math);
+        blank.replaceChildren(makeFractionInput(freeRaw,freePart,dropping,language,part=>{freePart=part;updateDropSelection();}));
+        if(freeVariable){const letter=document.createElement('i');letter.className='fraction-x';letter.textContent='x';blank.append(letter);}
       }else blank.replaceChildren(equationContent(active?freeLabel():'□'));
     }
     for(const b of $('freeKeys').querySelectorAll('button')){
-      b.disabled=dropping||(b.dataset.key==='x'&&['multiply','divide'].includes(freeOp));
+      b.disabled=dropping||(b.dataset.key==='x'&&['multiply','divide'].includes(freeOp))||(b.dataset.key==='.'&&freeRaw.includes('/'));
+      if(b.dataset.key==='/')b.setAttribute('aria-pressed',String(freeRaw.includes('/')));
       if(b.dataset.key==='x')b.setAttribute('aria-pressed',String(freeVariable));
     }
     document.querySelector('.board').dataset.aiming=String(Boolean(selectedCard)&&!issue&&!dropping);
   }
   function freeKey(key){
     if(dropping||solved(current()))return;
-    if(key==='C'){freeRaw='';freeVariable=false;}
-    else if(key==='⌫'){if(freeVariable)freeVariable=false;else freeRaw=freeRaw.slice(0,-1);}
+    if(key==='C'){freeRaw='';freeVariable=false;freePart=0;}
     else if(key==='x'){if(!['multiply','divide'].includes(freeOp))freeVariable=!freeVariable;}
-    else if(key==='−'){freeRaw=freeRaw.startsWith('-')?freeRaw.slice(1):'-'+freeRaw;}
-    else if(key==='/'){if(/^-?\d+$/.test(freeRaw))freeRaw+='/';}
-    else if(key==='.'){if(!freeRaw.includes('/')&&!freeRaw.includes('.'))freeRaw+='.';}
-    else if(/^\d$/.test(key)&&freeRaw.length<18)freeRaw+=key;
+    else if(key==='⌫'&&freeVariable&&!freeRaw.includes('/'))freeVariable=false;
+    else{const result=editFractionInput(freeRaw,freePart,key,18);freeRaw=result.raw;freePart=result.part;}
     updateDropSelection();
   }
   function renderDrop(done) {
@@ -1276,11 +1465,12 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     const rows=ja?[['add','両辺に','をたす'],['subtract','両辺から','をひく'],['multiply','両辺に','をかける'],['divide','両辺を','で割る']]:[['add','Add','to both sides'],['subtract','Subtract','from both sides'],['multiply','Multiply both sides by',''],['divide','Divide both sides by','']];
     $('cards').replaceChildren(...rows.map(([op,before,after])=>{
       const b=document.createElement('button');b.type='button';b.dataset.op=op;
-      const prefix=document.createElement('span'),blank=document.createElement('span'),suffix=document.createElement('span');
-      prefix.textContent=before;blank.className='free-blank';suffix.textContent=after;b.append(prefix,blank,suffix);
+      const prefix=document.createElement('span'),blank=document.createElement('span'),suffix=document.createElement('span'),symbol=document.createElement('span');
+      symbol.className='free-symbol';symbol.textContent={add:'+',subtract:'−',multiply:'×',divide:'÷'}[op];symbol.setAttribute('aria-hidden','true');
+      prefix.textContent=before;blank.className='free-blank';suffix.textContent=after;b.append(symbol,prefix,blank,suffix);
       b.onclick=()=>{freeOp=op;if(['multiply','divide'].includes(op))freeVariable=false;updateDropSelection();};return b;
     }));
-    $('freeKeys').replaceChildren(...['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','x','C'].map(key=>{
+    $('freeKeys').replaceChildren(...['7','8','9','⌫','4','5','6','−','1','2','3','x','0','/','.','C'].map(key=>{
       const b=document.createElement('button');b.type='button';b.dataset.key=key;b.textContent=key==='/'?(ja?'分数':'Fraction'):key;
       if(key==='x')b.replaceChildren(equationContent('x'));b.onclick=()=>freeKey(key);return b;
     }));updateDropSelection();
@@ -1404,7 +1594,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
       if(active)button.setAttribute('aria-current','step');
       else button.removeAttribute('aria-current');
     }
-    $('stageName').replaceChildren(equationContent(stage===-1?w.practice:w.stages[stage]));
+    $('stageName').replaceChildren(equationContent(stageTitleFor(stage)));
     $('quizMode').disabled=blocked;
     $('dropMode').disabled=blocked;
     $('records').disabled=blocked;
@@ -1453,7 +1643,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     detoured=false;
     signs=null;
     shapeGained=false;
-    selectedCard=null;freeRaw='';freeVariable=false;freeOp='subtract';
+    selectedCard=null;freeRaw='';freeVariable=false;freePart=0;freeOp='subtract';
     $('amount').value=1;
     replaceAmount=true;
     render();
@@ -1474,12 +1664,12 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     document.querySelector('[data-label="intro"]').replaceChildren(equationContent(copy()[mode==='drop'?'dropIntro':'intro']));
     for(const button of $('stage').querySelectorAll('button')){
       const index=Number(button.dataset.stage);
-      const stageTitle=index===-1?copy().practice:copy().stages[index];
+      const stageTitle=stageTitleFor(index);
       button.setAttribute('aria-label',stageTitle);
       button.title=stageTitle;
       const no=document.createElement('span'),short=document.createElement('span');
-      no.className='stage-no';no.textContent='STAGE '+(index+1);
-      short.className='stage-short';short.textContent=(language==='ja'?['操作の基本','加減','乗除','両辺に文字','小数','分数','かっこ']:['Basics','Add / subtract','Multiply / divide','Variables','Decimals','Fractions','Brackets'])[index+1];
+      no.className='stage-no';no.textContent=index===levels.length?'MIX':'STAGE '+(index+1);
+      short.className='stage-short';short.textContent=(language==='ja'?['操作の基本','加減','乗除','両辺に文字','小数','分数','かっこ','ランダム']:['Basics','Add / subtract','Multiply / divide','Variables','Decimals','Fractions','Brackets','Random'])[index+1];
       button.replaceChildren(no,short);
     }
     render();
@@ -1717,7 +1907,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     dropping=true;
     render();
     fall(cardLabel(operation,amount),operation,[$('left'),$('right')],()=>{
-      selectedCard=null;freeRaw='';freeVariable=false;
+      selectedCard=null;freeRaw='';freeVariable=false;freePart=0;
       dropping=false;
       perform(operation,amount);
     });
@@ -1726,7 +1916,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     if(history.length>1)history.pop();
     guideState=null;guideOptions=null;guideStep=0;
     signs=null;
-    selectedCard=null;freeRaw='';freeVariable=false;
+    selectedCard=null;freeRaw='';freeVariable=false;freePart=0;
     shapeGained=false;
     feedback='ready';
     render();
@@ -1771,7 +1961,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
       const result={...stageResult(stageAnswers,activeLevel().length),stage,attempt:record.attempts,stamp};
       record.best=retainStage(record.best,result);
       saveProgress();
-      selectStage((stage+1)%levels.length);
+      selectStage(stage===levels.length?stage:(stage+1)%levels.length);
       showRecords(result);
       return;
     }
@@ -1802,7 +1992,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     $('challengeClock').hidden=true;
     progress.challengeBest=Math.max(progress.challengeBest,score);
     saveProgress();
-    ({problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,selectedCard,questionClock,freeOp,freeRaw,freeVariable}=practiceState);
+    ({problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,selectedCard,questionClock,freeOp,freeRaw,freeVariable,freePart}=practiceState);
     render();
     showRecords({challenge:score,stamp:new Date().toISOString()});
   }
@@ -1817,7 +2007,7 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
   $('challengeDialog').addEventListener('close',syncQuestionClock);
   $('startChallenge').onclick=()=>{
     $('challengeDialog').close();
-    const practiceState={problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,selectedCard,questionClock,freeOp,freeRaw,freeVariable};
+    const practiceState={problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,selectedCard,questionClock,freeOp,freeRaw,freeVariable,freePart};
     challengeLevels=shuffle(levels.slice(0,3).flat());
     challengeRun={active:true,practiceState,deadline:performance.now()+60000,score:0};
     problem=0;
@@ -1837,9 +2027,9 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
   }
   function awardLines(item){
     const w=copy();
-    if(item.graduation)return progress.stages.map(record=>w.stages[record.best.stage]+' · '+w[record.best.grade]);
+    if(item.graduation)return progress.stages.slice(0,levels.length).map(record=>stageTitleFor(record.best.stage)+' · '+w[record.best.grade]);
     if(Object.hasOwn(item,'challenge'))return [w.challengeResult(item.challenge),w.bestScore(progress.challengeBest)];
-    const lines=[w.stages[item.stage],w.completion(item.total),w.attempts(item.attempt)];
+    const lines=[stageTitleFor(item.stage),w.completion(item.total),w.attempts(item.attempt)];
     if(levels[item.stage].some(groupFor))lines.splice(2,0,w.score(item.correct,item.total,item.accuracy));
     return lines;
   }
@@ -1850,13 +2040,13 @@ body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metri
     $('nickname').value='';
     $('nameLabel').hidden=!item;
     $('saveAward').hidden=!item;
-    const earned=progress.stages.filter(record=>record?.best).length;
+    const earned=progress.stages.slice(0,levels.length).filter(record=>record?.best).length;
     $('graduation').hidden=earned!==levels.length||Boolean(item?.graduation);
     $('clearRecords').hidden=!progress.stages.some(Boolean)&&!progress.challengeBest;
     $('recordTitle').textContent=item?awardTitle(item):w.records;
-    $('recordSummary').textContent=item?'':earned||progress.challengeBest?w.stageProgress(earned,levels.length)+' · '+w.bestScore(progress.challengeBest):w.noRecords;
+    $('recordSummary').textContent=item?'':earned||progress.stages[levels.length]?.best||progress.challengeBest?w.stageProgress(earned,levels.length)+' · '+w.bestScore(progress.challengeBest):w.noRecords;
     const entries=item?awardLines(item).map(text=>({text})):progress.stages.filter(record=>record?.best).map(({best,attempts})=>({
-      text:w.stages[best.stage]+' · '+w.attempts(attempts),result:best
+      text:stageTitleFor(best.stage)+' · '+w.attempts(attempts),result:best
     }));
     $('recordList').replaceChildren(...entries.map(({text,result})=>{
       const li=document.createElement('li');
