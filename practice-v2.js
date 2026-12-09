@@ -160,10 +160,10 @@ clear.onclick=()=>{if(confirm(w().confirm)){session=empty();combo=best=0;renderS
 save.onclick=()=>{
  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=950;const ctx=canvas.getContext('2d');if(!ctx){feedback.textContent=w().saveError;return;}
  ctx.fillStyle='#f6faf5';ctx.fillRect(0,0,1200,950);ctx.strokeStyle='#26705c';ctx.lineWidth=4;ctx.strokeRect(28,28,1144,894);
- ctx.fillStyle='#173a30';ctx.font='bold 36px system-ui,sans-serif';ctx.fillText('MANATY LAB | '+(lang()==='ja'?'てんびんレスキュー':'Balance Rescue'),60,95,1080);
+ ctx.fillStyle='#173a30';ctx.font='bold 36px system-ui,sans-serif';ctx.fillText('MANATY LAB | '+(lang()==='ja'?'BALANCE LAB':'BALANCE LAB'),60,95,1080);
  ctx.font='28px system-ui,sans-serif';const t=w(),s=sum(session);ctx.fillText(t.result+'   '+new Date().toLocaleString(lang()),60,155,1080);ctx.fillText(t.right+'/'+t.total+' '+s.c+'/'+s.n+'     '+t.accuracy+' '+pct(s.n,s.c)+'     '+t.best+' '+best,60,225,1080);
  session.forEach((v,i)=>{ctx.fillText(t.topic[i],60,310+i*78,680);ctx.fillText(v.n?v.c+'/'+v.n+'   '+pct(v.n,v.c):t.none,760,310+i*78,365);});ctx.font='22px system-ui,sans-serif';ctx.fillText(t.privacy,60,865,1080);
- canvas.toBlob(blob=>{if(!blob){feedback.textContent=t.saveError;return;}const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='balance-rescue-practice-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);},'image/png');
+ canvas.toBlob(blob=>{if(!blob){feedback.textContent=t.saveError;return;}const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='balance-lab-practice-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);},'image/png');
 };
 let active=false,theme='fun';
 try{if(localStorage.getItem('balance-rescue-theme-v2')==='simple')theme='simple';}catch{}
