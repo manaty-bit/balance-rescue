@@ -153,7 +153,7 @@ function next(){
   const index=bag.findLastIndex(q=>(!fresh||!recentSet.has(q.key))&&q.key!==lastKey&&(filter<0?q.t!==previous.t:shape(q)!==shape(previous)));
   if(index>=0)[bag[index],bag[bag.length-1]]=[bag[bag.length-1],bag[index]];
  }
- question=bag.pop();lastKey=question.key;remember(question);answered=false;outcome='';input.value='';renderQuestion();
+ question=bag.pop();lastKey=question.key;remember(question);answered=false;outcome='';input.value='';answerPart=0;renderQuestion();
 }
 function solutions(q){
  const {a,b,c,d,s,group}=q, steps=[];
@@ -176,28 +176,25 @@ const header=el('div',undefined,'br2-header'),selectLabel=el('label'),select=el(
 const intro=el('p',undefined,'br2-intro-note'),layout=el('div',undefined,'br2-layout'),work=el('section',undefined,'panel br2-work'),inputPanel=el('section',undefined,'panel br2-input-panel'),stats=el('details',undefined,'panel br2-stats');
 const topic=el('p',undefined,'br2-topic'),prompt=el('p'),display=el('div',undefined,'br2-equation');display.setAttribute('aria-live','polite');
 const form=el('form',undefined,'br2-form'),answerLabel=el('label'),input=el('input');input.id='br2-answer';input.type='text';input.autocomplete='off';input.maxLength=32;input.inputMode='none';input.readOnly=true;input.spellcheck=false;answerLabel.htmlFor=input.id;
-const inputRow=el('div',undefined,'br2-input-row');const answerPreview=el('div',undefined,'br2-answer-preview');answerPreview.setAttribute('aria-hidden','true');inputRow.append(formula('x ='),input,answerPreview);const help=el('p',undefined,'br2-muted');input.setAttribute('aria-describedby','br2-input-help');help.id='br2-input-help';
+const inputRow=el('div',undefined,'br2-input-row');const answerPreview=el('div',undefined,'br2-answer-preview');answerPreview.setAttribute('aria-label','Answer preview');inputRow.append(formula('x ='),input,answerPreview);const help=el('p',undefined,'br2-muted');input.setAttribute('aria-describedby','br2-input-help');help.id='br2-input-help';
 const keypad=el('div',undefined,'br2-keypad');keypad.setAttribute('aria-label','画面入力');
+let answerPart=0;
 function updateAnswerPreview(){
  const raw=input.value;const parts=raw.split('/');
  answerPreview.replaceChildren();
+ inputRow.dataset.fraction=String(parts.length===2);
+ keypad.querySelector('[data-key="/"]').setAttribute('aria-pressed',String(parts.length===2));
+ keypad.querySelector('[data-key="."]').disabled=answered||parts.length===2;
  if(parts.length===2){
-  const math=m('math'),row=m('mrow'),fraction=m('mfrac');
-  function value(s){const n=m('mrow');if(s.startsWith('-')){n.append(m('mo','−'));s=s.slice(1);}n.append(m('mn',s||'□'));return n;}
-  fraction.append(value(parts[0]),value(parts[1]));row.append(fraction);math.append(row);answerPreview.append(math);
- }else{const math=m('math'),row=m('mrow');if(raw.startsWith('-'))row.append(m('mo','−'));const digits=raw.replace(/^-/,'');row.append(m('mn',digits||'□'));math.append(row);answerPreview.replaceChildren(math);}
+  answerPreview.replaceChildren(makeFractionInput(raw,answerPart,answered,lang(),part=>{answerPart=part;updateAnswerPreview();}));
+  help.textContent=lang()==='ja'?(answerPart===0?'分子を入力。分数ボタンまたは分母の枠で移動。':'分母を入力。分数ボタンまたは分子の枠で移動。'):(answerPart===0?'Enter numerator. Tap Fraction or denominator to move.':'Enter denominator. Tap Fraction or numerator to move.');
+ }else{help.textContent=w().inputHelp;const math=m('math'),row=m('mrow');if(raw.startsWith('-'))row.append(m('mo','−'));const digits=raw.replace(/^-/,'');row.append(m('mn',digits||'□'));math.append(row);answerPreview.replaceChildren(math);}
 }
 function keyTap(key){
  if(answered)return;
  if(key==='決定'){submit();return;}
- let v=input.value;
- if(key==='C')v='';
- else if(key==='⌫')v=v.slice(0,-1);
- else if(key==='−'){const parts=v.split('/'),i=parts.length-1;parts[i]=parts[i].startsWith('-')?parts[i].slice(1):'-'+parts[i];v=parts.join('/');}
- else if(key==='/'){if(!v.includes('/')&&/^-?\d+$/.test(v))v+='/';}
- else if(key==='.'){if(!v.includes('/')&&!v.includes('.'))v+='.';}
- else v+=key;
- input.value=v.slice(0,32);updateAnswerPreview();
+ const result=editFractionInput(input.value,answerPart,key,32);
+ input.value=result.raw;answerPart=result.part;updateAnswerPreview();
 }
 for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','C','決定']){
  const btn=el('button',key==='/'?'分数':key);btn.type='button';btn.dataset.key=key;if(key==='決定')btn.className='primary';keypad.append(btn);
