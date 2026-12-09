@@ -732,6 +732,12 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
   return fraction;
 }
 </script>
+<style>
+@media(min-width:581px){.top-navigation .stage-buttons{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.top-navigation .stage-buttons [data-stage="6"]:not([aria-current]){background:#e8f0fa;color:#30578b;border-color:#b6cbe5}
+.top-navigation .stage-buttons [data-stage="6"][aria-current]{background:var(--green);color:white}
+@media(max-width:580px){.board-top{flex-wrap:wrap}#mission{white-space:normal}}
+</style>
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><button id="language" type="button" lang="en">EN</button></header>
@@ -761,6 +767,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
   <button type="button" data-stage="3">4</button>
   <button type="button" data-stage="4">5</button>
   <button type="button" data-stage="5">6</button>
+  <button type="button" data-stage="6">ランダム</button>
  </div>
  <span id="stageName"></span>
 </nav>
@@ -1141,7 +1148,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
   };
   const preview = new URLSearchParams(location.search);
   const requestedStage = Number(preview.get('stage'));
-  let stage = Number.isInteger(requestedStage)&&requestedStage>=1&&requestedStage<=levels.length?requestedStage-1:0;
+  let stage = Number.isInteger(requestedStage)&&requestedStage>=1&&requestedStage<=levels.length+1?requestedStage-1:0;
   let language = 'ja', problem = 0, history = [], feedback = 'ready';
   let replaceAmount = true;
   let mode = preview.get('mode')==='quiz'?'quiz':'drop';
@@ -1159,6 +1166,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
   function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function stageId(s){return s.join(',');}
   function makeRound(i){
+    if(i===levels.length)return shuffle(levels.map((_,topic)=>makeRound(topic)[0]));
     const pool=levels[i],recent=new Set(recentStages[i]);
     const fresh=shuffle(pool.filter(s=>!recent.has(stageId(s))));
     const older=shuffle(pool.filter(s=>recent.has(stageId(s))));
@@ -1172,6 +1180,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
     return round;
   }
   function rememberStage(i,s){
+    if(i===levels.length)i=levels.findIndex(pool=>pool.includes(s));
     if(i<0)return;
     const id=stageId(s);recentStages[i]=recentStages[i].filter(k=>k!==id).concat(id).slice(-48);
     try{localStorage.setItem(recentKey,JSON.stringify(recentStages));}catch{}
@@ -1206,11 +1215,13 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
     return (language==='ja'?{add:'両辺に '+value+' をたした。',subtract:'両辺から '+value+' をひいた。',addVariable:'両辺に '+value+' をたした。',remove:'両辺から '+value+' をひいた。',multiply:'両辺に '+value+' をかけた。',divide:'両辺を '+value+' で割った。'}:{add:'Added '+value+' to both sides.',subtract:'Subtracted '+value+' from both sides.',addVariable:'Added '+value+' to both sides.',remove:'Subtracted '+value+' from both sides.',multiply:'Multiplied both sides by '+value+'.',divide:'Divided both sides by '+value+'.'})[op];
   }
   const copy = () => words[language];
+  const stageTitleFor=i=>i===levels.length?(language==='ja'?'ランダム・全分野':'Random · All topics'):i===-1?copy().practice:copy().stages[i];
+  const questionTopic=()=>stage===levels.length?levels.findIndex(pool=>pool.includes(history[0]?.state)):stage;
   const current = () => history.at(-1).state;
   const solved = state => form(state)===3;
   function number(n,scale,forceFraction=false) {
     if(n%scale===0)return String(n/scale).replace('-','−');
-    if(!forceFraction&&!challengeRun?.active&&stage===3&&100%scale===0)return String(n*(100/scale)/100).replace('-','−');
+    if(!forceFraction&&!challengeRun?.active&&questionTopic()===3&&100%scale===0)return String(n*(100/scale)/100).replace('-','−');
     let a=Math.abs(n),b=scale;
     while(b)[a,b]=[b,a%b];
     return String(n/a).replace('-','−')+'/'+(scale/a);
@@ -1378,7 +1389,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
     }
     $('shapes').replaceChildren(...nodes);
     const total=activeLevel().length;
-    $('mission').textContent=w.mission(problem+1,total);
+    $('mission').textContent=w.mission(problem+1,total)+(stage===levels.length&&!challengeRun?.active?' · '+stageTitleFor(questionTopic()):'');
     $('missionDots').hidden=Boolean(challengeRun?.active);
     $('missionDots').replaceChildren(...Array.from({length:challengeRun?.active?0:total},(_,i)=>{
       const dot=document.createElement('span');
@@ -1390,7 +1401,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
     const status=index===-2?w.openFirst:shapeGained&&form(history.at(-2).state)===-2?w.openDone:index===-1?w.scalePrompt:shapeGained&&form(history.at(-2).state)===-1?w.scaleDone:shapeGained?w.reached(w.formNames[index],stage===2&&index<3?w.familiar:w.goalNames[index]):prompt;
     $('shapeStatus').replaceChildren(equationContent(index===-1&&mode==='drop'?(language==='ja'?'分数があっても大丈夫。両辺に同じ操作を続けよう。':'Fractions are fine. Keep applying the same operation to both sides.'):status));
     const last=problem===activeLevel().length-1;
-    $('next').textContent=stage===-1?w.practiceDone:challengeRun?.active?w.next:last?(stage===levels.length-1?w.again:w.nextStage):w.next;
+    $('next').textContent=stage===-1?w.practiceDone:challengeRun?.active?w.next:last?(stage===levels.length?(language==='ja'?'もう一度ランダム演習 →':'Another random round →'):stage===levels.length-1?w.again:w.nextStage):w.next;
     const board=document.querySelector('.board');
     board.dataset.cleared=String(index===3);
     board.dataset.aiming=String(Boolean(selectedCard)&&!dropping);
@@ -1576,7 +1587,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
       if(active)button.setAttribute('aria-current','step');
       else button.removeAttribute('aria-current');
     }
-    $('stageName').replaceChildren(equationContent(stage===-1?w.practice:w.stages[stage]));
+    $('stageName').replaceChildren(equationContent(stageTitleFor(stage)));
     $('quizMode').disabled=blocked;
     $('dropMode').disabled=blocked;
     $('records').disabled=blocked;
@@ -1646,12 +1657,12 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
     document.querySelector('[data-label="intro"]').replaceChildren(equationContent(copy()[mode==='drop'?'dropIntro':'intro']));
     for(const button of $('stage').querySelectorAll('button')){
       const index=Number(button.dataset.stage);
-      const stageTitle=index===-1?copy().practice:copy().stages[index];
+      const stageTitle=stageTitleFor(index);
       button.setAttribute('aria-label',stageTitle);
       button.title=stageTitle;
       const no=document.createElement('span'),short=document.createElement('span');
-      no.className='stage-no';no.textContent='STAGE '+(index+1);
-      short.className='stage-short';short.textContent=(language==='ja'?['操作の基本','加減','乗除','両辺に文字','小数','分数','かっこ']:['Basics','Add / subtract','Multiply / divide','Variables','Decimals','Fractions','Brackets'])[index+1];
+      no.className='stage-no';no.textContent=index===levels.length?'MIX':'STAGE '+(index+1);
+      short.className='stage-short';short.textContent=(language==='ja'?['操作の基本','加減','乗除','両辺に文字','小数','分数','かっこ','ランダム']:['Basics','Add / subtract','Multiply / divide','Variables','Decimals','Fractions','Brackets','Random'])[index+1];
       button.replaceChildren(no,short);
     }
     render();
@@ -1943,7 +1954,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
       const result={...stageResult(stageAnswers,activeLevel().length),stage,attempt:record.attempts,stamp};
       record.best=retainStage(record.best,result);
       saveProgress();
-      selectStage((stage+1)%levels.length);
+      selectStage(stage===levels.length?stage:(stage+1)%levels.length);
       showRecords(result);
       return;
     }
@@ -2009,9 +2020,9 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
   }
   function awardLines(item){
     const w=copy();
-    if(item.graduation)return progress.stages.map(record=>w.stages[record.best.stage]+' · '+w[record.best.grade]);
+    if(item.graduation)return progress.stages.slice(0,levels.length).map(record=>stageTitleFor(record.best.stage)+' · '+w[record.best.grade]);
     if(Object.hasOwn(item,'challenge'))return [w.challengeResult(item.challenge),w.bestScore(progress.challengeBest)];
-    const lines=[w.stages[item.stage],w.completion(item.total),w.attempts(item.attempt)];
+    const lines=[stageTitleFor(item.stage),w.completion(item.total),w.attempts(item.attempt)];
     if(levels[item.stage].some(groupFor))lines.splice(2,0,w.score(item.correct,item.total,item.accuracy));
     return lines;
   }
@@ -2022,13 +2033,13 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
     $('nickname').value='';
     $('nameLabel').hidden=!item;
     $('saveAward').hidden=!item;
-    const earned=progress.stages.filter(record=>record?.best).length;
+    const earned=progress.stages.slice(0,levels.length).filter(record=>record?.best).length;
     $('graduation').hidden=earned!==levels.length||Boolean(item?.graduation);
     $('clearRecords').hidden=!progress.stages.some(Boolean)&&!progress.challengeBest;
     $('recordTitle').textContent=item?awardTitle(item):w.records;
-    $('recordSummary').textContent=item?'':earned||progress.challengeBest?w.stageProgress(earned,levels.length)+' · '+w.bestScore(progress.challengeBest):w.noRecords;
+    $('recordSummary').textContent=item?'':earned||progress.stages[levels.length]?.best||progress.challengeBest?w.stageProgress(earned,levels.length)+' · '+w.bestScore(progress.challengeBest):w.noRecords;
     const entries=item?awardLines(item).map(text=>({text})):progress.stages.filter(record=>record?.best).map(({best,attempts})=>({
-      text:w.stages[best.stage]+' · '+w.attempts(attempts),result:best
+      text:stageTitleFor(best.stage)+' · '+w.attempts(attempts),result:best
     }));
     $('recordList').replaceChildren(...entries.map(({text,result})=>{
       const li=document.createElement('li');
