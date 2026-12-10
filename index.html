@@ -748,6 +748,46 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
 .free-blank .fraction-cell[data-active=true]{padding:2px}
 .free-blank .fraction-label{text-align:center}
 </style>
+<style id="contrast-pass-v1">
+/* Shared high contrast controls; layout and math typography are unchanged. */
+:root{color:#102e26;background:#e3ebe5;--ink:#102e26;--muted:#354d43;--line:#a1b2a8;--paper:#fff;--green:#12614e}
+body{color:var(--ink)}
+.panel,.top-navigation .stage-nav{border-color:#a1b2a8}
+.panel{box-shadow:0 2px 0 #183c2514}
+button:not(.primary){border-color:#a1b2a8}
+.mode-tabs button{border-color:transparent}
+.mode-tabs [aria-pressed=true],body[data-mode=quiz] .mode-tabs [aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green);box-shadow:none}
+.mode-tabs button:not([aria-pressed=true]){color:#24493d}
+#practiceGuide{background:#d6e8dc;color:#163d30;border-left-width:4px}
+.guide-kicker{color:#145943}
+.guide-current{background:#e1eee6;border:1px solid #a0b9a9;color:#102e26}
+.guide-choices button{border:1.5px solid #8da79a;background:#fff;color:#102e26}
+.guide-choices button:hover:not(:disabled):not([data-wrong=true]){background:#e2f1e7;border-color:#12614e}
+.guide-choices button[data-wrong=true]{border-color:#a63129;background:#ffe2df;color:#842019}
+.shape:not([aria-current=step]){background:#e3eee6;border-color:#a1b2a8;color:#16382c}
+.shape-status,.shape-arrow{color:#244b3d}
+#feedback:not(.good):not(.error),#dropPreview,#moveCount{color:#354d43}
+.steps li+li{border-color:#c9d7ce}
+.top-navigation .stage-buttons [data-stage="6"]:not([aria-current]){border-color:#8daed3;background:#dce9fa;color:#204a80}
+body:not([data-br2-theme=simple]) .board{--rail:#85dbbd;--landing:#b3f4de;--impact:#f5d27e;color:#f1fff8;border-color:#164b40;background:radial-gradient(ellipse at 50% 100%,#26584c,transparent 68%),linear-gradient(145deg,#123b34,#102b30);box-shadow:0 3px 0 #9bb7a7}
+body:not([data-br2-theme=simple]) .board .token{background:#ffc969;color:#432a09;border:1px solid #b97518}
+body:not([data-br2-theme=simple]) .board .token.variable{background:#8ee8c8;color:#0d382c;border-color:#4bb89a}
+body:not([data-br2-theme=simple]) .board .token.negative{background:#ffb7ce;color:#641635;border-color:#d66a91}
+body:not([data-br2-theme=simple]) .board .group-token{background:#ffc969;color:#432a09;border-color:#b97518}
+body:not([data-br2-theme=simple]) .board .pan-label{color:#f1fff8}
+body:not([data-br2-theme=simple]) .board[data-cleared=true]{border-color:#e9b94d;box-shadow:0 0 0 2px #e9b94d}
+body[data-br2-theme=simple] .board{background:#fff;color:#102e26;border-color:#8da79a;--rail:#24674f}
+body[data-br2-theme=simple] .board .token:not(.variable):not(.negative){background:#ffd58a;color:#432a09}
+body[data-br2-theme=simple] .board .token.variable:not(.negative){background:#14634f;color:#fff}
+body[data-br2-theme=simple] .board .token.negative{background:#f8c5d6;color:#641635}
+.free-operations button[data-op=add]{--op-bg:#d7efdf;--op-ink:#185635;--op-line:#6ca982}
+.free-operations button[data-op=subtract]{--op-bg:#f8dcd9;--op-ink:#832a25;--op-line:#ce8580}
+.free-operations button[data-op=multiply]{--op-bg:#dce8fb;--op-ink:#1d4782;--op-line:#80a4d0}
+.free-operations button[data-op=divide]{--op-bg:#ffe7b6;--op-ink:#704309;--op-line:#c49b52}
+.free-operations button[data-op]:not([aria-pressed=true]){border-color:var(--op-line)}
+#swapSides{background:#e8dff7;color:#503474;border-color:#9e86c5}
+body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-color:var(--line)}
+</style>
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><button id="language" type="button" lang="en">EN</button></header>
