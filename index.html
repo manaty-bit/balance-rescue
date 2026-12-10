@@ -235,6 +235,9 @@ button:not(:disabled):active { transform: translateY(1px); }
 #dropPreview { grid-column: 1 / -1; color: var(--muted); font-size: .88rem; min-height: 1.5em; }
 .drop-controls { display: grid; gap: 8px; margin-bottom: 10px; }
 .drop-controls strong { font-size: .88rem; }
+#swapSides{width:100%;min-height:44px;margin-top:5px;border:1px solid #b6a6d8;background:#f1ecfa;color:#59427d;font-weight:700;font-size:clamp(.8rem,1vw,.95rem);padding:6px 8px}
+body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-color:var(--line)}
+#swapSides:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .cards { display: flex; gap: 7px; flex-wrap: wrap; margin: 6px 0 3px; }
 .card, .falling {
   --card-face: #fae9bc;
@@ -809,7 +812,8 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
   </div>
  </div>
  <div id="dropControls" class="drop-controls" hidden>
- <div><strong data-label="chooseCard">両辺に行う操作を決めよう</strong><div class="free-operations" id="cards" role="group"></div></div><div id="freeKeys" class="free-keys" role="group"></div>
+ <div><strong data-label="chooseCard">式を変形する操作を選ぼう</strong><div class="free-operations" id="cards" role="group"></div>
+ <button id="swapSides" type="button" data-label="swapSides">⇄ 左辺と右辺を入れ替える</button></div><div id="freeKeys" class="free-keys" role="group"></div>
  <div class="drop-action"><button type="button" class="primary" id="drop" data-label="drop" aria-describedby="dropPreview" disabled>両皿に落とす ↓</button></div>
  <p id="dropPreview" role="status"></p>
 </div>
@@ -845,7 +849,6 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
   </fieldset>
    <button class="primary quiz-action" id="apply" type="submit" data-label="apply">両辺に適用</button>
   </div>
-  <button id="swapSides" type="button" data-label="swapSides">⇄ 左辺と右辺を入れ替える</button>
   <button id="undo" type="button" data-label="undo">1手戻す</button>
   <button id="hint" type="button" data-label="hint">ヒント</button>
   <button id="next" type="button" class="primary" data-label="next" hidden>次の問題</button>
@@ -1099,7 +1102,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
       complex:'等式は成り立っています。次の操作を考えよう。',penalty:n=>`符号ミス ＋${n}手`,
       familiar:'ここからは前のステージで使った解き方が使えるよ。',
       personalBest:(n,best)=>`解が求まりました！ ${n}回 ／ 自己ベスト ${best}回`,
-      quizMode:'誘導クイズ',dropMode:'てんびん操作',chooseCard:'両辺に行う操作を決めよう',drop:'GO · 両辺に適用',
+      quizMode:'誘導クイズ',dropMode:'てんびん操作',chooseCard:'式を変形する操作を選ぼう',drop:'GO · 両辺に適用',
       dropIntro:'等式の性質で、式を操る。両辺に同じ操作をしよう。',dropReady:'同じカードが左右の皿に落ちます。',dropSelected:label=>`選んだカード：${label} を両皿へ`,dropFalling:'着地で両辺に同じ操作！',moves:(n,best)=>`操作回数：${n}回${best? ' ／ 最少 '+best+'回':''}`,
       multiply:'同じ数をかける',
       level:'ステージ',stages:['1 · おもりを取り除く','2 · 同じ組に分ける','3 · 両側の x を取り除く','4 · 小数を整数に','5 · 分数を整数に','6 · かっこと符号'],
@@ -1143,7 +1146,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
       complex:'The equation remains equivalent. Think about your next operation.',penalty:n=>`Sign mistakes: +${n} moves`,
       familiar:'Now you can use a move from an earlier stage.',
       personalBest:(n,best)=>`Solved! ${n} operations · Best: ${best}`,
-      quizMode:'Guided Quiz',dropMode:'Balance',chooseCard:'Choose an operation for both sides',drop:'GO · Apply to both sides',
+      quizMode:'Guided Quiz',dropMode:'Balance',chooseCard:'Choose how to transform the equation',drop:'GO · Apply to both sides',
       dropIntro:'Explore equation transformations by doing the same operation on both sides.',dropReady:'The same card drops onto both pans.',dropSelected:label=>`Selected: ${label} on both pans`,dropFalling:'The same move lands on both sides!',moves:(n,best)=>`Operations: ${n}${best?' · Best: '+best:''}`,
       multiply:'Multiply by the same number',
       level:'Stage',stages:['1 · Remove weights','2 · Make equal groups','3 · Remove x from both sides','4 · Clear decimals','5 · Clear fractions','6 · Brackets and signs'],
