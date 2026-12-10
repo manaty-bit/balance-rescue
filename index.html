@@ -845,6 +845,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
   </fieldset>
    <button class="primary quiz-action" id="apply" type="submit" data-label="apply">両辺に適用</button>
   </div>
+  <button id="swapSides" type="button" data-label="swapSides">⇄ 左辺と右辺を入れ替える</button>
   <button id="undo" type="button" data-label="undo">1手戻す</button>
   <button id="hint" type="button" data-label="hint">ヒント</button>
   <button id="next" type="button" class="primary" data-label="next" hidden>次の問題</button>
@@ -915,7 +916,10 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
     const sides=side==='left'?[...expanded,...other]:[...other,...expanded];
     return [...sides,1,i];
   });
-  const groupFor = state => groups[state[5]];
+  const groupFor = state => {
+    const group=groups[state[5]];
+    return group&&state[6]?{...group,side:group.side==='left'?'right':'left'}:group;
+  };
   function expand(state,signs) {
     const group=groupFor(state);
     if(!group)return {error:'invalid'};
@@ -984,6 +988,13 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
     return abs(p)<=limit&&q<=limit?[Number(p),Number(q)]:null;
   }
   function apply(state,operation,amount) {
+    if(operation==='swap'){
+      const [a,b,c,d]=state;
+      if(a===c&&b===d&&!groupFor(state))return {error:'unchanged'};
+      const swapped=[c,d,a,b,...state.slice(4,6)];
+      if(groupFor(state)&&!state[6])swapped.push(true);
+      return {state:swapped};
+    }
     const pair=Array.isArray(amount)?amount:[amount,1];
     if(pair.length!==2||!pair.every(Number.isSafeInteger)||pair.some(v=>Math.abs(v)>Number(limit))||!pair[1])return {error:'invalid'};
     let [p,q]=pair.map(BigInt);if(q<0n){p=-p;q=-q;}
@@ -1092,7 +1103,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
       dropIntro:'等式の性質で、式を操る。両辺に同じ操作をしよう。',dropReady:'同じカードが左右の皿に落ちます。',dropSelected:label=>`選んだカード：${label} を両皿へ`,dropFalling:'着地で両辺に同じ操作！',moves:(n,best)=>`操作回数：${n}回${best? ' ／ 最少 '+best+'回':''}`,
       multiply:'同じ数をかける',
       level:'ステージ',stages:['1 · おもりを取り除く','2 · 同じ組に分ける','3 · 両側の x を取り除く','4 · 小数を整数に','5 · 分数を整数に','6 · かっこと符号'],
-      quizAddVariable:'文字の項を足す',quizRemoveVariable:'文字の項を引く',quizAdd:'両辺にたす',quizSubtract:'両辺からひく',quizMultiply:'両辺にかける',quizDivide:'両辺をわる',increase:'数を1増やす',decrease:'数を1減らす',operation:'両辺にする操作',amount:'数',apply:'両辺に適用',undo:'1手戻す',hint:'ヒント',next:'次の問題',
+      quizAddVariable:'文字の項を足す',quizRemoveVariable:'文字の項を引く',quizAdd:'両辺にたす',quizSubtract:'両辺からひく',quizMultiply:'両辺にかける',quizDivide:'両辺をわる',increase:'数を1増やす',decrease:'数を1減らす',operation:'両辺にする操作',amount:'数',apply:'両辺に適用',undo:'1手戻す',swapSides:'⇄ 左辺と右辺を入れ替える',hint:'ヒント',next:'次の問題',
       history:'式の変形',terms:'利用条件',initial:'はじめの式',
       add:'おもりを足す',subtract:'おもりを引く',remove:'x を引く',divide:'同じ数で割る',
       invalid:'整数・小数・分数を正しく入力しよう。',zeroDivide:'0で割ることはできません。',zeroMultiply:'両辺に0をかけると元の方程式と同じ解を保てません。',zeroOperation:'0をかけたり、0で割ったりすると同じ解を保てないよ。0以外の数を選ぼう。',toggleSign:'正負の符号を切り替える',addVariable:'x の箱を足す',
@@ -1136,7 +1147,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
       dropIntro:'Explore equation transformations by doing the same operation on both sides.',dropReady:'The same card drops onto both pans.',dropSelected:label=>`Selected: ${label} on both pans`,dropFalling:'The same move lands on both sides!',moves:(n,best)=>`Operations: ${n}${best?' · Best: '+best:''}`,
       multiply:'Multiply by the same number',
       level:'Stage',stages:['1 · Remove weights','2 · Make equal groups','3 · Remove x from both sides','4 · Clear decimals','5 · Clear fractions','6 · Brackets and signs'],
-      quizAddVariable:'Add a variable term',quizRemoveVariable:'Subtract a variable term',quizAdd:'Add to both sides',quizSubtract:'Subtract from both sides',quizMultiply:'Multiply both sides',quizDivide:'Divide both sides',increase:'Increase amount by 1',decrease:'Decrease amount by 1',operation:'Operation on both sides',amount:'Amount',apply:'Apply to both sides',undo:'Undo',hint:'Hint',next:'Next problem',
+      quizAddVariable:'Add a variable term',quizRemoveVariable:'Subtract a variable term',quizAdd:'Add to both sides',quizSubtract:'Subtract from both sides',quizMultiply:'Multiply both sides',quizDivide:'Divide both sides',increase:'Increase amount by 1',decrease:'Decrease amount by 1',operation:'Operation on both sides',amount:'Amount',apply:'Apply to both sides',undo:'Undo',swapSides:'⇄ Swap left and right sides',hint:'Hint',next:'Next problem',
       history:'Equation steps',terms:'Terms of Use',initial:'Starting equation',
       add:'Add weights',subtract:'Subtract weights',remove:'Subtract x boxes',divide:'Divide by the same number',
       invalid:'Enter a valid integer, decimal or fraction.',zeroDivide:'Division by zero is undefined.',zeroMultiply:'Multiplying by zero does not preserve the original solution.',zeroOperation:'Multiplying by zero loses the original solution, and division by zero is undefined. Choose a nonzero number.',toggleSign:'Change the sign',addVariable:'Add x boxes',
@@ -1218,6 +1229,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
     return symbol+(pairOf(n)[0]<0?'('+raw+')':raw);
   };
   function explainOperation(op,n){
+    if(op==='swap')return language==='ja'?'左辺と右辺を入れ替えた。':'Swapped the left and right sides.';
     const value=operandText(op,n);
     return (language==='ja'?{add:'両辺に '+value+' をたした。',subtract:'両辺から '+value+' をひいた。',addVariable:'両辺に '+value+' をたした。',remove:'両辺から '+value+' をひいた。',multiply:'両辺に '+value+' をかけた。',divide:'両辺を '+value+' で割った。'}:{add:'Added '+value+' to both sides.',subtract:'Subtracted '+value+' from both sides.',addVariable:'Added '+value+' to both sides.',remove:'Subtracted '+value+' from both sides.',multiply:'Multiplied both sides by '+value+'.',divide:'Divided both sides by '+value+'.'})[op];
   }
@@ -1271,6 +1283,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
     return term(a,b,scale)+' = '+(form(state)===3?number(d,scale,true):term(c,d,scale));
   }
   function sameOperation(state,operation,amount,compact=false){
+    if(operation==='swap')return equation(state);
     const [a,b,c,d,scale=1]=state;
     const symbol={add:'+',subtract:'−',addVariable:'+',remove:'−',multiply:'×',divide:'÷'}[operation];
     const rawOperand=operandText(operation,amount);
@@ -1342,6 +1355,11 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
       if(level===1)return prefix+(ja?'かっこの外の数が、中のどの項にかかるか考えよう。':'Which terms inside the brackets does the multiplier act on?');
       if(level===2)return prefix+copy().openFirst;
       return prefix+(ja?'類題：−3(x + 2) = −3x − 6。かっこの中の両方の項に −3 をかける。':'Example: −3(x + 2) = −3x − 6. Multiply both terms inside by −3.');
+    }
+    if(mode==='drop'&&state[0]===0&&state[2]!==0){
+      if(level===1)return prefix+(ja?'文字の項が右辺にあるね。等式の左右を入れ替えても成り立つよ。':'The variable is on the right. The equality also holds with the sides reversed.');
+      if(level===2)return prefix+(ja?'「左辺と右辺を入れ替える」を押そう。':'Press “Swap left and right sides”.');
+      return prefix+(ja?'類題：−4 = x → x = −4。':'Example: −4 = x → x = −4.');
     }
     const [operation,amount]=mode==='drop'?directMove(state):nextMove(state);
     const guidance={
@@ -1602,6 +1620,8 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
     $('challenge').textContent=challengeActive?w.stopChallenge:w.challenge;
     $('practiceGuide').hidden=stage!==-1||challengeActive;
     if(challengeActive)updateClock();
+    $('swapSides').hidden=mode!=='drop'||done;
+    $('swapSides').disabled=done||dropping||Boolean(signs)||Boolean(apply(state,'swap').error);
     $('undo').disabled=history.length===1||dropping;
     $('next').hidden=!done;
     const scored=done&&stage>=0&&!challengeActive&&mode==='quiz';
@@ -1616,7 +1636,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
     const feedbackText=signError?w[feedback](signProduct(group,feedback)):done?w.success(number(d,scale,true),verifyValue(pa,pb,d,scale,originalScale),verifyValue(pc,pd,d,scale,originalScale)):feedback==='hint'?hint(state):feedback==='step'?(history.at(-1).operation==='open'?w.opened:explainOperation(history.at(-1).operation,history.at(-1).amount)+(language==='ja'?' 等式は成り立っています。':' The equation remains equivalent.')):w[feedback];
     $('feedback').replaceChildren(equationContent(feedbackText));
     const applied=latest.operation&&latest.operation!=='open'
-      ?sameOperation(history.at(-2).state,latest.operation,latest.amount):'';
+      ?(latest.operation==='swap'?equation(history.at(-2).state)+' → '+equation(state):sameOperation(history.at(-2).state,latest.operation,latest.amount)):'';
     $('appliedEquation').hidden=!applied;
     $('appliedEquation').replaceChildren(equationContent(applied));
     $('history').replaceChildren(...history.map(({state,operation,amount,expanded},i)=>{
@@ -1625,7 +1645,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
       const expression=document.createElement('span');
       expression.className='history-equation';
       expression.append(equationContent((before?before+' → ':'')+equation(state)));
-      li.append(expression,' · ',equationContent(operation==='open'?w.opened:operation?explainOperation(operation,amount)+(groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':' Expanded brackets and simplified.'):''):w.initial));
+      li.append(expression,' · ',equationContent(operation==='open'?w.opened:operation?explainOperation(operation,amount)+(operation!=='swap'&&groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':' Expanded brackets and simplified.'):''):w.initial));
       return li;
     }));
     $('history').scrollTop=$('history').scrollHeight;
@@ -1746,7 +1766,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
         $('cards').firstElementChild?.focus({preventScroll:true});
       }
     }
-    if(result.state&&mode==='drop'&&!challengeRun?.active&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(result.state&&operation!=='swap'&&mode==='drop'&&!challengeRun?.active&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       dropping=true;
       const [a,b,,,scale=1]=before;
       const cancels=false;
@@ -1911,6 +1931,12 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
       dropping=false;
       perform(operation,amount);
     });
+  };
+  $('swapSides').onclick=()=>{
+    if(mode!=='drop'||dropping||signs||solved(current())||apply(current(),'swap').error)return;
+    selectedCard=null;freeRaw='';freeVariable=false;freePart=0;
+    guideState=null;guideOptions=null;guideStep=0;
+    perform('swap');
   };
   $('undo').onclick=()=>{
     if(history.length>1)history.pop();
