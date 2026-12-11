@@ -780,6 +780,15 @@ body[data-br2-theme=simple] .board{background:#fff;color:#102e26;border-color:#8
 body[data-br2-theme=simple] .board .token:not(.variable):not(.negative){background:#ffd58a;color:#432a09}
 body[data-br2-theme=simple] .board .token.variable:not(.negative){background:#14634f;color:#fff}
 body[data-br2-theme=simple] .board .token.negative{background:#f8c5d6;color:#641635}
+/* Grouped equations: signs belong to their own terms, never loose on the pan. */
+.board .pan[data-group=true],[data-mode=drop] .board .pan[data-group=true],[data-mode=quiz] .board .pan[data-group=true]{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-end;align-content:flex-end;gap:clamp(3px,2cqw,8px)}
+.board .pan[data-group=true] .group-token,.board .pan[data-group=true] .group-outer-token{flex:0 0 auto;min-width:0;max-width:100%;min-height:clamp(30px,14cqw,52px);padding:4px clamp(4px,2cqw,9px);font:400 clamp(1rem,5.4cqw,1.5rem)/1.2 var(--math-display);white-space:nowrap;overflow-wrap:normal;box-sizing:border-box}
+.board .pan[data-group=true] .group-token{gap:clamp(2px,1.5cqw,5px)}
+.board .pan[data-group=true] .group-outer-token{display:inline-flex;align-items:center;justify-content:center}
+.board .pan[data-group=true] .group-coefficient{display:inline-flex;align-items:center;white-space:nowrap;flex:none}
+.board .pan[data-group=true] .group-payload{padding:3px clamp(3px,1.8cqw,7px);white-space:nowrap;color:#523718}
+body:not([data-br2-theme=simple]) .board .group-token.negative{background:#ffb7ce;color:#641635;border-color:#d66a91}
+
 .free-operations button[data-op=add]{--op-bg:#d7efdf;--op-ink:#185635;--op-line:#6ca982}
 .free-operations button[data-op=subtract]{--op-bg:#f8dcd9;--op-ink:#832a25;--op-line:#ce8580}
 .free-operations button[data-op=multiply]{--op-bg:#dce8fb;--op-ink:#1d4782;--op-line:#80a4d0}
@@ -1348,16 +1357,29 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     return groupEquation(group,x+signedTerm(multiplier*inside)+(outerNumber?signedTerm(outerNumber):''));
   }
   function groupPan(group){
-    const {before,box,after}=bracketParts(group);
+    const {side,multiplier,inside,outerX,outerNumber}=group;
+    const nodes=[];
+    const signedLabel=(value,label,following)=>value<0?'−'+label:following?'+'+label:label;
+    function outerToken(value,label,variable=false){
+      const node=document.createElement('span');
+      node.className='token group-outer-token'+(variable?' variable':'')+(value<0?' negative':'');
+      node.append(equationContent(signedLabel(value,label,nodes.length>0)));
+      nodes.push(node);
+    }
+    if(outerX)outerToken(outerX,xTerm(Math.abs(outerX),1),true);
     const chip=document.createElement('span');
-    chip.className='token group-token';
-    const openParenthesis=box.indexOf('(');
+    chip.className='token group-token'+(multiplier<0?' negative':'');
+    const coefficient=document.createElement('span');
+    coefficient.className='group-coefficient';
+    coefficient.append(equationContent(signedLabel(multiplier,String(Math.abs(multiplier)),nodes.length>0)));
     const payload=document.createElement('span');
     payload.className='group-payload';
-    payload.replaceChildren(equationContent(box.slice(openParenthesis)));
-    chip.append(equationContent(box.slice(0,openParenthesis)),payload);
-    $(group.side).dataset.group='true';
-    $(group.side).replaceChildren(equationContent(before),chip,equationContent(after));
+    payload.append(equationContent('(x'+signedTerm(inside)+')'));
+    chip.append(coefficient,payload);
+    nodes.push(chip);
+    if(outerNumber)outerToken(outerNumber,String(Math.abs(outerNumber)));
+    $(side).dataset.group='true';
+    $(side).replaceChildren(...nodes);
   }
   function pan(id,boxes,weights,scale,forceFraction=false) {
     const nodes=[];
