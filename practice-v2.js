@@ -176,19 +176,42 @@ const header=el('div',undefined,'br2-header'),selectLabel=el('label'),select=el(
 const intro=el('p',undefined,'br2-intro-note'),layout=el('div',undefined,'br2-layout'),work=el('section',undefined,'panel br2-work'),inputPanel=el('section',undefined,'panel br2-input-panel'),stats=el('details',undefined,'panel br2-stats');
 const topic=el('p',undefined,'br2-topic'),prompt=el('p'),display=el('div',undefined,'br2-equation');display.setAttribute('aria-live','polite');
 const form=el('form',undefined,'br2-form'),answerLabel=el('label'),input=el('input');input.id='br2-answer';input.type='text';input.autocomplete='off';input.maxLength=32;input.inputMode='none';input.readOnly=true;input.spellcheck=false;answerLabel.htmlFor=input.id;
-const inputRow=el('div',undefined,'br2-input-row');const answerPreview=el('div',undefined,'br2-answer-preview');answerPreview.setAttribute('aria-label','Answer preview');inputRow.append(formula('x ='),input,answerPreview);const help=el('p',undefined,'br2-muted');input.setAttribute('aria-describedby','br2-input-help');help.id='br2-input-help';
+const inputRow=el('div',undefined,'br2-input-row');const answerPreview=el('div',undefined,'br2-answer-preview');answerPreview.setAttribute('aria-label','Answer preview');const editor=el('div',undefined,'br2-editor');const editorOverlay=el('div',undefined,'br2-editor-overlay');editor.append(input,editorOverlay);const previewCard=el('div',undefined,'br2-preview-card'),previewLabel=el('small',undefined,'br2-preview-label');previewCard.append(previewLabel,answerPreview);inputRow.append(formula('x ='),editor,previewCard);const help=el('p',undefined,'br2-muted');input.setAttribute('aria-describedby','br2-input-help');help.id='br2-input-help';
 const keypad=el('div',undefined,'br2-keypad');keypad.setAttribute('aria-label','画面入力');
 let answerPart=0;
+let fitFrame=0;
+function fitPracticeMath(){
+ if(fitFrame)return;
+ fitFrame=requestAnimationFrame(()=>{
+  fitFrame=0;
+  for(const box of [display,answerPreview,editorOverlay,...explanation.querySelectorAll('.br2-step'),explanation]){
+   if(!box.getClientRects().length)continue;
+   for(const node of box.querySelectorAll(':scope > math')){
+    node.style.fontSize='';
+    const width=box.clientWidth-parseFloat(getComputedStyle(box).paddingLeft)-parseFloat(getComputedStyle(box).paddingRight)-6;
+    const actual=node.getBoundingClientRect().width,base=parseFloat(getComputedStyle(node).fontSize);
+    if(actual>width&&width>0)node.style.fontSize=Math.max(16,base*width/actual)+'px';
+   }
+  }
+ });
+}
+window.addEventListener('resize',fitPracticeMath);
+if(document.fonts)document.fonts.ready.then(fitPracticeMath);
+
 function updateAnswerPreview(){
  const raw=input.value;const parts=raw.split('/');
- answerPreview.replaceChildren();
- inputRow.dataset.fraction=String(parts.length===2);
+ answerPreview.replaceChildren();editorOverlay.replaceChildren();
+ inputRow.dataset.fraction=String(parts.length===2);inputRow.dataset.filled=String(raw.length>0);
  keypad.querySelector('[data-key="/"]').setAttribute('aria-pressed',String(parts.length===2));
  keypad.querySelector('[data-key="."]').disabled=answered||parts.length===2;
  if(parts.length===2){
-  answerPreview.replaceChildren(makeFractionInput(raw,answerPart,answered,lang(),part=>{answerPart=part;updateAnswerPreview();}));
+  editorOverlay.replaceChildren(makeFractionInput(raw,answerPart,answered,lang(),part=>{answerPart=part;updateAnswerPreview();}));
+  const math=m('math'),row=m('mrow'),f=m('mfrac');
+  for(const part of parts){const r=m('mrow');if(part.startsWith('-'))r.append(m('mo','−'));r.append(m('mn',part.replace(/^-/,'')||'□'));f.append(r);}
+  if(parts[1]==='1'){const r=f.firstChild;row.append(r);}else row.append(f);math.append(row);answerPreview.append(math);
   help.textContent=lang()==='ja'?(answerPart===0?'分子を入力。分数ボタンまたは分母の枠で移動。':'分母を入力。分数ボタンまたは分子の枠で移動。'):(answerPart===0?'Enter numerator. Tap Fraction or denominator to move.':'Enter denominator. Tap Fraction or numerator to move.');
- }else{help.textContent=w().inputHelp;const math=m('math'),row=m('mrow');if(raw.startsWith('-'))row.append(m('mo','−'));const digits=raw.replace(/^-/,'');row.append(m('mn',digits||'□'));math.append(row);answerPreview.replaceChildren(math);}
+ }else{help.textContent=w().inputHelp;const math=m('math'),row=m('mrow');if(raw.startsWith('-'))row.append(m('mo','−'));const digits=raw.replace(/^-/,'');row.append(m('mn',digits||'□'));math.append(row);answerPreview.replaceChildren(math);editorOverlay.append(math.cloneNode(true));}
+ fitPracticeMath();
 }
 function keyTap(key){
  if(answered)return;
@@ -253,12 +276,12 @@ function toggle(nextMode){
  if(nextMode&&($('dropMode').disabled||$('quizMode').disabled))return;
  active=nextMode;document.body.classList.toggle('br2-practice',active);panel.hidden=!active;
  learnBtn.setAttribute('aria-pressed',String(!active));practiceBtn.setAttribute('aria-pressed',String(active));
- if(active&&!question)next();document.dispatchEvent(new Event('br2modechange'));
+ if(active&&!question)next();if(active)fitPracticeMath();document.dispatchEvent(new Event('br2modechange'));
 }
 learnBtn.onclick=()=>toggle(false);practiceBtn.onclick=()=>toggle(true);
 document.querySelector('[data-ml-app-home]').addEventListener('click',()=>toggle(false));
 function translate(){
- const t=w();learnBtn.textContent=t.learn;practiceBtn.textContent=t.practice;nav.setAttribute('aria-label',t.learnModes);selectLabel.textContent=t.select;
+ const t=w();previewLabel.textContent=lang()==='ja'?'入力した数':'Your input';learnBtn.textContent=t.learn;practiceBtn.textContent=t.practice;nav.setAttribute('aria-label',t.learnModes);selectLabel.textContent=t.select;
  select.replaceChildren(...[t.all,...t.topic].map((v,i)=>{const opt=el('option',v);opt.value=String(i-1);return opt;}));select.value=String(filter);
  intro.textContent=t.intro;prompt.textContent=t.question;answerLabel.textContent=lang()==='ja'?'解を入力しよう':'Enter the solution';help.textContent=t.inputHelp;check.textContent=t.check;keypad.querySelector('[data-key="/"]').textContent=lang()==='ja'?'分数':'Fraction';keypad.querySelector('[data-key="決定"]').textContent=lang()==='ja'?'決定':'Submit';keypad.setAttribute('aria-label',lang()==='ja'?'画面入力':'On-screen keypad');reveal.textContent=t.reveal;nextBtn.textContent=t.next;statsTitle.textContent=t.result+(lang()==='ja'?'・分野別の正答率と画像保存':' · Topic accuracy and image export');viewResults.textContent=lang()==='ja'?'結果を見る':'View results';save.textContent=t.save;clear.textContent=t.clear;privacy.textContent=t.privacy;skip.textContent=t.skip;
  updateTheme();renderQuestion();renderStats();
