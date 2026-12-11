@@ -179,6 +179,24 @@ const form=el('form',undefined,'br2-form'),answerLabel=el('label'),input=el('inp
 const inputRow=el('div',undefined,'br2-input-row');const answerPreview=el('div',undefined,'br2-answer-preview');answerPreview.setAttribute('aria-label','Answer preview');const editor=el('div',undefined,'br2-editor');const editorOverlay=el('div',undefined,'br2-editor-overlay');editor.append(input,editorOverlay);const previewCard=el('div',undefined,'br2-preview-card'),previewLabel=el('small',undefined,'br2-preview-label');previewCard.append(previewLabel,answerPreview);inputRow.append(formula('x ='),editor,previewCard);const help=el('p',undefined,'br2-muted');input.setAttribute('aria-describedby','br2-input-help');help.id='br2-input-help';
 const keypad=el('div',undefined,'br2-keypad');keypad.setAttribute('aria-label','画面入力');
 let answerPart=0;
+let fitFrame=0;
+function fitPracticeMath(){
+ if(fitFrame)return;
+ fitFrame=requestAnimationFrame(()=>{
+  fitFrame=0;
+  for(const box of [display,answerPreview,editorOverlay]){
+   if(!box.getClientRects().length)continue;
+   const node=box.querySelector(':scope > math');if(!node)continue;
+   node.style.fontSize='';
+   const width=box.clientWidth-parseFloat(getComputedStyle(box).paddingLeft)-parseFloat(getComputedStyle(box).paddingRight)-6;
+   const actual=node.getBoundingClientRect().width,base=parseFloat(getComputedStyle(node).fontSize);
+   if(actual>width&&width>0)node.style.fontSize=Math.max(16,base*width/actual)+'px';
+  }
+ });
+}
+window.addEventListener('resize',fitPracticeMath);
+if(document.fonts)document.fonts.ready.then(fitPracticeMath);
+
 function updateAnswerPreview(){
  const raw=input.value;const parts=raw.split('/');
  answerPreview.replaceChildren();editorOverlay.replaceChildren();
@@ -192,6 +210,7 @@ function updateAnswerPreview(){
   if(parts[1]==='1'){const r=f.firstChild;row.append(r);}else row.append(f);math.append(row);answerPreview.append(math);
   help.textContent=lang()==='ja'?(answerPart===0?'分子を入力。分数ボタンまたは分母の枠で移動。':'分母を入力。分数ボタンまたは分子の枠で移動。'):(answerPart===0?'Enter numerator. Tap Fraction or denominator to move.':'Enter denominator. Tap Fraction or numerator to move.');
  }else{help.textContent=w().inputHelp;const math=m('math'),row=m('mrow');if(raw.startsWith('-'))row.append(m('mo','−'));const digits=raw.replace(/^-/,'');row.append(m('mn',digits||'□'));math.append(row);answerPreview.replaceChildren(math);editorOverlay.append(math.cloneNode(true));}
+ fitPracticeMath();
 }
 function keyTap(key){
  if(answered)return;
@@ -256,7 +275,7 @@ function toggle(nextMode){
  if(nextMode&&($('dropMode').disabled||$('quizMode').disabled))return;
  active=nextMode;document.body.classList.toggle('br2-practice',active);panel.hidden=!active;
  learnBtn.setAttribute('aria-pressed',String(!active));practiceBtn.setAttribute('aria-pressed',String(active));
- if(active&&!question)next();document.dispatchEvent(new Event('br2modechange'));
+ if(active&&!question)next();if(active)fitPracticeMath();document.dispatchEvent(new Event('br2modechange'));
 }
 learnBtn.onclick=()=>toggle(false);practiceBtn.onclick=()=>toggle(true);
 document.querySelector('[data-ml-app-home]').addEventListener('click',()=>toggle(false));
