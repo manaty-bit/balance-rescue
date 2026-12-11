@@ -796,6 +796,8 @@ body:not([data-br2-theme=simple]) .board .group-token.negative{background:#ffb7c
 .free-operations button[data-op]:not([aria-pressed=true]){border-color:var(--op-line)}
 #swapSides{background:#e8dff7;color:#503474;border-color:#9e86c5}
 body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-color:var(--line)}
+
+.expand-guide{font-size:.86rem;margin:4px 0 8px;color:#45584c}.expand-fields{display:flex;justify-content:center;gap:12px;align-items:flex-end;margin:8px 0}.expand-field{display:grid;gap:4px;justify-items:center;font-size:.8rem;color:var(--ink);min-width:0}.expand-value{display:flex;align-items:center;gap:5px}.expand-value input{width:88px;max-width:100%;height:48px;border:2px solid #a3b7ac;border-radius:10px;font:400 1.55rem/1.1 var(--math-display);text-align:center;background:#fff;color:#16382c}.expand-value input.active-slot{border-color:#176b54;box-shadow:0 0 0 2px #b8dfd2}.expand-x{font:400 1.55rem/1.1 var(--math-display)}.expand-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.expand-keys button{min-height:40px;padding:4px;font-size:1.13rem;font-weight:700;background:#fff}.expand-keys button[data-key="−"],.expand-keys button[data-key="+"]{background:#e3eee9;color:#145b46}.expand-keys button[data-key="C"],.expand-keys button[data-key="⌫"]{background:#fff0de;color:#79501e}.expand-keys button:last-child{grid-column:span 2;font-size:.85rem;background:#dcefe5;color:#145b46}#checkSigns{width:100%}.sign-line{font-size:1.3rem;justify-content:center;margin:8px 0}@media(max-width:450px){.expand-keys button{min-height:36px}.expand-field{font-size:.75rem}.expand-value input{width:72px;height:42px}}
 </style>
 </head>
 <body data-mode="drop">
@@ -980,6 +982,15 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     if(signs[1]!==Math.sign(multiplier*inside))return {error:'signNumber'};
     return {state:state.slice(0,4)};
   }
+  function expandTerms(state,entries) {
+    const group=groupFor(state);
+    if(!group)return {error:'invalid'};
+    if(!Array.isArray(entries)||entries.length!==2||entries.some(v=>!/^[-+]?\d+$/.test(String(v))))return {error:'invalid'};
+    const [a,b]=entries.map(Number);
+    if(a!==group.multiplier)return {error:'signX'};
+    if(b!==group.multiplier*group.inside)return {error:'signNumber'};
+    return {state:state.slice(0,4)};
+  }
   const levels = [
     [[1,3,0,7],[1,5,0,7],[1,2,0,8],[1,5,0,2]],
     [[4,0,0,12],[2,0,0,5],[3,2,0,14],[3,1,0,8],[2,5,0,13],[-3,0,0,12],[-2,0,0,-5]],
@@ -1117,13 +1128,13 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     if(!previous||award.total!==previous.total||award.correct>previous.correct)return award;
     return previous;
   }
-  window.BalanceRescue = { levels, apply, parseOperand, directMove, cards, nextMove, form, groupFor, expand, stageResult, retainStage, isDetour, puzzleScore };
+  window.BalanceRescue = { levels, apply, parseOperand, directMove, cards, nextMove, form, groupFor, expand, expandTerms, stageResult, retainStage, isDetour, puzzleScore };
 })();
 </script>
 <script>
 (() => {
   'use strict';
-  const {levels,apply,parseOperand,directMove,cards,nextMove,form,groupFor,expand,stageResult,retainStage,isDetour,puzzleScore} = window.BalanceRescue;
+  const {levels,apply,parseOperand,directMove,cards,nextMove,form,groupFor,expand,expandTerms,stageResult,retainStage,isDetour,puzzleScore} = window.BalanceRescue;
   const $ = id => document.getElementById(id);
   const words = {
     ja:{
@@ -1159,11 +1170,11 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
       history:'式の変形',terms:'利用条件',initial:'はじめの式',
       add:'おもりを足す',subtract:'おもりを引く',remove:'x を引く',divide:'同じ数で割る',
       invalid:'整数・小数・分数を正しく入力しよう。',zeroDivide:'0で割ることはできません。',zeroMultiply:'両辺に0をかけると元の方程式と同じ解を保てません。',zeroOperation:'0をかけたり、0で割ったりすると同じ解を保てないよ。0以外の数を選ぼう。',toggleSign:'正負の符号を切り替える',addVariable:'x の箱を足す',
-      chooseSigns:'展開した2つの項の符号を選ぼう',checkSigns:'符号を確かめる',open:'かっこを開く',openDrop:side=>`「ひらく」を${side==='right'?'右':'左'}皿に落とす ↓`,
+      chooseSigns:'分配法則でかっこを外そう',checkSigns:'展開を確かめる',open:'かっこを開く',openDrop:side=>`「ひらく」を${side==='right'?'右':'左'}皿に落とす ↓`,
       openFirst:'先に、かっこの外の数を中の両方の項にかけよう。',openDone:'かっこが外れた！ 知っている形になったね。',
-      signX:product=>`x の項に注目。${product} の符号はどちら？`,
-      signNumber:product=>`数の項に注目。${product} の符号はどちら？`,
-      signLabel:['x の項の符号','数の項の符号'],opened:'分配法則でかっこを外し、同類項をまとめた。',
+      signX:product=>`x の項に注目。${product} を計算しよう。符号にも注意。`,
+      signNumber:product=>`定数項に注目。${product} を計算しよう。符号にも注意。`,
+      signLabel:['x の係数','定数項'],opened:'分配法則でかっこを外し、同類項をまとめた。',
       scalePrompt:'両辺のすべての項に同じ数をかけて、整数の式にしよう。',scaleDone:'整数の式になった！ 前のステージで使った解き方が使えるよ。',
       limit:'この盤面で表示できる桁数を超えるよ。別の操作を選ぼう。',unchanged:'この操作では式が変わらないよ。別の操作を選ぼう。',
       explain:{addVariable:n=>`両辺に ${n===1?'x':n+'x'} を足した。`,multiply:n=>`両辺に ${n} をかけた。`,add:n=>`両辺に ${n} を足した。`,subtract:n=>`両辺から ${n} を引いた。`,remove:n=>`両辺から ${n===1?'x':n+'x'} を引いた。`,divide:n=>`両辺を ${n} で割った。`},
@@ -1203,11 +1214,11 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
       history:'Equation steps',terms:'Terms of Use',initial:'Starting equation',
       add:'Add weights',subtract:'Subtract weights',remove:'Subtract x boxes',divide:'Divide by the same number',
       invalid:'Enter a valid integer, decimal or fraction.',zeroDivide:'Division by zero is undefined.',zeroMultiply:'Multiplying by zero does not preserve the original solution.',zeroOperation:'Multiplying by zero loses the original solution, and division by zero is undefined. Choose a nonzero number.',toggleSign:'Change the sign',addVariable:'Add x boxes',
-      chooseSigns:'Choose the sign of each expanded term',checkSigns:'Check signs',open:'Open the brackets',openDrop:side=>`Drop Open on the ${side} pan ↓`,
+      chooseSigns:'Expand using the distributive law',checkSigns:'Check expansion',open:'Open the brackets',openDrop:side=>`Drop Open on the ${side} pan ↓`,
       openFirst:'First multiply each term inside the brackets by the number outside.',openDone:'Brackets cleared! This is a form you already know.',
-      signX:product=>`Check the x term. What is the sign of ${product}?`,
-      signNumber:product=>`Check the constant term. What is the sign of ${product}?`,
-      signLabel:['Sign of the x term','Sign of the constant term'],opened:'Expanded the brackets and combined like terms.',
+      signX:product=>`Check the x term: calculate ${product}, including its sign.`,
+      signNumber:product=>`Check the constant term: calculate ${product}, including its sign.`,
+      signLabel:['Coefficient of x','Constant term'],opened:'Expanded the brackets and combined like terms.',
       scalePrompt:'Multiply every term on both sides by the same number to get a whole-number equation.',scaleDone:'A whole-number equation! Now use the moves you learned in earlier stages.',
       limit:'That exceeds the number of digits this board can display. Try another operation.',unchanged:'This operation leaves the equation unchanged. Choose another operation.',
       explain:{addVariable:n=>`Added ${n===1?'x':n+'x'} to both sides.`,multiply:n=>`Multiplied both sides by ${n}.`,add:n=>`Added ${n} to both sides.`,subtract:n=>`Subtracted ${n} from both sides.`,remove:n=>`Subtracted ${n===1?'x':n+'x'} from both sides.`,divide:n=>`Divided both sides by ${n}.`},
@@ -1223,7 +1234,7 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
   let replaceAmount = true;
   let mode = preview.get('mode')==='quiz'?'quiz':'drop';
   let selectedCard = null, dropping = false, played = 0, shapeGained = false;
-  let signs = null, signPenalty = 0, detoured = false;
+  let signs = null, signPenalty = 0, detoured = false, expansionSlot=0;
   let intermediate = null, questionClock = {elapsed:0,since:null};
   let hintLevel=0, hintState=null;
   let freeOp='subtract',freeRaw='',freeVariable=false,freePart=0;
@@ -1559,7 +1570,7 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     }));updateDropSelection();
   }
   function renderSigns(group){
-    const w=copy();
+    const w=copy(),ja=language==='ja';
     $('signControls').hidden=!group;
     for(const action of document.querySelectorAll('.quiz-action'))action.hidden=mode==='drop'||Boolean(group);
     if(!group)return;
@@ -1568,32 +1579,35 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     $('openGroup').textContent=mode==='drop'?w.openDrop(group.side):w.open;
     $('signQuestion').hidden=!signs;
     if(!signs)return;
-    const symbols=signs.map(value=>value===1?'+':value===-1?'−':'□');
-    $('expandedPreview').replaceChildren(equationContent(symbols[0]+' '+xTerm(Math.abs(group.multiplier),1)+' '+symbols[1]+' '+Math.abs(group.multiplier*group.inside)));
-    $('checkSigns').disabled=signs.some(value=>value===0);
-    $('signChoices').replaceChildren(...w.signLabel.map((label,i)=>{
-      const row=document.createElement('div');
-      row.className='sign-options';
-      row.setAttribute('role','group');
-      row.setAttribute('aria-label',label);
-      const title=document.createElement('span');
-      title.replaceChildren(equationContent(label));
-      row.append(title);
-      for(const value of [1,-1]){
-        const button=document.createElement('button');
-        button.type='button';
-        button.className='sign-sign';
-        button.textContent=value===1?'+':'−';
-        button.setAttribute('aria-pressed',String(signs[i]===value));
-        button.onclick=()=>{
-          signs[i]=value;
-          renderSigns(group);
-          $('signChoices').children[i].querySelector('[aria-pressed=true]').focus({preventScroll:true});
-        };
-        row.append(button);
-      }
-      return row;
-    }));
+    const {multiplier,inside}=group;
+    const expr=(multiplier<0?'−':'')+Math.abs(multiplier)+'(x'+signedTerm(inside)+')';
+    $('expandedPreview').replaceChildren(equationContent(expr+' ='));
+    const guide=document.createElement('p');guide.className='expand-guide';guide.textContent=ja?'かっこの外の数を，かっこの中の両方の項にかけよう。符号も入力しよう。':'Multiply both terms inside by the number outside. Include the signs.';
+    const fields=document.createElement('div');fields.className='expand-fields';
+    const inputs=[];
+    const sync=()=>{
+      inputs.forEach((el,i)=>{const v=signs[i].replace('-','−');if(el.value!==v)el.value=v;el.classList.toggle('active-slot',i===expansionSlot);});
+      $('checkSigns').disabled=signs.some(v=>!/^[-+]?\d+$/.test(v));
+    };
+    for(let i=0;i<2;i++){
+      const label=document.createElement('label');label.className='expand-field';
+      const title=document.createElement('span');title.textContent=w.signLabel[i];
+      const slot=document.createElement('span');slot.className='expand-value';
+      const input=document.createElement('input');input.type='text';input.inputMode='none';input.autocomplete='off';input.maxLength=5;input.id='expandTerm'+i;input.placeholder='□';input.setAttribute('aria-label',w.signLabel[i]);
+      input.addEventListener('focus',()=>{expansionSlot=i;sync();});
+      input.addEventListener('input',()=>{signs[i]=input.value.replace(/−/g,'-').replace(/[^0-9+\-]/g,'').replace(/(?!^)[+\-]/g,'').slice(0,5);sync();});
+      input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(i===0)inputs[1].focus();else if(!$('checkSigns').disabled)$('checkSigns').click();}});
+      inputs.push(input);slot.append(input);
+      if(i===0){const x=document.createElement('span');x.className='expand-x';x.append(equationContent('x'));slot.append(x);}
+      label.append(title,slot);fields.append(label);
+    }
+    const keys=document.createElement('div');keys.className='expand-keys';
+    for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','+','0','C',ja?'次の枠':'Next field']){
+      const b=document.createElement('button');b.type='button';b.textContent=key;b.dataset.key=key;
+      b.onclick=()=>{let v=signs[expansionSlot];if(key==='−'||key==='+'){const sign=key==='−'?'-':'+';v=sign+v.replace(/^[-+]/,'');}else if(key==='⌫')v=v.slice(0,-1);else if(key==='C')v='';else if(key==='次の枠'||key==='Next field'){expansionSlot=1-expansionSlot;inputs[expansionSlot].focus({preventScroll:true});return;}else if(v.length<5)v+=key;signs[expansionSlot]=v;sync();inputs[expansionSlot].focus({preventScroll:true});};keys.append(b);
+    }
+    $('signChoices').replaceChildren(guide,fields,keys);
+    sync();
   }
   function syncQuestionClock(){
     const active=stage>=0&&!challengeRun?.active&&!dropping&&!document.hidden&&!document.body.classList.contains('br2-practice')&&
@@ -1948,9 +1962,9 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     if(dropping||signs||!group)return;
     function askSigns(){
       dropping=false;
-      signs=[0,0];
+      signs=['','']; expansionSlot=0;
       render();
-      $('signChoices').querySelector('button').focus({preventScroll:true});
+      $('expandTerm0').focus({preventScroll:true});
     }
     if(mode==='quiz'){askSigns();return;}
     dropping=true;
@@ -1958,15 +1972,15 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     fall(copy().open,'open',[$(group.side)],askSigns);
   };
   $('checkSigns').onclick=()=>{
-    if(!signs||signs.some(value=>value===0))return;
-    const result=expand(current(),signs);
+    if(!signs||signs.some(value=>!/^[-+]?\d+$/.test(value)))return;
+    const result=expandTerms(current(),signs);
     if(!result.state){
       feedback=result.error;
       signPenalty++;
       hadError=true;
       played++;
       render();
-      $('signChoices').children[feedback==='signX'?0:1].querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      $('expandTerm'+(feedback==='signX'?0:1)).focus({preventScroll:true});
       return;
     }
     const group=groupFor(current());
