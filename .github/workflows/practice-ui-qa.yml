@@ -1,0 +1,29 @@
+name: BALANCE LAB practice browser QA
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'practice-v2.js'
+      - 'scripts/test-practice-ui.cjs'
+      - '.github/workflows/practice-ui-qa.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8767 --bind 127.0.0.1 >/tmp/balance-http.log 2>&1 &
+          node scripts/test-practice-ui.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balance-lab-visual-qa
+          path: qa-screenshots/balance-lab
+          if-no-files-found: error
