@@ -184,13 +184,14 @@ function fitPracticeMath(){
  if(fitFrame)return;
  fitFrame=requestAnimationFrame(()=>{
   fitFrame=0;
-  for(const box of [display,answerPreview,editorOverlay]){
+  for(const box of [display,answerPreview,editorOverlay,...explanation.querySelectorAll('.br2-step'),explanation]){
    if(!box.getClientRects().length)continue;
-   const node=box.querySelector(':scope > math');if(!node)continue;
-   node.style.fontSize='';
-   const width=box.clientWidth-parseFloat(getComputedStyle(box).paddingLeft)-parseFloat(getComputedStyle(box).paddingRight)-6;
-   const actual=node.getBoundingClientRect().width,base=parseFloat(getComputedStyle(node).fontSize);
-   if(actual>width&&width>0)node.style.fontSize=Math.max(16,base*width/actual)+'px';
+   for(const node of box.querySelectorAll(':scope > math')){
+    node.style.fontSize='';
+    const width=box.clientWidth-parseFloat(getComputedStyle(box).paddingLeft)-parseFloat(getComputedStyle(box).paddingRight)-6;
+    const actual=node.getBoundingClientRect().width,base=parseFloat(getComputedStyle(node).fontSize);
+    if(actual>width&&width>0)node.style.fontSize=Math.max(16,base*width/actual)+'px';
+   }
   }
  });
 }
