@@ -798,6 +798,12 @@ body:not([data-br2-theme=simple]) .board .group-token.negative{background:#ffb7c
 body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-color:var(--line)}
 
 .expand-guide{font-size:.86rem;margin:4px 0 8px;color:#45584c}.expand-fields{display:flex;justify-content:center;gap:12px;align-items:flex-end;margin:8px 0}.expand-field{display:grid;gap:4px;justify-items:center;font-size:.8rem;color:var(--ink);min-width:0}.expand-value{display:flex;align-items:center;gap:5px}.expand-value input{width:88px;max-width:100%;height:48px;border:2px solid #a3b7ac;border-radius:10px;font:400 1.55rem/1.1 var(--math-display);text-align:center;background:#fff;color:#16382c}.expand-value input.active-slot{border-color:#176b54;box-shadow:0 0 0 2px #b8dfd2}.expand-x{font:400 1.55rem/1.1 var(--math-display)}.expand-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.expand-keys button{min-height:40px;padding:4px;font-size:1.13rem;font-weight:700;background:#fff}.expand-keys button[data-key="−"],.expand-keys button[data-key="+"]{background:#e3eee9;color:#145b46}.expand-keys button[data-key="C"],.expand-keys button[data-key="⌫"]{background:#fff0de;color:#79501e}.expand-keys button:last-child{grid-column:span 2;font-size:.85rem;background:#dcefe5;color:#145b46}#checkSigns{width:100%}.sign-line{font-size:1.3rem;justify-content:center;margin:8px 0}@media(max-width:450px){.expand-keys button{min-height:36px}.expand-field{font-size:.75rem}.expand-value input{width:72px;height:42px}}
+
+.combine-target{outline:3px solid #e5a82e;outline-offset:2px;box-shadow:0 0 12px #e9b64b88!important}
+body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
+#expandedPreview{font-size:clamp(1.15rem,2.2vw,1.65rem);text-align:center;justify-content:center}
+.expand-fields .expand-value input:not(:placeholder-shown){background:#e4f3eb}
+.expand-keys button[data-key="C"]:last-child{grid-column:span 3}
 </style>
 </head>
 <body data-mode="drop">
@@ -991,6 +997,12 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     if(b!==group.multiplier*group.inside)return {error:'signNumber'};
     return {state:state.slice(0,4)};
   }
+  function combinePlan(group){
+    const steps=[];
+    if(group.outerX)steps.push({kind:'x',a:group.outerX,b:group.multiplier,answer:group.outerX+group.multiplier});
+    if(group.outerNumber)steps.push({kind:'number',a:group.multiplier*group.inside,b:group.outerNumber,answer:group.multiplier*group.inside+group.outerNumber});
+    return steps;
+  }
   const levels = [
     [[1,3,0,7],[1,5,0,7],[1,2,0,8],[1,5,0,2]],
     [[4,0,0,12],[2,0,0,5],[3,2,0,14],[3,1,0,8],[2,5,0,13],[-3,0,0,12],[-2,0,0,-5]],
@@ -1128,13 +1140,13 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     if(!previous||award.total!==previous.total||award.correct>previous.correct)return award;
     return previous;
   }
-  window.BalanceRescue = { levels, apply, parseOperand, directMove, cards, nextMove, form, groupFor, expand, expandTerms, stageResult, retainStage, isDetour, puzzleScore };
+  window.BalanceRescue = { levels, apply, parseOperand, directMove, cards, nextMove, form, groupFor, expand, expandTerms, combinePlan, stageResult, retainStage, isDetour, puzzleScore };
 })();
 </script>
 <script>
 (() => {
   'use strict';
-  const {levels,apply,parseOperand,directMove,cards,nextMove,form,groupFor,expand,expandTerms,stageResult,retainStage,isDetour,puzzleScore} = window.BalanceRescue;
+  const {levels,apply,parseOperand,directMove,cards,nextMove,form,groupFor,expand,expandTerms,combinePlan,stageResult,retainStage,isDetour,puzzleScore} = window.BalanceRescue;
   const $ = id => document.getElementById(id);
   const words = {
     ja:{
@@ -1234,7 +1246,7 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
   let replaceAmount = true;
   let mode = preview.get('mode')==='quiz'?'quiz':'drop';
   let selectedCard = null, dropping = false, played = 0, shapeGained = false;
-  let signs = null, signPenalty = 0, detoured = false, expansionSlot=0;
+  let signs = null, signPenalty = 0, detoured = false, expansionSlot=0, combining=null;
   let intermediate = null, questionClock = {elapsed:0,since:null};
   let hintLevel=0, hintState=null;
   let freeOp='subtract',freeRaw='',freeVariable=false,freePart=0;
@@ -1367,6 +1379,34 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
       :(multiplier<0?'−':'')+xTerm(Math.abs(multiplier),1);
     return groupEquation(group,x+signedTerm(multiplier*inside)+(outerNumber?signedTerm(outerNumber):''));
   }
+  // Keep expanded terms separate until their individual sum is entered.
+  function combinationTerms(group,index){
+    const plan=combinePlan(group);
+    const doneX=plan.findIndex(s=>s.kind==='x')>=0&&plan.findIndex(s=>s.kind==='x')<index;
+    const doneN=plan.findIndex(s=>s.kind==='number')>=0&&plan.findIndex(s=>s.kind==='number')<index;
+    const xs=doneX?[group.outerX+group.multiplier]:[group.outerX,group.multiplier];
+    const ns=doneN?[group.multiplier*group.inside+group.outerNumber]:[group.multiplier*group.inside,group.outerNumber];
+    return [...xs.filter(Boolean).map(value=>({kind:'x',value})),...ns.filter(Boolean).map(value=>({kind:'number',value}))];
+  }
+  function combinationEquation(group,index){
+    const terms=combinationTerms(group,index);
+    return groupEquation(group,terms.map(({kind,value},i)=>{
+      const label=kind==='x'?xTerm(Math.abs(value),1):String(Math.abs(value));
+      return (i?(value<0?' − ':' + '):value<0?'−':'')+label;
+    }).join('')||'0');
+  }
+  function combinationPan(group){
+    const nodes=[],target=combining.steps[combining.index].kind;
+    for(const {kind,value} of combinationTerms(group,combining.index)){
+      const node=document.createElement('span');
+      node.className='token group-outer-token'+(kind==='x'?' variable':'')+(value<0?' negative':'');
+      if(kind===target)node.classList.add('combine-target');
+      const label=kind==='x'?xTerm(Math.abs(value),1):String(Math.abs(value));
+      node.append(equationContent((value<0?'−':nodes.length?'+':'')+label));
+      nodes.push(node);
+    }
+    const plate=$(group.side);plate.dataset.group='true';plate.replaceChildren(...nodes);
+  }
   function groupPan(group){
     const {side,multiplier,inside,outerX,outerNumber}=group;
     const nodes=[];
@@ -1427,6 +1467,12 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
   function hint(state) {
     const group=groupFor(state), ja=language==='ja', level=hintLevel||1;
     const prefix=(ja?'ヒント ':'Hint ')+level+'/3：';
+    if(combining){
+      const s=combining.steps[combining.index];
+      if(level===1)return prefix+(ja?'同じ種類の項だけをまとめよう。符号にも注意。':'Combine only like terms. Watch their signs.');
+      if(level===2)return prefix+(ja?'符号を含めて '+String(s.a).replace('-','−')+signedTerm(s.b)+' を計算しよう。':'Calculate '+String(s.a).replace('-','−')+signedTerm(s.b)+'.');
+      return prefix+(ja?'類題：−7 + 4 = −3。絶対値の差をとり，大きい方の符号を付けるよ（異符号の場合）。':'Example: −7 + 4 = −3. For opposite signs, subtract magnitudes and keep the sign of the larger magnitude.');
+    }
     if(group){
       if(level===1)return prefix+(ja?'かっこの外の数が、中のどの項にかかるか考えよう。':'Which terms inside the brackets does the multiplier act on?');
       if(level===2)return prefix+copy().openFirst;
@@ -1471,7 +1517,7 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     if(index<0){
       const chip=document.createElement('span');
       chip.className='shape';
-      chip.append(equationContent(equation(state)));
+      chip.append(equationContent(combining?combinationEquation(groupFor(state),combining.index):equation(state)));
       chip.setAttribute('aria-current','step');
       nodes.push(chip);
     }
@@ -1551,7 +1597,7 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     updateDropSelection();
   }
   function renderDrop(done) {
-    const active=mode==='drop'&&!signs;
+    const active=mode==='drop'&&!signs&&!combining;
     $('dropControls').hidden=!active||done;$('moveCount').hidden=mode!=='drop';
     const bestMoves=best.get(key());$('moveCount').textContent=done&&bestMoves?copy().personalBest(played,bestMoves):copy().moves(played,bestMoves);
     if(!active||done)return;
@@ -1574,14 +1620,17 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     $('signControls').hidden=!group;
     for(const action of document.querySelectorAll('.quiz-action'))action.hidden=mode==='drop'||Boolean(group);
     if(!group)return;
-    $('openGroup').hidden=Boolean(signs);
+    $('openGroup').hidden=Boolean(signs||combining);
     $('openGroup').disabled=dropping;
     $('openGroup').textContent=mode==='drop'?w.openDrop(group.side):w.open;
-    $('signQuestion').hidden=!signs;
+    $('signQuestion').hidden=!(signs||combining);
+    if(combining){renderCombination(group);return;}
+    $('signQuestion').querySelector('strong').textContent=ja?'分配法則でかっこを外そう':'Expand using the distributive law';
+    $('checkSigns').textContent=ja?'展開を確かめる':'Check expansion';
     if(!signs)return;
     const {multiplier,inside}=group;
     const expr=(multiplier<0?'−':'')+Math.abs(multiplier)+'(x'+signedTerm(inside)+')';
-    $('expandedPreview').replaceChildren(equationContent(expr+' ='));
+    $('expandedPreview').replaceChildren(equationContent(expr+(ja?' を分配法則で展開すると？':' — expand using the distributive law.')));
     const guide=document.createElement('p');guide.className='expand-guide';guide.textContent=ja?'かっこの外の数を，かっこの中の両方の項にかけよう。符号も入力しよう。':'Multiply both terms inside by the number outside. Include the signs.';
     const fields=document.createElement('div');fields.className='expand-fields';
     const inputs=[];
@@ -1599,15 +1648,38 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
       input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(i===0)inputs[1].focus();else if(!$('checkSigns').disabled)$('checkSigns').click();}});
       inputs.push(input);slot.append(input);
       if(i===0){const x=document.createElement('span');x.className='expand-x';x.append(equationContent('x'));slot.append(x);}
-      label.append(title,slot);fields.append(label);
+      label.append(slot);fields.append(label);
     }
     const keys=document.createElement('div');keys.className='expand-keys';
     for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','+','0','C',ja?'次の枠':'Next field']){
       const b=document.createElement('button');b.type='button';b.textContent=key;b.dataset.key=key;
       b.onclick=()=>{let v=signs[expansionSlot];if(key==='−'||key==='+'){const sign=key==='−'?'-':'+';v=sign+v.replace(/^[-+]/,'');}else if(key==='⌫')v=v.slice(0,-1);else if(key==='C')v='';else if(key==='次の枠'||key==='Next field'){expansionSlot=1-expansionSlot;inputs[expansionSlot].focus({preventScroll:true});return;}else if(v.length<5)v+=key;signs[expansionSlot]=v;sync();inputs[expansionSlot].focus({preventScroll:true});};keys.append(b);
     }
-    $('signChoices').replaceChildren(guide,fields,keys);
+    $('signChoices').replaceChildren(fields,keys);
     sync();
+  }
+  function renderCombination(group){
+    const ja=language==='ja',s=combining.steps[combining.index],isX=s.kind==='x';
+    $('signQuestion').querySelector('strong').textContent=ja?(isX?'文字の項をまとめよう':'数の項をまとめよう'):(isX?'Combine the variable terms':'Combine the constant terms');
+    $('checkSigns').textContent=ja?'計算を確かめる':'Check calculation';
+    const first=isX?xTerm(s.a,1):String(s.a).replace('-','−');
+    const second=isX?(s.b<0?' − ':' + ')+xTerm(Math.abs(s.b),1):signedTerm(s.b);
+    $('expandedPreview').replaceChildren(equationContent(first+second+' ='));
+    const fields=document.createElement('div');fields.className='expand-fields';
+    const slot=document.createElement('span');slot.className='expand-value';
+    const input=document.createElement('input');input.id='combineInput';input.type='text';input.inputMode='none';input.autocomplete='off';input.maxLength=5;input.placeholder='□';input.setAttribute('aria-label',ja?(isX?'まとめた文字の項の係数':'計算結果'):'Calculation result');
+    const sync=()=>{const v=combining.raw.replace('-','−');if(input.value!==v)input.value=v;$('checkSigns').disabled=!/^[-+]?\d+$/.test(combining.raw);};
+    input.classList.add('active-slot');
+    input.addEventListener('input',()=>{combining.raw=input.value.replace(/−/g,'-').replace(/[^0-9+\-]/g,'').replace(/(?!^)[+\-]/g,'').slice(0,5);sync();});
+    input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!$('checkSigns').disabled)$('checkSigns').click();}});
+    slot.append(input);if(isX){const x=document.createElement('span');x.className='expand-x';x.append(equationContent('x'));slot.append(x);}fields.append(slot);
+    const keys=document.createElement('div');keys.className='expand-keys';
+    for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','+','0','C']){
+      const b=document.createElement('button');b.type='button';b.textContent=key;b.dataset.key=key;
+      b.onclick=()=>{let v=combining.raw;if(key==='−'||key==='+')v=(key==='−'?'-':'+')+v.replace(/^[-+]/,'');else if(key==='⌫')v=v.slice(0,-1);else if(key==='C')v='';else if(v.length<5)v+=key;combining.raw=v;sync();input.focus({preventScroll:true});};keys.append(b);
+    }
+    const note=document.createElement('p');note.className='expand-guide';note.textContent=ja?'てんびんの光っているおもりをまとめよう。':'Combine the highlighted weights.';
+    $('signChoices').replaceChildren(fields,keys,note);sync();
   }
   function syncQuestionClock(){
     const active=stage>=0&&!challengeRun?.active&&!dropping&&!document.hidden&&!document.body.classList.contains('br2-practice')&&
@@ -1667,13 +1739,13 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
         equationContent(intermediate.text.slice(leftEnd))
       );
     }else{
-      equationNode.replaceChildren(equationContent(intermediate?.text??equation(state)));
+      equationNode.replaceChildren(equationContent(combining?combinationEquation(groupFor(state),combining.index):(intermediate?.text??equation(state))));
     }
     syncQuestionClock();
     const group=groupFor(state);
     if(group?.side!=='left')pan('left',a,b,scale);
     if(group?.side!=='right')pan('right',c,d,scale,solved(state));
-    if(group)groupPan(group);
+    if(group){if(combining)combinationPan(group);else groupPan(group);}
     renderSigns(group);
     const done=solved(state);
     renderShape(state);
@@ -1700,8 +1772,8 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     $('practiceGuide').hidden=stage!==-1||challengeActive;
     if(challengeActive)updateClock();
     $('swapSides').hidden=mode!=='drop'||done;
-    $('swapSides').disabled=done||dropping||Boolean(signs)||Boolean(apply(state,'swap').error);
-    $('undo').disabled=history.length===1||dropping;
+    $('swapSides').disabled=done||dropping||Boolean(signs||combining)||Boolean(apply(state,'swap').error);
+    $('undo').disabled=(history.length===1&&!combining)||dropping;
     $('next').hidden=!done;
     const scored=done&&stage>=0&&!challengeActive&&mode==='quiz';
     $('scorePanel').hidden=!scored;
@@ -1713,7 +1785,7 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     const latest=history.at(-1);
     const signError=group&&(feedback==='signX'||feedback==='signNumber');
     const feedbackText=signError?w[feedback](signProduct(group,feedback)):done?w.success(number(d,scale,true),verifyValue(pa,pb,d,scale,originalScale),verifyValue(pc,pd,d,scale,originalScale)):feedback==='hint'?hint(state):feedback==='step'?(history.at(-1).operation==='open'?w.opened:explainOperation(history.at(-1).operation,history.at(-1).amount)+(language==='ja'?' 等式は成り立っています。':' The equation remains equivalent.')):w[feedback];
-    $('feedback').replaceChildren(equationContent(feedbackText));
+    $('feedback').replaceChildren(equationContent(combining&&feedback!=='hint'?(feedback==='combineError'?(language==='ja'?'もう一度，符号と計算を確かめよう。':'Check the signs and calculation again.'):(language==='ja'?'展開できたね。同じ種類の項をまとめよう。':'Expansion complete. Combine like terms.')):feedbackText));
     const applied=latest.operation&&latest.operation!=='open'
       ?(latest.operation==='swap'?equation(history.at(-2).state)+' → '+equation(state):sameOperation(history.at(-2).state,latest.operation,latest.amount)):'';
     $('appliedEquation').hidden=!applied;
@@ -1727,6 +1799,7 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
       li.append(expression,' · ',equationContent(operation==='open'?w.opened:operation?explainOperation(operation,amount)+(operation!=='swap'&&groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':' Expanded brackets and simplified.'):''):w.initial));
       return li;
     }));
+    if(combining){for(const text of combining.log){const li=document.createElement('li');li.append(equationContent(text));$('history').append(li);}}
     $('history').scrollTop=$('history').scrollHeight;
   }
   function start() {
@@ -1740,7 +1813,7 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     played=0;
     signPenalty=0;
     detoured=false;
-    signs=null;
+    signs=null;combining=null;
     shapeGained=false;
     selectedCard=null;freeRaw='';freeVariable=false;freePart=0;freeOp='subtract';
     $('amount').value=1;
@@ -1959,7 +2032,7 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
   }
   $('openGroup').onclick=()=>{
     const group=groupFor(current());
-    if(dropping||signs||!group)return;
+    if(dropping||signs||combining||!group)return;
     function askSigns(){
       dropping=false;
       signs=['','']; expansionSlot=0;
@@ -1971,37 +2044,47 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     render();
     fall(copy().open,'open',[$(group.side)],askSigns);
   };
-  $('checkSigns').onclick=()=>{
-    if(!signs||signs.some(value=>!/^[-+]?\d+$/.test(value)))return;
-    const result=expandTerms(current(),signs);
-    if(!result.state){
-      feedback=result.error;
-      signPenalty++;
-      hadError=true;
-      played++;
-      render();
-      $('expandTerm'+(feedback==='signX'?0:1)).focus({preventScroll:true});
-      return;
-    }
-    const group=groupFor(current());
-    const expanded=distributed(group);
-    signs=null;
-    played++;
-    history.push({state:result.state,operation:'open',expanded});
-    shapeGained=true;
-    feedback='step';
-    render();
+  function finishExpansion(group,result,expanded,log=[]){
+    signs=null;combining=null;played++;
+    history.push({state:result.state,operation:'open',expanded:log.length?log.join(' → '):expanded});
+    shapeGained=true;feedback='step';render();
     const openedPan=$(group.side);
     openedPan.classList.remove('box-open');
     if(mode==='drop'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      void openedPan.offsetWidth;
-      openedPan.classList.add('box-open');
+      void openedPan.offsetWidth;openedPan.classList.add('box-open');
       openedPan.addEventListener('animationend',()=>openedPan.classList.remove('box-open'),{once:true});
     }
-    focusOperation({preventScroll:true});
+    if(solved(current())){if(challengeRun?.active)advanceChallenge();else $('next').focus();}
+    else focusOperation({preventScroll:true});
+  }
+  $('checkSigns').onclick=()=>{
+    const group=groupFor(current());
+    if(combining){
+      if(!/^[-+]?\d+$/.test(combining.raw))return;
+      const step=combining.steps[combining.index];
+      if(Number(combining.raw)!==step.answer){
+        feedback='combineError';hadError=true;signPenalty++;played++;render();$('combineInput').focus({preventScroll:true});return;
+      }
+      combining.index++;combining.raw='';hintLevel=0;feedback='step';
+      if(combining.index<combining.steps.length){
+        combining.log.push(combinationEquation(group,combining.index));render();$('combineInput').focus({preventScroll:true});return;
+      }
+      const {result,expanded,log}=combining;finishExpansion(group,result,expanded,log);return;
+    }
+    if(!signs||signs.some(value=>!/^[-+]?\d+$/.test(value)))return;
+    const result=expandTerms(current(),signs);
+    if(!result.state){
+      feedback=result.error;signPenalty++;hadError=true;played++;render();
+      $('expandTerm'+(feedback==='signX'?0:1)).focus({preventScroll:true});return;
+    }
+    const expanded=distributed(group),steps=combinePlan(group);
+    if(!steps.length){finishExpansion(group,result,expanded);return;}
+    signs=null;combining={result,expanded,steps,index:0,raw:'',log:[expanded]};
+    hintLevel=0;feedback='step';shapeGained=false;render();
+    $('combineInput').focus({preventScroll:true});
   };
   $('drop').onclick=()=>{
-    if(!selectedCard||dropping||solved(current())||apply(current(),...selectedCard).error)return;
+    if(!selectedCard||dropping||signs||combining||solved(current())||apply(current(),...selectedCard).error)return;
     const [operation,amount]=selectedCard;
     dropping=true;
     render();
@@ -2012,12 +2095,13 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     });
   };
   $('swapSides').onclick=()=>{
-    if(mode!=='drop'||dropping||signs||solved(current())||apply(current(),'swap').error)return;
+    if(mode!=='drop'||dropping||signs||combining||solved(current())||apply(current(),'swap').error)return;
     selectedCard=null;freeRaw='';freeVariable=false;freePart=0;
     guideState=null;guideOptions=null;guideStep=0;
     perform('swap');
   };
   $('undo').onclick=()=>{
+    if(combining){if(combining.index>0){combining.index--;combining.log.pop();combining.raw='';feedback='step';render();$('combineInput').focus({preventScroll:true});return;}combining=null;signs=['',''];expansionSlot=0;feedback='ready';render();$('expandTerm0').focus({preventScroll:true});return;}
     if(history.length>1)history.pop();
     guideState=null;guideOptions=null;guideStep=0;
     signs=null;
@@ -2097,7 +2181,7 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
     $('challengeClock').hidden=true;
     progress.challengeBest=Math.max(progress.challengeBest,score);
     saveProgress();
-    ({problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,selectedCard,questionClock,freeOp,freeRaw,freeVariable,freePart}=practiceState);
+    ({problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,combining,expansionSlot,selectedCard,questionClock,freeOp,freeRaw,freeVariable,freePart}=practiceState);
     render();
     showRecords({challenge:score,stamp:new Date().toISOString()});
   }
@@ -2112,7 +2196,7 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
   $('challengeDialog').addEventListener('close',syncQuestionClock);
   $('startChallenge').onclick=()=>{
     $('challengeDialog').close();
-    const practiceState={problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,selectedCard,questionClock,freeOp,freeRaw,freeVariable,freePart};
+    const practiceState={problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,combining,expansionSlot,selectedCard,questionClock,freeOp,freeRaw,freeVariable,freePart};
     challengeLevels=shuffle(levels.slice(0,3).flat());
     challengeRun={active:true,practiceState,deadline:performance.now()+60000,score:0};
     problem=0;
