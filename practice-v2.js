@@ -41,12 +41,16 @@ const labels={ja:{
  learn:'学習',practice:'ランダム演習',simple:'SIMPLE',fun:'FUN',unit:'１次方程式',select:'出題範囲',all:'全範囲',topic:['基本（加減）','基本（乗除・分数解）','両辺に文字','小数','分数','かっこのある式'],
  intro:'てんびんで学んだ解き方を、式だけで練習しよう。',question:'次の方程式を解きなさい。',answer:'解を入力',check:'答え合わせ',next:'次の問題',reveal:'解答・解説を見る',invalid:'整数・小数・分数で入力してください。分母を0にすることはできません。',
  correct:'正解！',incorrect:'不正解。解き方を確認しよう。',shown:'解答を表示しました。',result:'今回の演習結果',total:'解答数',right:'正解数',accuracy:'正答率',combo:'コンボ',best:'最高コンボ',none:'未演習',save:'結果を画像保存',clear:'今回の結果をリセット',confirm:'今回の演習結果をリセットしますか？',lifetime:'この端末の累計',privacy:'学習結果はこの端末内に保存します。個人情報の送信や機械学習は行いません。',steps:['分配法則でかっこを外す。','両辺に同じ数をかけ、整数の式にする。','両辺から右辺の文字の項を引く（負の項なら足す）。','両辺から左辺の定数項を引く（負の項なら足す）。','両辺を文字の係数で割る。'],verify:'最初の式に代入して確かめよう。',saveError:'画像を保存できませんでした。',inputHelp:'例：−3、1/2、0.5。分数は約分前でも判定します。',skip:'解答表示は不正解として集計します。',learnModes:'学習方法を選択'},
- en:{learn:'Learn',practice:'Random practice',simple:'SIMPLE',fun:'FUN',unit:'Linear equations',select:'Topic',all:'All topics',topic:['Basic (addition/subtraction)','Basic (multiplication/division)','Variables on both sides','Decimals','Fractions','Brackets'],intro:'Practise solving equations without the balance.',question:'Solve the following equation.',answer:'Enter the solution',check:'Check answer',next:'Next question',reveal:'Show solution',invalid:'Enter an integer, decimal or fraction with a nonzero denominator.',correct:'Correct!',incorrect:'Not correct. Review the solution.',shown:'Solution revealed.',result:'Practice results',total:'Answered',right:'Correct',accuracy:'Accuracy',combo:'Combo',best:'Best combo',none:'Not attempted',save:'Save results PNG',clear:'Reset this session',confirm:'Reset these session results?',lifetime:'Device totals',privacy:'Learning results are stored on this device. No personal information is transmitted; no machine learning is used.',steps:['Expand the brackets.','Multiply both sides by the same number to clear fractions or decimals.','Subtract the variable term on the right from both sides (add its opposite if negative).','Subtract the constant on the left from both sides (add its opposite if negative).','Divide both sides by the coefficient of x.'],verify:'Check by substitution into the original equation.',saveError:'Could not save the image.',inputHelp:'Examples: −3, 1/2, 0.5. Equivalent fractions are accepted.',skip:'Revealing a solution counts as incorrect.',learnModes:'Choose a learning method'}
+ en:{learn:'Learn',practice:'Random practice',simple:'SIMPLE',fun:'FUN',unit:'Linear equations',select:'Topic',all:'All topics',topic:['Basic (addition/subtraction)','Basic (multiplication/division)','Variables on both sides','Decimals','Fractions','Brackets'],intro:'Practise solving equations without the balance.',question:'Solve the following equation.',answer:'Enter the solution',check:'Check answer',next:'Next question',reveal:'Show solution',invalid:'Enter an integer, decimal or fraction with a nonzero denominator.',correct:'Correct!',incorrect:'Check the equation and try again.',shown:'Solution revealed.',result:'Practice results',total:'Answered',right:'Correct',accuracy:'Accuracy',combo:'Combo',best:'Best combo',none:'Not attempted',save:'Save results PNG',clear:'Reset this session',confirm:'Reset these session results?',lifetime:'Device totals',privacy:'Learning results are stored on this device. No personal information is transmitted; no machine learning is used.',steps:['Expand the brackets.','Multiply both sides by the same number to clear fractions or decimals.','Subtract the variable term on the right from both sides (add its opposite if negative).','Subtract the constant on the left from both sides (add its opposite if negative).','Divide both sides by the coefficient of x.'],verify:'Check by substitution into the original equation.',saveError:'Could not save the image.',inputHelp:'Examples: −3, 1/2, 0.5. Equivalent fractions are accepted.',skip:'Revealing a solution counts as incorrect.',learnModes:'Choose a learning method'}
 };
 const lang=()=>document.documentElement.lang==='en'?'en':'ja', w=()=>labels[lang()];
 const empty=()=>Array.from({length:6},()=>({n:0,c:0}));
 const storage='balance-rescue-practice-v2';
 let cumulative=empty(),session=empty(),combo=0,best=0,filter=-1,question=null,answered=false,outcome='',bag=[],lastKey='';
+let practice=ManatyPracticeV1.createSession(),practiceId=0,legacyChecked=false;
+const elapsed=ManatyPracticeV1.createVisibleTimer(()=>performance.now(),ms=>practice.addVisibleTime(ms),false);
+const updateTimer=()=>elapsed.setRunning(active&&!document.hidden&&!practice.snapshot().closed);
+document.addEventListener('visibilitychange',updateTimer);
 try{const data=JSON.parse(localStorage.getItem(storage));if(Array.isArray(data)&&data.length===6&&data.every(v=>Number.isSafeInteger(v.n)&&Number.isSafeInteger(v.c)&&v.n>=v.c&&v.c>=0))cumulative=data;}catch{}
 function persist(){try{localStorage.setItem(storage,JSON.stringify(cumulative));}catch{}}
 const bank=[],displayKeys=new Set();
@@ -153,7 +157,8 @@ function next(){
   const index=bag.findLastIndex(q=>(!fresh||!recentSet.has(q.key))&&q.key!==lastKey&&(filter<0?q.t!==previous.t:shape(q)!==shape(previous)));
   if(index>=0)[bag[index],bag[bag.length-1]]=[bag[bag.length-1],bag[index]];
  }
- question=bag.pop();lastKey=question.key;remember(question);answered=false;outcome='';input.value='';answerPart=0;renderQuestion();
+ elapsed.checkpoint();
+ question=bag.pop();practice.begin(String(++practiceId),question.t);legacyChecked=false;lastKey=question.key;remember(question);answered=false;outcome='';input.value='';answerPart=0;renderQuestion();
 }
 function solutions(q){
  const {a,b,c,d,s,group}=q, steps=[];
@@ -205,21 +210,34 @@ check.type='submit';reveal.type=nextBtn.type=viewResults.type='button';actions.a
 const feedback=el('p',undefined,'br2-feedback');feedback.setAttribute('role','status');const explanation=el('div',undefined,'br2-explain');explanation.hidden=true;
 form.append(answerLabel,inputRow,keypad,feedback,actions,help,explanation);inputPanel.append(form);
 const statsTitle=el('summary'),metrics=el('div',undefined,'br2-metrics'),table=el('table',undefined,'br2-table'),totalInfo=el('p',undefined,'br2-muted'),save=el('button'),clear=el('button'),privacy=el('p',undefined,'br2-muted'),skip=el('p',undefined,'br2-muted');
+const finish=el('button'),again=el('button'),practiceResults=el('dl',undefined,'br2-muted');
+finish.type=again.type='button';again.hidden=true;
+actions.append(finish,again);
 const kicker=el('div','RANDOM PRACTICE','br2-kicker');const statsActions=el('div',undefined,'br2-stats-actions');const statsBody=el('div',undefined,'br2-stats-body');
-statsTitle.tabIndex=0;viewResults.onclick=()=>{stats.open=true;statsTitle.focus({preventScroll:true});stats.scrollIntoView({block:'nearest',behavior:'instant'});};save.type=clear.type='button';statsActions.append(save,clear);statsBody.append(table,totalInfo,statsActions,privacy,skip);stats.append(statsTitle,statsBody);work.append(kicker,metrics,header,topic,prompt,display,intro);layout.append(work,inputPanel,stats);panel.append(layout);
+statsTitle.tabIndex=0;viewResults.onclick=()=>{stats.open=true;statsTitle.focus({preventScroll:true});stats.scrollIntoView({block:'nearest',behavior:'instant'});};save.type=clear.type='button';statsActions.append(save,clear);statsBody.append(practiceResults,table,totalInfo,statsActions,privacy,skip);stats.append(statsTitle,statsBody);work.append(kicker,metrics,header,topic,prompt,display,intro);layout.append(work,inputPanel,stats);panel.append(layout);
 function pct(n,c){return n?Math.round(c/n*100)+'%':w().none;}
 function sum(list){return list.reduce((a,v)=>({n:a.n+v.n,c:a.c+v.c}),{n:0,c:0});}
 function renderStats(){
- const t=w(),s=sum(session),all=sum(cumulative);metrics.replaceChildren();
- for(const [i,[label,value]] of [[t.combo,combo],[t.best,best],[t.right+' / '+t.total,s.c+' / '+s.n],[t.accuracy,s.n?pct(s.n,s.c):'—']].entries()){const box=el('div');box.dataset.metric=['combo','best','score','accuracy'][i];box.dataset.hot=String(i===0&&combo>=3);box.append(el('span',label),el('strong',String(value)));metrics.append(box);}
+ const t=w(),all=sum(cumulative),v=practice.snapshot(),ja=lang()==='ja';
+ metrics.replaceChildren();practiceResults.replaceChildren();
+ const rate=n=>n===null?'—':Math.round(n*100)+'%';
+ const detail=[
+  [ja?'最終正答率':'Final accuracy',rate(v.rate)],[ja?'自力正答率':'Independent accuracy',rate(v.selfRate)],
+  [ja?'正答数 / 演習問題数':'Correct / Questions',(v.selfCorrect+v.hintCorrect+v.retryCorrect)+' / '+v.problems],
+  [ja?'自力 / ヒント / 再挑戦':'Independent / Assisted / Retry',[v.selfCorrect,v.hintCorrect,v.retryCorrect].join(' / ')],
+  [ja?'誤答経験 / 解答閲覧':'With error / Solution viewed',v.incorrect+' / '+v.answersViewed],
+  [ja?'スキップ / 未完了':'Skipped / Unfinished',v.skipped+' / '+v.unfinished],
+  [ja?'演習時間':'Practice time',Math.round(v.elapsedMs/1000)+(ja?' 秒':' s')]];
+ for(const [name,value] of detail){const row=el('div');row.append(el('dt',name),el('dd',value));practiceResults.append(row);}
+ for(const [i,[label,value]] of [[t.combo,v.combo],[t.best,v.bestCombo],[t.right+' / '+t.total,(v.selfCorrect+v.hintCorrect+v.retryCorrect)+' / '+v.problems],[ja?'最終正答率':'Final accuracy',rate(v.rate)]].entries()){const box=el('div');box.dataset.metric=['combo','best','score','accuracy'][i];box.dataset.hot=String(i===0&&combo>=3);box.append(el('span',label),el('strong',String(value)));metrics.append(box);}
  const head=el('thead'),hr=el('tr');for(const label of [t.select,t.right+'/'+t.total,t.accuracy])hr.append(el('th',label));head.append(hr);
  const tbody=el('tbody');session.forEach((v,i)=>{const tr=el('tr');tr.append(el('th',t.topic[i]),el('td',v.n?v.c+'/'+v.n:'—'),el('td',pct(v.n,v.c)));tbody.append(tr);});table.replaceChildren(head,tbody);
- totalInfo.textContent=t.lifetime+'：'+all.c+'/'+all.n+' · '+pct(all.n,all.c);
+ totalInfo.textContent=(ja?'旧ルールの初回集計・':'Legacy first-attempt results · ')+t.lifetime+'：'+all.c+'/'+all.n+' · '+pct(all.n,all.c);
 }
 function renderQuestion(){
  if(!question)return;
- topic.textContent=w().topic[question.t];display.replaceChildren(formula(question.display));input.disabled=answered;keypad.querySelectorAll('button').forEach(b=>b.disabled=answered);
- updateAnswerPreview();check.hidden=true;reveal.hidden=answered;nextBtn.hidden=!answered;explanation.hidden=!answered;feedback.textContent=outcome?w()[outcome]:'';
+ topic.textContent=w().topic[question.t];display.replaceChildren(formula(question.display));const closed=practice.snapshot().closed;input.disabled=answered||closed;keypad.querySelectorAll('button').forEach(b=>b.disabled=answered||closed);
+ updateAnswerPreview();check.hidden=true;reveal.hidden=answered||closed;nextBtn.hidden=!answered||closed;explanation.hidden=!answered;finish.hidden=closed;again.hidden=!closed;select.disabled=closed;feedback.textContent=outcome?w()[outcome]:'';
  feedback.dataset.outcome=outcome;
  inputRow.dataset.outcome=outcome;inputRow.classList.toggle('answered',answered);
  if(answered){explanation.replaceChildren();for(const [i,expr,operation] of solutions(question)){const item=el('div',undefined,'br2-step');item.append(el('p',w().steps[i]));if(operation)item.append(formula(operation));item.append(formula(expr));explanation.append(item);}const [n,d]=question.solution;const left=fmt(question.a*n+question.b*d,question.s*d),right=fmt(question.c*n+question.d*d,question.s*d);explanation.append(el('p',w().verify),formula(left+' = '+right));}
@@ -227,16 +245,32 @@ function renderQuestion(){
  renderStats();
 }
 function submit(show=false){
- if(answered)return;
+ if(answered||practice.snapshot().closed)return;
+ elapsed.checkpoint();
  const ans=show?null:parse(input.value);if(!show&&!ans){feedback.textContent=w().invalid;feedback.dataset.outcome='invalid';input.focus();return;}
- const ok=!show&&ans[0]===question.solution[0]&&ans[1]===question.solution[1];answered=true;outcome=show?'shown':ok?'correct':'incorrect';
- for(const record of [session,cumulative]){record[question.t].n++;if(ok)record[question.t].c++;}
- combo=ok?combo+1:0;best=Math.max(best,combo);persist();renderQuestion();nextBtn.focus();
+ const ok=!show&&ans[0]===question.solution[0]&&ans[1]===question.solution[1];
+ if(show)practice.reveal(String(practiceId));else practice.answer(String(practiceId),ok);
+ answered=show||ok;outcome=show?'shown':ok?'correct':'incorrect';
+ if(!legacyChecked){
+  legacyChecked=true;
+  for(const record of [session,cumulative]){record[question.t].n++;if(ok)record[question.t].c++;}
+  combo=ok?combo+1:0;best=Math.max(best,combo);persist();
+ }
+ renderQuestion();
+ if(answered)nextBtn.focus();
+ else input.focus({preventScroll:true});
 }
 form.onsubmit=e=>{e.preventDefault();submit();};
 input.addEventListener('keydown',e=>{const map={Backspace:'⌫',Delete:'C',Enter:'決定','-':'−'};const k=map[e.key]||e.key;if(/^[0-9./]$/.test(k)||Object.values(map).includes(k)){e.preventDefault();keyTap(k);}});reveal.onclick=()=>submit(true);nextBtn.onclick=()=>{next();input.focus({preventScroll:true});};
 select.onchange=()=>{filter=Number(select.value);bag=[];next();};
-clear.onclick=()=>{if(confirm(w().confirm)){session=empty();combo=best=0;renderStats();}};
+function restartPractice(){
+ elapsed.setRunning(false);practice.end();
+ practice=ManatyPracticeV1.createSession();session=empty();combo=best=0;
+ stats.open=false;next();updateTimer();
+}
+clear.onclick=()=>{if(confirm(w().confirm))restartPractice();};
+finish.onclick=()=>{elapsed.setRunning(false);practice.end();renderQuestion();viewResults.click();};
+again.onclick=restartPractice;
 save.onclick=()=>{
  const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=950;const ctx=canvas.getContext('2d');if(!ctx){feedback.textContent=w().saveError;return;}
  ctx.fillStyle='#f6faf5';ctx.fillRect(0,0,1200,950);ctx.strokeStyle='#26705c';ctx.lineWidth=4;ctx.strokeRect(28,28,1144,894);
@@ -253,7 +287,7 @@ function toggle(nextMode){
  if(nextMode&&($('dropMode').disabled||$('quizMode').disabled))return;
  active=nextMode;document.body.classList.toggle('br2-practice',active);panel.hidden=!active;
  learnBtn.setAttribute('aria-pressed',String(!active));practiceBtn.setAttribute('aria-pressed',String(active));
- if(active&&!question)next();document.dispatchEvent(new Event('br2modechange'));
+ if(active&&!question)next();updateTimer();document.dispatchEvent(new Event('br2modechange'));
 }
 learnBtn.onclick=()=>toggle(false);practiceBtn.onclick=()=>toggle(true);
 document.querySelector('[data-ml-app-home]').addEventListener('click',()=>toggle(false));
@@ -261,6 +295,7 @@ function translate(){
  const t=w();learnBtn.textContent=t.learn;practiceBtn.textContent=t.practice;nav.setAttribute('aria-label',t.learnModes);selectLabel.textContent=t.select;
  select.replaceChildren(...[t.all,...t.topic].map((v,i)=>{const opt=el('option',v);opt.value=String(i-1);return opt;}));select.value=String(filter);
  intro.textContent=t.intro;prompt.textContent=t.question;answerLabel.textContent=lang()==='ja'?'解を入力しよう':'Enter the solution';help.textContent=t.inputHelp;check.textContent=t.check;keypad.querySelector('[data-key="/"]').textContent=lang()==='ja'?'分数':'Fraction';keypad.querySelector('[data-key="決定"]').textContent=lang()==='ja'?'決定':'Submit';keypad.setAttribute('aria-label',lang()==='ja'?'画面入力':'On-screen keypad');reveal.textContent=t.reveal;nextBtn.textContent=t.next;statsTitle.textContent=t.result+(lang()==='ja'?'・分野別の正答率と画像保存':' · Topic accuracy and image export');viewResults.textContent=lang()==='ja'?'結果を見る':'View results';save.textContent=t.save;clear.textContent=t.clear;privacy.textContent=t.privacy;skip.textContent=t.skip;
+ finish.textContent=lang()==='ja'?'演習を終える':'Finish practice';again.textContent=lang()==='ja'?'もう一度練習する':'Practice again';
  updateTheme();renderQuestion();renderStats();
 }
 $('language').addEventListener('click',translate);
