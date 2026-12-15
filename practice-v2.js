@@ -139,7 +139,11 @@ function fractionSide(terms,mode,L=1,wrong=-1){
   if(mode==='display')return lead+(d===1?term(a,b):'('+term(a,b)+')/'+d);
   if(mode==='clear'){
    const body=term(a,b),group=Boolean(a&&b)||a<0||b<0;
-   if(i===wrong)return lead+(k===1?'':k)+body;
+   if(i===wrong){
+    const bad=term(sign*k*a,b);
+    return i?(bad.startsWith('-')?' - '+bad.slice(1):' + '+bad):bad;
+   }
+   if(d===1&&!a){const n=sign*L*b;return i?(n<0?' - ':' + ')+abs(n):String(n);}
    return lead+(group?(k===1?'':k)+'('+body+')':term(k*a,k*b));
   }
   return '';
@@ -152,15 +156,24 @@ function advancedQuestion(left,right,level){
  if(a===c)return;
  const join=(mode)=>fractionSide(left,mode,L)+' = '+fractionSide(right,mode,L);
  const cleared=join('clear'),expanded=eq(a,b,c,d);
- let target=left.findIndex(([sign,x,y,den])=>x&&y&&(sign<0||L/den>1||x<0));
+ let target=left.findIndex(([sign,x,y,den])=>x&&y&&(sign<0||L/den>1));
  let side=left,other=right,isLeft=true;
- if(target<0){target=right.findIndex(([sign,x,y,den])=>x&&y&&(sign<0||L/den>1||x<0));side=right;other=left;isLeft=false;}
+ if(target<0){target=right.findIndex(([sign,x,y,den])=>x&&y&&(sign<0||L/den>1));side=right;other=left;isLeft=false;}
  const badSide=target<0?null:fractionSide(side,'clear',L,target);
  const missing=badSide===null?null:isLeft?badSide+' = '+fractionSide(other,'clear',L):fractionSide(other,'clear',L)+' = '+badSide;
  const wrongClear=[missing,eq(a,b,c,d+(d===0?1:-d)),eq(a,b+1,c,d)].filter(v=>v&&v!==cleared&&v!==expanded);
  // Change one constant or variable coefficient only: these are not equivalent expansions.
- const wrongExpand=[eq(a,b===0?1:-b,c,d),eq(a,b,c,d===0?1:-d),eq(a+1,b,c,d)].filter(v=>v!==expanded);
- add(6,a,b,c,d,L,'fraction',{text:join('display'),advanced:{level,L,cleared,expanded,wrongClear:[...new Set(wrongClear)],wrongExpand:[...new Set(wrongExpand)],left,right}});
+ const wrongExpand=[];
+ for(const [terms,leftSide] of [[left,true],[right,false]]){
+  for(const [sign,x,y,den] of terms){
+   if(!x||!y)continue;
+   const delta=2*sign*L/den*y;
+   wrongExpand.push(leftSide?eq(a,b-delta,c,d):eq(a,b,c,d-delta));
+   if(L/den!==1)wrongExpand.push(leftSide?eq(a,b-sign*(L/den-1)*y,c,d):eq(a,b,c,d-sign*(L/den-1)*y));
+  }
+ }
+ wrongExpand.push(eq(a,b+1,c,d),eq(a+1,b,c,d));
+ add(6,a,b,c,d,L,'fraction',{text:join('display'),advanced:{level,L,cleared,expanded,wrongClear:[...new Set(wrongClear)],wrongExpand:[...new Set(wrongExpand)].filter(v=>v!==expanded).slice(0,3),left,right}});
 }
 for(let level=1;level<=5;level++){
  let guard=0;
@@ -206,7 +219,7 @@ function next(){
 }
 function solutions(q){
  const {a,b,c,d,s,group}=q, steps=[];
- if(group?.advanced){steps.push([1,group.advanced.cleared]);steps.push([0,group.advanced.expanded]);}
+ if(group?.advanced){steps.push([1,group.advanced.cleared,'('+fractionSide(group.advanced.left,'display')+') × '+s+' = ('+fractionSide(group.advanced.right,'display')+') × '+s]);steps.push([0,group.advanced.expanded]);}
  else {
  if(group)steps.push([0,eq(a,b,c,d,s)]);
  if(s!==1)steps.push([1,eq(a,b,c,d),'('+term(a,b,s,q.style)+') × '+s+' = ('+term(c,d,s,q.style)+') × '+s]);
