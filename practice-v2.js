@@ -30,28 +30,28 @@ const eq=(a,b,c,d,s=1,style='fraction')=>term(a,b,s,style)+' = '+term(c,d,s,styl
 function formula(str){
  const math=m('math');math.setAttribute('aria-label',str.replace(/-/g,'−'));
  const row=m('mrow');
- for(const match of str.matchAll(/\d+\/\d+|\d+(?:\.\d+)?|x|[=+\-()×÷]/g)){
+ for(const match of str.matchAll(/\([^()]+\)\/\d+|\d+\/\d+|\d+(?:\.\d+)?|x|[=+\-()×÷]/g)){
   const token=match[0];
-  if(token.includes('/')){const [n,d]=token.split('/'),f=m('mfrac');f.append(m('mn',n),m('mn',d));row.append(f);}
+  if(token.includes('/')){const [n,d]=token.split('/'),f=m('mfrac');f.append(n.startsWith('(')?formula(n.slice(1,-1)).firstChild:m('mn',n),m('mn',d));row.append(f);}
   else row.append(m(token==='x'?'mi':/^\d/.test(token)?'mn':'mo',token==='-'?'−':token));
  }
  math.append(row);return math;
 }
 const labels={ja:{
- learn:'学習',practice:'ランダム演習',simple:'SIMPLE',fun:'FUN',unit:'１次方程式',select:'出題範囲',all:'全範囲',topic:['基本（加減）','基本（乗除・分数解）','両辺に文字','小数','分数','かっこのある式'],
+ learn:'学習',practice:'ランダム演習',simple:'SIMPLE',fun:'FUN',unit:'１次方程式',select:'出題範囲',all:'全範囲',topic:['基本（加減）','基本（乗除・分数解）','両辺に文字','小数','分数','かっこのある式','分数の応用'],
  intro:'てんびんで学んだ解き方を、式だけで練習しよう。',question:'次の方程式を解きなさい。',answer:'解を入力',check:'答え合わせ',next:'次の問題',reveal:'解答・解説を見る',invalid:'整数・小数・分数で入力してください。分母を0にすることはできません。',
  correct:'正解！',incorrect:'不正解。解き方を確認しよう。',shown:'解答を表示しました。',result:'今回の演習結果',total:'解答数',right:'正解数',accuracy:'正答率',combo:'コンボ',best:'最高コンボ',none:'未演習',save:'結果を画像保存',clear:'今回の結果をリセット',confirm:'今回の演習結果をリセットしますか？',lifetime:'この端末の累計',privacy:'学習結果はこの端末内に保存します。個人情報の送信や機械学習は行いません。',steps:['分配法則でかっこを外す。','両辺に同じ数をかけ、整数の式にする。','両辺から右辺の文字の項を引く（負の項なら足す）。','両辺から左辺の定数項を引く（負の項なら足す）。','両辺を文字の係数で割る。'],verify:'最初の式に代入して確かめよう。',saveError:'画像を保存できませんでした。',inputHelp:'例：−3、1/2、0.5。分数は約分前でも判定します。',skip:'解答表示は不正解として集計します。',learnModes:'学習方法を選択'},
- en:{learn:'Learn',practice:'Random practice',simple:'SIMPLE',fun:'FUN',unit:'Linear equations',select:'Topic',all:'All topics',topic:['Basic (addition/subtraction)','Basic (multiplication/division)','Variables on both sides','Decimals','Fractions','Brackets'],intro:'Practise solving equations without the balance.',question:'Solve the following equation.',answer:'Enter the solution',check:'Check answer',next:'Next question',reveal:'Show solution',invalid:'Enter an integer, decimal or fraction with a nonzero denominator.',correct:'Correct!',incorrect:'Check the equation and try again.',shown:'Solution revealed.',result:'Practice results',total:'Answered',right:'Correct',accuracy:'Accuracy',combo:'Combo',best:'Best combo',none:'Not attempted',save:'Save results PNG',clear:'Reset this session',confirm:'Reset these session results?',lifetime:'Device totals',privacy:'Learning results are stored on this device. No personal information is transmitted; no machine learning is used.',steps:['Expand the brackets.','Multiply both sides by the same number to clear fractions or decimals.','Subtract the variable term on the right from both sides (add its opposite if negative).','Subtract the constant on the left from both sides (add its opposite if negative).','Divide both sides by the coefficient of x.'],verify:'Check by substitution into the original equation.',saveError:'Could not save the image.',inputHelp:'Examples: −3, 1/2, 0.5. Equivalent fractions are accepted.',skip:'Revealing a solution counts as incorrect.',learnModes:'Choose a learning method'}
+ en:{learn:'Learn',practice:'Random practice',simple:'SIMPLE',fun:'FUN',unit:'Linear equations',select:'Topic',all:'All topics',topic:['Basic (addition/subtraction)','Basic (multiplication/division)','Variables on both sides','Decimals','Fractions','Brackets','Fraction expressions'],intro:'Practise solving equations without the balance.',question:'Solve the following equation.',answer:'Enter the solution',check:'Check answer',next:'Next question',reveal:'Show solution',invalid:'Enter an integer, decimal or fraction with a nonzero denominator.',correct:'Correct!',incorrect:'Check the equation and try again.',shown:'Solution revealed.',result:'Practice results',total:'Answered',right:'Correct',accuracy:'Accuracy',combo:'Combo',best:'Best combo',none:'Not attempted',save:'Save results PNG',clear:'Reset this session',confirm:'Reset these session results?',lifetime:'Device totals',privacy:'Learning results are stored on this device. No personal information is transmitted; no machine learning is used.',steps:['Expand the brackets.','Multiply both sides by the same number to clear fractions or decimals.','Subtract the variable term on the right from both sides (add its opposite if negative).','Subtract the constant on the left from both sides (add its opposite if negative).','Divide both sides by the coefficient of x.'],verify:'Check by substitution into the original equation.',saveError:'Could not save the image.',inputHelp:'Examples: −3, 1/2, 0.5. Equivalent fractions are accepted.',skip:'Revealing a solution counts as incorrect.',learnModes:'Choose a learning method'}
 };
 const lang=()=>document.documentElement.lang==='en'?'en':'ja', w=()=>labels[lang()];
-const empty=()=>Array.from({length:6},()=>({n:0,c:0}));
+const empty=()=>Array.from({length:7},()=>({n:0,c:0}));
 const storage='balance-rescue-practice-v2';
 let cumulative=empty(),session=empty(),combo=0,best=0,filter=-1,question=null,answered=false,outcome='',bag=[],lastKey='';
 let practice=ManatyPracticeV1.createSession(),practiceId=0,legacyChecked=false;
 const elapsed=ManatyPracticeV1.createVisibleTimer(()=>performance.now(),ms=>practice.addVisibleTime(ms),false);
 const updateTimer=()=>elapsed.setRunning(active&&!document.hidden&&!practice.snapshot().closed);
 document.addEventListener('visibilitychange',updateTimer);
-try{const data=JSON.parse(localStorage.getItem(storage));if(Array.isArray(data)&&data.length===6&&data.every(v=>Number.isSafeInteger(v.n)&&Number.isSafeInteger(v.c)&&v.n>=v.c&&v.c>=0))cumulative=data;}catch{}
+try{const data=JSON.parse(localStorage.getItem(storage));if(Array.isArray(data)&&[6,7].includes(data.length)&&data.every(v=>Number.isSafeInteger(v.n)&&Number.isSafeInteger(v.c)&&v.n>=v.c&&v.c>=0))cumulative=data.concat(empty().slice(data.length));}catch{}
 function persist(){try{localStorage.setItem(storage,JSON.stringify(cumulative));}catch{}}
 const bank=[],displayKeys=new Set();
 function add(t,a,b,c,d,s=1,style='fraction',group=null){
@@ -131,6 +131,50 @@ for(let t=0;t<6;t++){
   }
  }
 }
+// Fraction expression bank: term = [external sign, numerator x coefficient, numerator constant, positive denominator].
+const lcm=(a,b)=>a/gcd(a,b)*b;
+function fractionSide(terms,mode,L=1,wrong=-1){
+ return terms.map(([sign,a,b,d],i)=>{
+  const k=L/d,negative=sign<0,lead=i?(negative?' - ':' + '):(negative?'-':'');
+  if(mode==='display')return lead+(d===1?term(a,b):'('+term(a,b)+')/'+d);
+  if(mode==='clear'){
+   const body=term(a,b),group=Boolean(a&&b)||a<0||b<0;
+   if(i===wrong)return lead+(k===1?'':k)+body;
+   return lead+(group?(k===1?'':k)+'('+body+')':term(k*a,k*b));
+  }
+  return '';
+ }).join('');
+}
+function fractionCoeffs(terms,L){return terms.reduce(([a,b],[sign,x,y,d])=>[a+sign*L/d*x,b+sign*L/d*y],[0,0]);}
+function advancedQuestion(left,right,level){
+ const L=[...left,...right].reduce((v,t)=>lcm(v,t[3]),1);
+ const [a,b]=fractionCoeffs(left,L),[c,d]=fractionCoeffs(right,L);
+ if(a===c)return;
+ const join=(mode)=>fractionSide(left,mode,L)+' = '+fractionSide(right,mode,L);
+ const cleared=join('clear'),expanded=eq(a,b,c,d);
+ let target=left.findIndex(([sign,x,y,den])=>x&&y&&(sign<0||L/den>1||x<0));
+ let side=left,other=right,isLeft=true;
+ if(target<0){target=right.findIndex(([sign,x,y,den])=>x&&y&&(sign<0||L/den>1||x<0));side=right;other=left;isLeft=false;}
+ const badSide=target<0?null:fractionSide(side,'clear',L,target);
+ const missing=badSide===null?null:isLeft?badSide+' = '+fractionSide(other,'clear',L):fractionSide(other,'clear',L)+' = '+badSide;
+ const wrongClear=[missing,eq(a,b,c,d+(d===0?1:-d)),eq(a,b+1,c,d)].filter(v=>v&&v!==cleared&&v!==expanded);
+ // Change one constant or variable coefficient only: these are not equivalent expansions.
+ const wrongExpand=[eq(a,b===0?1:-b,c,d),eq(a,b,c,d===0?1:-d),eq(a+1,b,c,d)].filter(v=>v!==expanded);
+ add(6,a,b,c,d,L,'fraction',{text:join('display'),advanced:{level,L,cleared,expanded,wrongClear:[...new Set(wrongClear)],wrongExpand:[...new Set(wrongExpand)],left,right}});
+}
+for(let level=1;level<=5;level++){
+ let guard=0;
+ while(bank.filter(q=>q.group?.advanced?.level===level).length<30&&guard++<3000){
+  const p=pick([2,3,4,5,6]),q=pick([2,3,4,5,6].filter(x=>x!==p));
+  const A=()=>pick([1,2,3,4,-1,-2,-3]),B=()=>signed(7);
+  const f=(d,sign=1)=>[sign,A(),B(),d],constant=()=>[1,0,signed(8),1];
+  if(level===1)advancedQuestion([f(p)],[constant()],level);
+  else if(level===2)advancedQuestion([f(p),f(q)],[constant()],level);
+  else if(level===3)advancedQuestion([f(p),f(q,-1)],[constant()],level);
+  else if(level===4)advancedQuestion([f(p)],[f(q)],level);
+  else advancedQuestion([[1,0,signed(7),1],f(p,-1)],[f(q)],level);
+ }
+}
 const recentStorage='balance-lab-practice-recent-v2';
 let recent=[];
 try{const data=JSON.parse(localStorage.getItem(recentStorage));if(Array.isArray(data))recent=data.filter(x=>typeof x==='string').slice(-96);}catch{}
@@ -140,7 +184,7 @@ function remember(q){
 }
 function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function refill(){
- const pool=bank.filter(q=>filter<0||q.t===filter),seen=new Set(recent);
+ const pool=bank.filter(q=>(filter<0||q.t===filter)&&!(filter===6&&advancedLevel&&q.group?.advanced?.level!==advancedLevel)),seen=new Set(recent);
  // Pop unused/recently unseen items first; preserve no repeats in a cycle.
  bag=shuffle(pool.filter(q=>seen.has(q.key))).concat(shuffle(pool.filter(q=>!seen.has(q.key))));
  if(bag.length>1&&bag.at(-1).key===lastKey)[bag[0],bag[bag.length-1]]=[bag.at(-1),bag[0]];
@@ -158,12 +202,15 @@ function next(){
   if(index>=0)[bag[index],bag[bag.length-1]]=[bag[bag.length-1],bag[index]];
  }
  elapsed.checkpoint();
- question=bag.pop();practice.begin(String(++practiceId),question.t);legacyChecked=false;lastKey=question.key;remember(question);answered=false;outcome='';input.value='';answerPart=0;renderQuestion();
+ question=bag.pop();guidedStep=0;guidedWrong=false;guidedMessage='';guidedOptions=[];practice.begin(String(++practiceId),question.t);legacyChecked=false;lastKey=question.key;remember(question);answered=false;outcome='';input.value='';answerPart=0;renderQuestion();
 }
 function solutions(q){
  const {a,b,c,d,s,group}=q, steps=[];
+ if(group?.advanced){steps.push([1,group.advanced.cleared]);steps.push([0,group.advanced.expanded]);}
+ else {
  if(group)steps.push([0,eq(a,b,c,d,s)]);
  if(s!==1)steps.push([1,eq(a,b,c,d),'('+term(a,b,s,q.style)+') × '+s+' = ('+term(c,d,s,q.style)+') × '+s]);
+ }
  if(c){const suffix=(c>0?' - ':' + ')+term(abs(c),0);steps.push([2,eq(a-c,b,0,d),term(a,b)+suffix+' = '+term(c,d)+suffix]);}
  if(b){const suffix=(b>0?' - ':' + ')+abs(b);steps.push([3,eq(a-c,0,0,d-b),term(a-c,b)+suffix+' = '+d+suffix]);}
  const k=a-c;
@@ -183,7 +230,7 @@ const topic=el('p',undefined,'br2-topic'),prompt=el('p'),display=el('div',undefi
 const form=el('form',undefined,'br2-form'),answerLabel=el('label'),input=el('input');input.id='br2-answer';input.type='text';input.autocomplete='off';input.maxLength=32;input.inputMode='none';input.readOnly=true;input.spellcheck=false;answerLabel.htmlFor=input.id;
 const inputRow=el('div',undefined,'br2-input-row');const answerPreview=el('div',undefined,'br2-answer-preview');answerPreview.setAttribute('aria-label','Answer preview');inputRow.append(formula('x ='),input,answerPreview);const help=el('p',undefined,'br2-muted');input.setAttribute('aria-describedby','br2-input-help');help.id='br2-input-help';
 const keypad=el('div',undefined,'br2-keypad');keypad.setAttribute('aria-label','画面入力');
-let answerPart=0;
+let answerPart=0, guidedStep=0, guidedWrong=false, guidedMessage='', guidedOptions=[], guideEnabled=true, advancedLevel=0;
 function updateAnswerPreview(){
  const raw=input.value;const parts=raw.split('/');
  answerPreview.replaceChildren();
@@ -208,7 +255,45 @@ for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','/','0','.','C
 const actions=el('div',undefined,'br2-actions'),check=el('button',undefined,'primary'),reveal=el('button'),nextBtn=el('button',undefined,'primary'),viewResults=el('button');
 check.type='submit';reveal.type=nextBtn.type=viewResults.type='button';actions.append(check,reveal,nextBtn,viewResults);
 const feedback=el('p',undefined,'br2-feedback');feedback.setAttribute('role','status');const explanation=el('div',undefined,'br2-explain');explanation.hidden=true;
-form.append(answerLabel,inputRow,keypad,feedback,actions,help,explanation);inputPanel.append(form);
+const advancedControls=el('div',undefined,'br2-advanced-controls'),levelSelect=el('select'),levelLabel=el('label'),guideLabel=el('label'),guideCheck=el('input');
+levelSelect.id='br2-advanced-level';levelLabel.htmlFor=levelSelect.id;guideCheck.type='checkbox';guideCheck.checked=true;guideLabel.append(guideCheck,document.createTextNode(''));
+advancedControls.append(levelLabel,levelSelect,guideLabel);header.after(advancedControls);
+const guide=el('section',undefined,'br2-advanced-guide');guide.setAttribute('aria-label','Fraction transformation');
+form.append(guide,answerLabel,inputRow,keypad,feedback,actions,help,explanation);
+const guideStyle=el('style');guideStyle.textContent='.br2-advanced-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0}.br2-advanced-controls[hidden],.br2-advanced-guide[hidden],.br2-form [hidden]{display:none!important}.br2-advanced-controls select{max-width:100%}.br2-advanced-controls label{display:flex;align-items:center;gap:6px}.br2-advanced-guide{display:grid;gap:8px;min-width:0}.br2-advanced-guide button{width:100%;min-height:48px;white-space:normal;overflow-wrap:anywhere}.br2-advanced-guide math{font-family:var(--math-display);font-size:clamp(1rem,2.1vw,1.35rem)}.br2-advanced-guide .br2-guide-history{display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:8px;text-align:center}.br2-advanced-guide .br2-guide-error{font-weight:700;color:#a32228}.br2-advanced-guide .br2-guide-history math{max-width:100%}';document.head.append(guideStyle);
+levelSelect.onchange=()=>{advancedLevel=Number(levelSelect.value);bag=[];next();};
+guideCheck.onchange=()=>{guideEnabled=guideCheck.checked;guidedOptions=[];renderQuestion();};
+function renderAdvanced(){
+ const ja=lang()==='ja',g=question.group?.advanced,closed=practice.snapshot().closed,enabled=Boolean(g&&guideEnabled&&!answered&&!closed),blocking=enabled&&guidedStep<3;
+ advancedControls.hidden=filter!==6&&!g;levelSelect.hidden=levelLabel.hidden=filter!==6;guideCheck.disabled=answered||closed||guidedStep>0||guidedWrong;levelSelect.disabled=closed;
+ guide.hidden=!enabled;guide.replaceChildren();answerLabel.hidden=inputRow.hidden=keypad.hidden=help.hidden=blocking;
+ if(!enabled)return;
+ const history=el('div',undefined,'br2-guide-history');
+ if(guidedStep>0)history.append(el('p',(ja?'両辺に × ':'Multiply both sides by ')+g.L));
+ if(guidedStep>1)history.append(formula(g.cleared));
+ if(guidedStep>2)history.append(formula(g.expanded));
+ if(guidedStep>0)guide.append(history);
+ if(!blocking)return;
+ const prompts=ja?['① 分母を払う：両辺にかける最小の正の整数は？','② 分母を払った式：分子全体をかっこでまとめよう。','③ かっこを外す：符号と分配法則に注意！']:['1. Choose the smallest positive integer to multiply both sides by.','2. Choose the equation after clearing denominators, keeping numerators grouped.','3. Expand the brackets. Check signs and distribution.'];
+ guide.append(el('p',prompts[guidedStep]));
+ const right=guidedStep===0?String(g.L):guidedStep===1?g.cleared:g.expanded;
+ if(!guidedOptions.length){
+  const wrong=guidedStep===0?[g.L-1,g.L+1,1].filter(n=>n>0&&n!==g.L).map(String):guidedStep===1?g.wrongClear:g.wrongExpand;
+  guidedOptions=shuffle([...new Set([right,...wrong])]);
+ }
+ for(const value of guidedOptions){
+  const btn=el('button');btn.type='button';btn.append(formula(value));btn.dataset.guideValue=value;
+  btn.onclick=()=>{
+   if(value!==right){
+    guidedWrong=true;practice.answer(String(practiceId),false);
+    guidedMessage=ja?['すべての分母で割り切れる最小の数を選ぼう。','分子全体をひとまとまりに。整数の項にも同じ数をかけよう。','かっこの前の符号・係数は中のすべての項にかかるよ。'][guidedStep]:['Find the least common multiple.','Keep the whole numerator together and multiply every term.','Distribute the signed coefficient to every term.'][guidedStep];
+   }else{guidedStep++;guidedMessage='';guidedOptions=[];}
+   renderQuestion();
+  };
+  guide.append(btn);
+ }
+ if(guidedMessage)guide.append(el('p',guidedMessage,'br2-guide-error'));
+}inputPanel.append(form);
 const statsTitle=el('summary'),metrics=el('div',undefined,'br2-metrics'),table=el('table',undefined,'br2-table'),totalInfo=el('p',undefined,'br2-muted'),save=el('button'),clear=el('button'),privacy=el('p',undefined,'br2-muted'),skip=el('p',undefined,'br2-muted');
 const finish=el('button'),again=el('button'),practiceResults=el('dl',undefined,'br2-muted');
 finish.type=again.type='button';again.hidden=true;
@@ -242,10 +327,11 @@ function renderQuestion(){
  inputRow.dataset.outcome=outcome;inputRow.classList.toggle('answered',answered);
  if(answered){explanation.replaceChildren();for(const [i,expr,operation] of solutions(question)){const item=el('div',undefined,'br2-step');item.append(el('p',w().steps[i]));if(operation)item.append(formula(operation));item.append(formula(expr));explanation.append(item);}const [n,d]=question.solution;const left=fmt(question.a*n+question.b*d,question.s*d),right=fmt(question.c*n+question.d*d,question.s*d);explanation.append(el('p',w().verify),formula(left+' = '+right));}
  else explanation.replaceChildren();
- renderStats();
+ renderAdvanced();renderStats();
 }
 function submit(show=false){
  if(answered||practice.snapshot().closed)return;
+ if(!show&&question.group?.advanced&&guideEnabled&&guidedStep<3)return;
  elapsed.checkpoint();
  const ans=show?null:parse(input.value);if(!show&&!ans){feedback.textContent=w().invalid;feedback.dataset.outcome='invalid';input.focus();return;}
  const ok=!show&&ans[0]===question.solution[0]&&ans[1]===question.solution[1];
@@ -253,8 +339,8 @@ function submit(show=false){
  answered=show||ok;outcome=show?'shown':ok?'correct':'incorrect';
  if(!legacyChecked){
   legacyChecked=true;
-  for(const record of [session,cumulative]){record[question.t].n++;if(ok)record[question.t].c++;}
-  combo=ok?combo+1:0;best=Math.max(best,combo);persist();
+  for(const record of [session,cumulative]){record[question.t].n++;if(ok&&!guidedWrong)record[question.t].c++;}
+  combo=ok&&!guidedWrong?combo+1:0;best=Math.max(best,combo);persist();
  }
  renderQuestion();
  if(answered)nextBtn.focus();
@@ -262,7 +348,7 @@ function submit(show=false){
 }
 form.onsubmit=e=>{e.preventDefault();submit();};
 input.addEventListener('keydown',e=>{const map={Backspace:'⌫',Delete:'C',Enter:'決定','-':'−'};const k=map[e.key]||e.key;if(/^[0-9./]$/.test(k)||Object.values(map).includes(k)){e.preventDefault();keyTap(k);}});reveal.onclick=()=>submit(true);nextBtn.onclick=()=>{next();input.focus({preventScroll:true});};
-select.onchange=()=>{filter=Number(select.value);bag=[];next();};
+select.onchange=()=>{filter=Number(select.value);advancedLevel=0;levelSelect.value='0';bag=[];next();};
 function restartPractice(){
  elapsed.setRunning(false);practice.end();
  practice=ManatyPracticeV1.createSession();session=empty();combo=best=0;
@@ -294,6 +380,7 @@ document.querySelector('[data-ml-app-home]').addEventListener('click',()=>toggle
 function translate(){
  const t=w();learnBtn.textContent=t.learn;practiceBtn.textContent=t.practice;nav.setAttribute('aria-label',t.learnModes);selectLabel.textContent=t.select;
  select.replaceChildren(...[t.all,...t.topic].map((v,i)=>{const opt=el('option',v);opt.value=String(i-1);return opt;}));select.value=String(filter);
+ const ja=lang()==='ja';levelLabel.textContent=ja?'レベル':'Level';levelSelect.replaceChildren(...(ja?['全レベル','1 分子が式','2 分数の和','3 分数の差','4 両辺に分数','5 整数・分数の混合']:['All levels','1 Numerator expression','2 Sum of fractions','3 Difference of fractions','4 Fractions on both sides','5 Mixed integer and fractions']).map((label,i)=>{const option=el('option',label);option.value=String(i);return option;}));levelSelect.value=String(advancedLevel);guideLabel.lastChild.textContent=ja?'途中式チェック':'Check intermediate steps';
  intro.textContent=t.intro;prompt.textContent=t.question;answerLabel.textContent=lang()==='ja'?'解を入力しよう':'Enter the solution';help.textContent=t.inputHelp;check.textContent=t.check;keypad.querySelector('[data-key="/"]').textContent=lang()==='ja'?'分数':'Fraction';keypad.querySelector('[data-key="決定"]').textContent=lang()==='ja'?'決定':'Submit';keypad.setAttribute('aria-label',lang()==='ja'?'画面入力':'On-screen keypad');reveal.textContent=t.reveal;nextBtn.textContent=t.next;statsTitle.textContent=t.result+(lang()==='ja'?'・分野別の正答率と画像保存':' · Topic accuracy and image export');viewResults.textContent=lang()==='ja'?'結果を見る':'View results';save.textContent=t.save;clear.textContent=t.clear;privacy.textContent=t.privacy;skip.textContent=t.skip;
  finish.textContent=lang()==='ja'?'演習を終える':'Finish practice';again.textContent=lang()==='ja'?'もう一度練習する':'Practice again';
  updateTheme();renderQuestion();renderStats();
@@ -302,5 +389,5 @@ $('language').addEventListener('click',translate);
 const observer=new MutationObserver(()=>{practiceBtn.disabled=$('dropMode').disabled||$('quizMode').disabled;});
 observer.observe($('dropMode'),{attributes:true,attributeFilter:['disabled']});observer.observe($('quizMode'),{attributes:true,attributeFilter:['disabled']});
 toggle(false);translate();
-window.BalanceRescuePractice={parse,rational,bank,solutions};
+window.BalanceRescuePractice={parse,rational,bank,solutions,fractionCoeffs};
 })();
