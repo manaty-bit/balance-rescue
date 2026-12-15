@@ -804,6 +804,18 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
 #expandedPreview{font-size:clamp(1.15rem,2.2vw,1.65rem);text-align:center;justify-content:center}
 .expand-fields .expand-value input:not(:placeholder-shown){background:#e4f3eb}
 .expand-keys button[data-key="C"]:last-child{grid-column:span 3}
+.expand-fields-split{gap:clamp(6px,1.3vw,12px);align-items:center;flex-wrap:nowrap}
+.expand-fields-split .expand-value{gap:2px}
+.expand-fields-split .expand-field:first-child input,.expand-fields-split .expand-field:last-child input{width:clamp(48px,13vw,82px)}
+.expand-fields-split .expand-field:nth-child(2) input{width:clamp(36px,9vw,56px)}
+.expand-fields-split .expand-x math{margin:0;font-size:1em}
+#expandedPreview{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.35em;row-gap:.1em}
+#expandedPreview>math{font-size:1.12em}
+.expand-prompt-text{font:700 .82em/1.45 system-ui,sans-serif}
+#stageAdvanced{background:#e8f0fa;color:#30578b;border-color:#b6cbe5}
+#stageAdvanced[aria-current]{background:var(--green);color:white}
+@media(min-width:581px){.top-navigation .stage-buttons{grid-template-columns:repeat(9,minmax(0,1fr))}}
+
 </style>
 </head>
 <body data-mode="drop">
@@ -834,6 +846,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
   <button type="button" data-stage="3">4</button>
   <button type="button" data-stage="4">5</button>
   <button type="button" data-stage="5">6</button>
+  <button type="button" id="stageAdvanced" aria-label="ステージ７ 分数の応用"><span class="stage-no">STAGE 7</span><span class="stage-short">分数の応用</span></button>
   <button type="button" data-stage="6">ランダム</button>
  </div>
  <span id="stageName"></span>
@@ -1630,22 +1643,36 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     if(!signs)return;
     const {multiplier,inside}=group;
     const expr=(multiplier<0?'−':'')+Math.abs(multiplier)+'(x'+signedTerm(inside)+')';
-    $('expandedPreview').replaceChildren(equationContent(expr+(ja?' を分配法則で展開すると？':' — expand using the distributive law.')));
+    const math=document.createElementNS('http://www.w3.org/1998/Math/MathML','math');
+    const mr=document.createElementNS(math.namespaceURI,'mrow');
+    for(const [tag,value] of [['mn',String(multiplier).replace('-','−')],['mo','('],['mi','x'],['mo',inside<0?'−':'+'],['mn',String(Math.abs(inside))],['mo',')']]){
+      const node=document.createElementNS(math.namespaceURI,tag);node.textContent=value;mr.append(node);
+    }
+    math.append(mr);
+    const questionText=document.createElement('span');questionText.className='expand-prompt-text';questionText.textContent=ja?'を分配法則で展開すると？':'Expand using the distributive law.';
+    $('expandedPreview').replaceChildren(math,questionText);
     const guide=document.createElement('p');guide.className='expand-guide';guide.textContent=ja?'かっこの外の数を，かっこの中の両方の項にかけよう。符号も入力しよう。':'Multiply both terms inside by the number outside. Include the signs.';
     const fields=document.createElement('div');fields.className='expand-fields';
+    fields.classList.add('expand-fields-split');
     const inputs=[];
+    const labels=ja?['文字の係数','演算符号','定数の大きさ']:['Coefficient','Operation','Constant magnitude'];
+    const valid=()=>/^[-+]?\d+$/.test(signs[0])&&/^[+-]$/.test(signs[1])&&/^\d+$/.test(signs[2]);
     const sync=()=>{
       inputs.forEach((el,i)=>{const v=signs[i].replace('-','−');if(el.value!==v)el.value=v;el.classList.toggle('active-slot',i===expansionSlot);});
-      $('checkSigns').disabled=signs.some(v=>!/^[-+]?\d+$/.test(v));
+      $('checkSigns').disabled=!valid();
     };
-    for(let i=0;i<2;i++){
+    const selectSlot=i=>{expansionSlot=i;sync();inputs[i].focus({preventScroll:true});};
+    for(let i=0;i<3;i++){
       const label=document.createElement('label');label.className='expand-field';
-      const title=document.createElement('span');title.textContent=w.signLabel[i];
       const slot=document.createElement('span');slot.className='expand-value';
-      const input=document.createElement('input');input.type='text';input.inputMode='none';input.autocomplete='off';input.maxLength=5;input.id='expandTerm'+i;input.placeholder='□';input.setAttribute('aria-label',w.signLabel[i]);
+      const input=document.createElement('input');input.type='text';input.inputMode='none';input.autocomplete='off';input.maxLength=i===1?1:5;input.id='expandTerm'+i;input.placeholder='□';input.setAttribute('aria-label',labels[i]);
       input.addEventListener('focus',()=>{expansionSlot=i;sync();});
-      input.addEventListener('input',()=>{signs[i]=input.value.replace(/−/g,'-').replace(/[^0-9+\-]/g,'').replace(/(?!^)[+\-]/g,'').slice(0,5);sync();});
-      input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(i===0)inputs[1].focus();else if(!$('checkSigns').disabled)$('checkSigns').click();}});
+      input.addEventListener('input',()=>{
+        const raw=input.value.replace(/−/g,'-');
+        signs[i]=i===0?raw.replace(/[^0-9+\-]/g,'').replace(/(?!^)[+\-]/g,'').slice(0,5):i===1?raw.replace(/[^+\-]/g,'').slice(-1):raw.replace(/\D/g,'').slice(0,5);
+        sync();if(i===1&&signs[1])selectSlot(2);
+      });
+      input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(i<2)selectSlot(i+1);else if(valid())$('checkSigns').click();}});
       inputs.push(input);slot.append(input);
       if(i===0){const x=document.createElement('span');x.className='expand-x';x.append(equationContent('x'));slot.append(x);}
       label.append(slot);fields.append(label);
@@ -1653,7 +1680,19 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     const keys=document.createElement('div');keys.className='expand-keys';
     for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','+','0','C',ja?'次の枠':'Next field']){
       const b=document.createElement('button');b.type='button';b.textContent=key;b.dataset.key=key;
-      b.onclick=()=>{let v=signs[expansionSlot];if(key==='−'||key==='+'){const sign=key==='−'?'-':'+';v=sign+v.replace(/^[-+]/,'');}else if(key==='⌫')v=v.slice(0,-1);else if(key==='C')v='';else if(key==='次の枠'||key==='Next field'){expansionSlot=1-expansionSlot;inputs[expansionSlot].focus({preventScroll:true});return;}else if(v.length<5)v+=key;signs[expansionSlot]=v;sync();inputs[expansionSlot].focus({preventScroll:true});};keys.append(b);
+      b.onclick=()=>{
+        let v=signs[expansionSlot];
+        if(key==='−'||key==='+'){
+          const sign=key==='−'?'-':'+';
+          if(expansionSlot===0){signs[0]=sign+v.replace(/^[-+]/,'');sync();selectSlot(0);}
+          else {signs[1]=sign;sync();selectSlot(2);}
+          return;
+        }
+        if(key==='次の枠'||key==='Next field'){selectSlot((expansionSlot+1)%3);return;}
+        if(key==='⌫')v=v.slice(0,-1);else if(key==='C')v='';
+        else if(expansionSlot!==1&&v.length<5)v+=key;
+        signs[expansionSlot]=v;sync();inputs[expansionSlot].focus({preventScroll:true});
+      };keys.append(b);
     }
     $('signChoices').replaceChildren(fields,keys);
     sync();
@@ -1757,7 +1796,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     $('hint').disabled=done||dropping;
     const challengeActive=Boolean(challengeRun?.active);
     const blocked=dropping||challengeActive;
-    for(const button of $('stage').querySelectorAll('button')){
+    for(const button of $('stage').querySelectorAll('button[data-stage]')){
       const active=Number(button.dataset.stage)===stage;
       button.disabled=blocked;
       if(active)button.setAttribute('aria-current','step');
@@ -1834,7 +1873,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     $('quizMode').setAttribute('aria-pressed',String(mode==='quiz'));
     $('dropMode').setAttribute('aria-pressed',String(mode==='drop'));
     document.querySelector('[data-label="intro"]').replaceChildren(equationContent(copy()[mode==='drop'?'dropIntro':'intro']));
-    for(const button of $('stage').querySelectorAll('button')){
+    for(const button of $('stage').querySelectorAll('button[data-stage]')){
       const index=Number(button.dataset.stage);
       const stageTitle=stageTitleFor(index);
       button.setAttribute('aria-label',stageTitle);
@@ -1844,6 +1883,8 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
       short.className='stage-short';short.textContent=(language==='ja'?['操作の基本','加減','乗除','両辺に文字','小数','分数','かっこ','ランダム']:['Basics','Add / subtract','Multiply / divide','Variables','Decimals','Fractions','Brackets','Random'])[index+1];
       button.replaceChildren(no,short);
     }
+    $('stageAdvanced').setAttribute('aria-label',language==='ja'?'ステージ７ 分数の応用':'Stage 7 Fraction expressions');
+    $('stageAdvanced').querySelector('.stage-short').textContent=language==='ja'?'分数の応用':'Fraction expressions';
     render();
   }
   function quizPlan(state){
@@ -2035,7 +2076,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     if(dropping||signs||combining||!group)return;
     function askSigns(){
       dropping=false;
-      signs=['','']; expansionSlot=0;
+      signs=['','','']; expansionSlot=0;
       render();
       $('expandTerm0').focus({preventScroll:true});
     }
@@ -2071,11 +2112,11 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
       }
       const {result,expanded,log}=combining;finishExpansion(group,result,expanded,log);return;
     }
-    if(!signs||signs.some(value=>!/^[-+]?\d+$/.test(value)))return;
-    const result=expandTerms(current(),signs);
+    if(!signs||!/^[-+]?\d+$/.test(signs[0])||!/^[+-]$/.test(signs[1])||!/^\d+$/.test(signs[2]))return;
+    const result=expandTerms(current(),[signs[0],signs[1]+signs[2]]);
     if(!result.state){
       feedback=result.error;signPenalty++;hadError=true;played++;render();
-      $('expandTerm'+(feedback==='signX'?0:1)).focus({preventScroll:true});return;
+      $('expandTerm'+(feedback==='signX'?0:(Math.sign(Number(signs[1]+signs[2]))!==Math.sign(group.multiplier*group.inside)?1:2))).focus({preventScroll:true});return;
     }
     const expanded=distributed(group),steps=combinePlan(group);
     if(!steps.length){finishExpansion(group,result,expanded);return;}
@@ -2101,7 +2142,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     perform('swap');
   };
   $('undo').onclick=()=>{
-    if(combining){if(combining.index>0){combining.index--;combining.log.pop();combining.raw='';feedback='step';render();$('combineInput').focus({preventScroll:true});return;}combining=null;signs=['',''];expansionSlot=0;feedback='ready';render();$('expandTerm0').focus({preventScroll:true});return;}
+    if(combining){if(combining.index>0){combining.index--;combining.log.pop();combining.raw='';feedback='step';render();$('combineInput').focus({preventScroll:true});return;}combining=null;signs=['','',''];expansionSlot=0;feedback='ready';render();$('expandTerm0').focus({preventScroll:true});return;}
     if(history.length>1)history.pop();
     guideState=null;guideOptions=null;guideStep=0;
     signs=null;
