@@ -14,4 +14,5 @@ jobs:
           node-version: '22'
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
+      - run: node tests/stage7-engine.mjs
       - run: node tests/browser.mjs
