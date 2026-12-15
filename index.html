@@ -1632,7 +1632,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     const w=copy(),ja=language==='ja';
     $('signControls').hidden=!group;
     for(const action of document.querySelectorAll('.quiz-action'))action.hidden=mode==='drop'||Boolean(group);
-    if(!group)return;
+    if(!group){$('signChoices').replaceChildren();$('signQuestion').hidden=true;return;}
     $('openGroup').hidden=Boolean(signs||combining);
     $('openGroup').disabled=dropping;
     $('openGroup').textContent=mode==='drop'?w.openDrop(group.side):w.open;
