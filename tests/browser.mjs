@@ -95,6 +95,57 @@ try{
   const old=await page.evaluate(()=>JSON.parse(localStorage.getItem('balance-rescue-record-v1')));
   assert.equal(old.challengeBest,27);
  }
+ // New numerator-expression bank: exact common-denominator arithmetic and level coverage.
+ const advanced=await page.evaluate(()=>{
+  const {bank,fractionCoeffs,solutions}=BalanceRescuePractice;
+  const qs=bank.filter(q=>q.t===6);
+  for(const q of qs){
+   const g=q.group.advanced;
+   if(fractionCoeffs(g.left,g.L).join()!==[q.a,q.b].join()||fractionCoeffs(g.right,g.L).join()!==[q.c,q.d].join())throw Error('wrong numerator coefficients');
+   if([...g.left,...g.right].some(t=>g.L%t[3]))throw Error('denominator not cleared');
+   if(g.wrongClear.includes(g.cleared)||g.wrongExpand.includes(g.expanded))throw Error('ambiguous exact choice');
+   if(solutions(q)[0][1]!==g.cleared||solutions(q)[1][1]!==g.expanded)throw Error('missing transformation');
+  }
+  return [1,2,3,4,5].map(i=>qs.filter(q=>q.group.advanced.level===i).length);
+ });
+ assert.deepEqual(advanced,[30,30,30,30,30]);
+ for(const width of [320,1366]){
+  await page.setViewportSize({width,height:width===320?568:768});
+  await page.reload();
+  await page.locator('.br2-nav button').nth(1).click();
+  await page.locator('#br2-topic').selectOption('6');
+  await page.locator('#br2-advanced-level').selectOption('3');
+  assert.ok(await page.locator('.br2-equation mfrac mrow').count()>=2);
+  assert.equal(await page.locator('.br2-input-row').isVisible(),false);
+  const q=await page.locator('.br2-equation math').evaluate(e=>BalanceRescuePractice.bank.find(q=>q.display.replace(/-/g,'−')===e.getAttribute('aria-label')));
+  assert.equal(q.group.advanced.level,3);
+  const g=q.group.advanced;
+  const choice=async value=>{
+   const item=page.locator('.br2-advanced-guide button').filter({has:page.locator('math')});
+   const i=await item.evaluateAll((nodes,v)=>nodes.findIndex(n=>n.dataset.guideValue===v),value);
+   assert.ok(i>=0);await item.nth(i).click();
+  };
+  await choice(String(g.L));
+  await choice(g.wrongClear[0]);
+  assert.match(await page.locator('.br2-guide-error').innerText(),/分子/);
+  await choice(g.cleared);
+  await choice(g.wrongExpand[0]);
+  assert.match(await page.locator('.br2-guide-error').innerText(),/符号/);
+  await choice(g.expanded);
+  assert.equal(await page.locator('.br2-input-row').isVisible(),true);
+  await keypad(q.solution[1]===1?q.solution[0]:q.solution.join('/'));
+  assert.equal(await page.locator('.br2-feedback').getAttribute('data-outcome'),'correct');
+  assert.equal(await page.locator('[data-metric=combo] strong').textContent(),'0');
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('balance-rescue-practice-v2'))[0].n),7);
+  await page.getByRole('button',{name:/次の問題/}).click();
+  await page.locator('.br2-advanced-controls input[type=checkbox]').uncheck();
+  assert.equal(await page.locator('.br2-input-row').isVisible(),true);
+  await page.locator('#language').click();
+  assert.match(await page.locator('.br2-advanced-controls').innerText(),/Check intermediate steps/);
+  await page.locator('#language').click();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+ }
+ await page.setViewportSize({width:1366,height:768});
  await page.locator('.br2-nav button').first().click();
  await page.locator('#records').click();
  assert.match(await page.locator('#recordSummary').innerText(),/27/);
