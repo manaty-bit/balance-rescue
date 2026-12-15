@@ -145,7 +145,47 @@ try{
   await page.locator('#language').click();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  }
+ // Stage 6: explicitly separate binary operation from the constant magnitude.
+ for(const width of [320,1366]){
+  await page.setViewportSize({width,height:width===320?568:768});
+  await page.goto(pathToFileURL(resolve('index.html')).href+'?stage=6&mode=quiz');
+  await page.locator('#openGroup').click();
+  assert.equal(await page.locator('.expand-fields-split input').count(),3);
+  const expr=await page.locator('#expandedPreview math').textContent();
+  const parsed=expr.replace(/−/g,'-').match(/^(-?\d+)\(x([+-])(\d+)\)$/);
+  assert.ok(parsed,expr);
+  const k=Number(parsed[1]),b=k*Number(parsed[2]+parsed[3]);
+  const keys=page.locator('.expand-keys');
+  const tap=async key=>keys.locator('[data-key="'+key+'"]').click();
+  for(const ch of String(k))await tap(ch==='-'?'−':ch);
+  await tap('次の枠');
+  await tap(b<0?'+':'−');
+  for(const ch of String(Math.abs(b)))await tap(ch);
+  await page.locator('#checkSigns').click();
+  assert.equal(await page.locator('#expandTerm1').evaluate(e=>e===document.activeElement),true);
+  await tap(b<0?'−':'+');
+  await page.locator('#checkSigns').click();
+  assert.equal(await page.locator('.expand-fields-split').count(),0);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  await page.locator('#stageAdvanced').click();
+  assert.match(await page.locator('.br2-kicker').innerText(),/STAGE 7/);
+  assert.equal(await page.locator('#br2-topic').isVisible(),false);
+  assert.equal(await page.locator('.br2-advanced-guide').isVisible(),true);
+  assert.equal(await page.locator('.br2-advanced-controls input[type=checkbox]').isVisible(),false);
+  await page.locator('#br2-advanced-level').selectOption('5');
+  assert.match(await page.locator('.br2-equation math').getAttribute('aria-label'),/=/);
+  await page.locator('#language').click();
+  assert.match(await page.locator('.br2-kicker').innerText(),/FRACTION EXPRESSIONS/);
+  await page.locator('#language').click();
+  await page.locator('.br2-nav button').first().click();
+  assert.equal(await page.locator('#stageAdvanced').isVisible(),true);
+  await page.locator('.br2-nav button').nth(1).click();
+  assert.equal(await page.locator('#br2-topic').isVisible(),true);
+  assert.match(await page.locator('.br2-kicker').innerText(),/RANDOM PRACTICE/);
+ }
  await page.setViewportSize({width:1366,height:768});
+ await page.goto(pathToFileURL(resolve('index.html')).href+'?stage=7');
+ assert.match(await page.locator('.br2-kicker').innerText(),/STAGE 7/);
  await page.locator('.br2-nav button').first().click();
  await page.locator('#records').click();
  assert.match(await page.locator('#recordSummary').innerText(),/27/);
