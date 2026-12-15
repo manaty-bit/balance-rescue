@@ -270,7 +270,7 @@ check.type='submit';reveal.type=nextBtn.type=viewResults.type='button';actions.a
 const feedback=el('p',undefined,'br2-feedback');feedback.setAttribute('role','status');const explanation=el('div',undefined,'br2-explain');explanation.hidden=true;
 const advancedControls=el('div',undefined,'br2-advanced-controls'),levelSelect=el('select'),levelLabel=el('label'),guideLabel=el('label'),guideCheck=el('input');
 levelSelect.id='br2-advanced-level';levelLabel.htmlFor=levelSelect.id;guideCheck.type='checkbox';guideCheck.checked=true;guideLabel.append(guideCheck,document.createTextNode(''));
-advancedControls.append(levelLabel,levelSelect,guideLabel);header.after(advancedControls);
+advancedControls.append(levelLabel,levelSelect,guideLabel);
 const guide=el('section',undefined,'br2-advanced-guide');guide.setAttribute('aria-label','Fraction transformation');
 form.append(guide,answerLabel,inputRow,keypad,feedback,actions,help,explanation);
 const guideStyle=el('style');guideStyle.textContent='.br2-advanced-controls{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:8px 0}.br2-advanced-controls[hidden],.br2-advanced-guide[hidden],.br2-form [hidden]{display:none!important}.br2-advanced-controls select{max-width:100%}.br2-advanced-controls label{display:flex;align-items:center;gap:6px}.br2-advanced-guide{display:grid;gap:8px;min-width:0}.br2-advanced-guide button{width:100%;min-height:48px;white-space:normal;overflow-wrap:anywhere}.br2-advanced-guide math{font-family:var(--math-display);font-size:clamp(1rem,2.1vw,1.35rem)}.br2-advanced-guide .br2-guide-history{display:grid;gap:6px;padding:8px;border:1px solid var(--line);border-radius:8px;text-align:center}.br2-advanced-guide .br2-guide-error{font-weight:700;color:#a32228}.br2-advanced-guide .br2-guide-history math{max-width:100%}';document.head.append(guideStyle);
@@ -312,7 +312,7 @@ const finish=el('button'),again=el('button'),practiceResults=el('dl',undefined,'
 finish.type=again.type='button';again.hidden=true;
 actions.append(finish,again);
 const kicker=el('div','RANDOM PRACTICE','br2-kicker');const statsActions=el('div',undefined,'br2-stats-actions');const statsBody=el('div',undefined,'br2-stats-body');
-statsTitle.tabIndex=0;viewResults.onclick=()=>{stats.open=true;statsTitle.focus({preventScroll:true});stats.scrollIntoView({block:'nearest',behavior:'instant'});};save.type=clear.type='button';statsActions.append(save,clear);statsBody.append(practiceResults,table,totalInfo,statsActions,privacy,skip);stats.append(statsTitle,statsBody);work.append(kicker,metrics,header,topic,prompt,display,intro);layout.append(work,inputPanel,stats);panel.append(layout);
+statsTitle.tabIndex=0;viewResults.onclick=()=>{stats.open=true;statsTitle.focus({preventScroll:true});stats.scrollIntoView({block:'nearest',behavior:'instant'});};save.type=clear.type='button';statsActions.append(save,clear);statsBody.append(practiceResults,table,totalInfo,statsActions,privacy,skip);stats.append(statsTitle,statsBody);work.append(kicker,metrics,header,advancedControls,topic,prompt,display,intro);layout.append(work,inputPanel,stats);panel.append(layout);
 function pct(n,c){return n?Math.round(c/n*100)+'%':w().none;}
 function sum(list){return list.reduce((a,v)=>({n:a.n+v.n,c:a.c+v.c}),{n:0,c:0});}
 function renderStats(){
