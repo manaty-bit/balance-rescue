@@ -312,7 +312,7 @@ const finish=el('button'),again=el('button'),practiceResults=el('dl',undefined,'
 finish.type=again.type='button';again.hidden=true;
 actions.append(finish,again);
 const kicker=el('div','RANDOM PRACTICE','br2-kicker');const statsActions=el('div',undefined,'br2-stats-actions');const statsBody=el('div',undefined,'br2-stats-body');
-statsTitle.tabIndex=0;viewResults.onclick=()=>{stats.open=true;statsTitle.focus({preventScroll:true});stats.scrollIntoView({block:'nearest',behavior:'instant'});};save.type=clear.type='button';statsActions.append(save,clear);statsBody.append(practiceResults,table,totalInfo,statsActions,privacy,skip);stats.append(statsTitle,statsBody);work.append(kicker,metrics,header,advancedControls,topic,prompt,display,intro);layout.append(work,inputPanel,stats);panel.append(layout);
+statsTitle.tabIndex=0;viewResults.onclick=()=>{stats.open=true;statsTitle.focus({preventScroll:true});stats.scrollIntoView({block:'nearest',behavior:'instant'});};save.type=clear.type='button';statsActions.append(save,clear);statsBody.append(practiceResults,table,totalInfo,statsActions,privacy,skip);stats.append(statsTitle,statsBody);const practiceHead=el('div',undefined,'br2-practice-head'),practiceBoard=el('div',undefined,'br2-practice-board'),questionNumber=el('div',undefined,'br2-question-number'),boardTop=el('div',undefined,'br2-board-top');prompt.className='br2-question-prompt';boardTop.append(topic,questionNumber);const practiceTitle=el('h2',undefined,'br2-practice-title'),topline=el('div',undefined,'br2-practice-topline');topline.append(practiceTitle,kicker);practiceHead.append(topline,header,metrics,advancedControls);practiceBoard.append(boardTop,prompt,display,intro);work.append(practiceBoard,explanation);layout.append(work,inputPanel,stats);panel.append(practiceHead,layout);
 function pct(n,c){return n?Math.round(c/n*100)+'%':w().none;}
 function sum(list){return list.reduce((a,v)=>({n:a.n+v.n,c:a.c+v.c}),{n:0,c:0});}
 function renderStats(){
@@ -334,7 +334,7 @@ function renderStats(){
 }
 function renderQuestion(){
  if(!question)return;
- topic.textContent=w().topic[question.t];display.replaceChildren(formula(question.display));const closed=practice.snapshot().closed;input.disabled=answered||closed;keypad.querySelectorAll('button').forEach(b=>b.disabled=answered||closed);
+ topic.textContent=w().topic[question.t];questionNumber.textContent=(lang()==='ja'?'問題 ':'QUESTION ')+String(practice.snapshot().problems);display.replaceChildren(formula(question.display));const closed=practice.snapshot().closed;input.disabled=answered||closed;keypad.querySelectorAll('button').forEach(b=>b.disabled=answered||closed);
  updateAnswerPreview();check.hidden=true;reveal.hidden=answered||closed;nextBtn.hidden=!answered||closed;explanation.hidden=!answered;finish.hidden=closed;again.hidden=!closed;select.disabled=closed;feedback.textContent=outcome?w()[outcome]:'';
  feedback.dataset.outcome=outcome;
  inputRow.dataset.outcome=outcome;inputRow.classList.toggle('answered',answered);
@@ -392,7 +392,7 @@ learnBtn.onclick=()=>toggle(false);
 practiceBtn.onclick=()=>{if(practice.snapshot().closed)restartPractice();toggle(true);};
 document.querySelector('[data-ml-app-home]').addEventListener('click',()=>toggle(false));
 function translate(){
- const t=w();learnBtn.textContent=t.learn;practiceBtn.textContent=t.practice;nav.setAttribute('aria-label',t.learnModes);selectLabel.textContent=t.select;
+ const t=w();practiceTitle.textContent=lang()==='ja'?'１次方程式・ランダム演習':'Linear equations · Random practice';learnBtn.textContent=t.learn;practiceBtn.textContent=t.practice;nav.setAttribute('aria-label',t.learnModes);selectLabel.textContent=t.select;
  select.replaceChildren(...[t.all,...t.topic].map((v,i)=>{const opt=el('option',v);opt.value=String(i-1);return opt;}));select.value=String(filter);
  const ja=lang()==='ja';levelLabel.textContent=ja?'レベル':'Level';levelSelect.replaceChildren(...(ja?['全レベル','1 分子が式','2 分数の和','3 分数の差','4 両辺に分数','5 整数・分数の混合']:['All levels','1 Numerator expression','2 Sum of fractions','3 Difference of fractions','4 Fractions on both sides','5 Mixed integer and fractions']).map((label,i)=>{const option=el('option',label);option.value=String(i);return option;}));levelSelect.value=String(advancedLevel);guideLabel.lastChild.textContent=ja?'途中式チェック':'Check intermediate steps';
  intro.textContent=t.intro;prompt.textContent=t.question;answerLabel.textContent=lang()==='ja'?'解を入力しよう':'Enter the solution';help.textContent=t.inputHelp;check.textContent=t.check;keypad.querySelector('[data-key="/"]').textContent=lang()==='ja'?'分数':'Fraction';keypad.querySelector('[data-key="決定"]').textContent=lang()==='ja'?'決定':'Submit';keypad.setAttribute('aria-label',lang()==='ja'?'画面入力':'On-screen keypad');reveal.textContent=t.reveal;nextBtn.textContent=t.next;statsTitle.textContent=t.result+(lang()==='ja'?'・分野別の正答率と画像保存':' · Topic accuracy and image export');viewResults.textContent=lang()==='ja'?'結果を見る':'View results';save.textContent=t.save;clear.textContent=t.clear;privacy.textContent=t.privacy;skip.textContent=t.skip;

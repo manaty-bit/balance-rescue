@@ -373,7 +373,21 @@ body > footer a { color: var(--green); }
 .stage7-task math,.stage7-weight math,#equation[data-stage7] math{font-family:var(--math-display);font-size:1.12em}
 .stage7-task .guide-choices{display:grid;grid-template-columns:1fr;gap:6px}
 .stage7-task .guide-choices button{min-height:46px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
-.stage7-task .guide-choices button math{font-size:clamp(.94rem,1.6vw,1.45rem)}
+.stage7-task .guide-choices button math{font-size:clamp(1.05rem,1.85vw,1.65rem)}
+.stage7-task .stage7-choices{gap:10px}
+.stage7-task .stage7-choices button{padding:12px 8px;min-height:62px;text-align:center}
+.stage7-task math mo[stretchy="false"]{font-family:var(--math-display)}
+.stage7-expression-editor{align-items:center;gap:clamp(5px,1vw,12px);flex-wrap:nowrap}
+.stage7-expression-editor .expand-value{gap:2px}
+.stage7-expression-editor .expand-field input{width:clamp(44px,10vw,84px)}
+.stage7-sign-group{display:flex;gap:4px;align-items:center}
+.stage7-sign-group button{min-width:38px;min-height:46px;padding:4px 8px;font-size:1.4rem;background:#fff;color:#173c35;border:2px solid #a3b7ac}
+.stage7-sign-group button[aria-pressed=true]{border-color:#176b54;background:#dcefe5;box-shadow:0 0 0 1px #176b54}
+.stage7-task .stage7-number-keys button[data-key="next"]{grid-column:span 3}
+.stage7-task .stage7-group-list button math{font-size:clamp(1.2rem,2vw,1.6rem)}
+.stage7-task .stage7-group-list button{padding:9px;min-height:62px}
+.stage7-task .stage7-side-prompt{font-size:clamp(1.15rem,2vw,1.5rem)}
+@media(max-width:450px){.stage7-sign-group button{min-width:32px;padding:3px;min-height:40px}.stage7-expression-editor .expand-field input{width:48px}.stage7-task .stage7-choices button{min-height:54px;padding:9px 4px}}
 .stage7-task .guide-choices button[data-wrong=true]{border-color:#b14545;background:#fae3e3;color:#742525}
 .stage7-group-list{display:flex;flex-wrap:wrap;gap:6px}
 .stage7-group-list button{display:grid;justify-items:center;gap:3px;min-height:48px;max-width:100%;flex:1 1 100px}
@@ -387,7 +401,7 @@ body > footer a { color: var(--green); }
 #equation[data-stage7]{max-width:100%;font-size:clamp(1.15rem,2.6vw,2.7rem)}
 #equation[data-stage7] math{max-width:100%;font-size:1em}
 #stage7Swap{width:100%;margin:4px 0}
-@media(max-width:450px){.stage7-task .guide-choices button math{font-size:.91rem}.pan .stage7-weight{min-width:29px;padding:4px}.pan .stage7-weight math{font-size:.86rem}#equation[data-stage7]{font-size:1.15rem}}
+@media(max-width:450px){.stage7-task .guide-choices button math{font-size:1.05rem}.pan .stage7-weight{min-width:29px;padding:4px}.pan .stage7-weight math{font-size:.86rem}#equation[data-stage7]{font-size:1.15rem}}
 /* Stage selection: use the free space at the top right on desktop. */
 .stage-buttons button { position: relative; }
 .stage-buttons button:hover:not(:disabled) { border-color: var(--green); background: #e1eee4; }
@@ -839,6 +853,83 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
 #stageAdvanced[aria-current]{background:var(--green);color:white}
 @media(min-width:581px){.top-navigation .stage-buttons{grid-template-columns:repeat(9,minmax(0,1fr))}}
 
+
+/* Inline expression sign slot: stable equation baseline, contextual choices. */
+.stage7-sign-group{position:relative;display:inline-flex;align-items:center;flex:none}
+.stage7-sign-group .stage7-sign-slot{width:48px;min-height:48px;font:400 1.55rem/1.1 var(--math-display);border-radius:10px}
+.stage7-sign-slot.active-slot{border-color:#176b54;box-shadow:0 0 0 2px #b8dfd2}
+.stage7-sign-menu{position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px;border:1px solid #a3b7ac;border-radius:10px;background:#fff;box-shadow:0 4px 14px #173c352b}
+.stage7-sign-menu[hidden]{display:none!important}
+.stage7-sign-menu button{width:48px;min-height:44px;flex:none}
+.stage7-sign-menu button:focus-visible{outline:2px solid #176b54;outline-offset:2px}
+@media(max-width:450px){.stage7-sign-group .stage7-sign-slot{width:42px;min-height:42px}}
+/* Random practice: keep the same visual vocabulary as the balance board. */
+.br2-work{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:10px}
+.br2-practice-head{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--paper,#fff)}
+.br2-practice-board{display:grid;align-content:center;justify-items:center;gap:12px;min-height:clamp(220px,36vh,340px);padding:18px 12px;border:1px solid #326557;border-radius:16px;background:radial-gradient(circle,#a5cbbb22 1px,transparent 1px) 0 0/15px 15px,linear-gradient(140deg,#133a34,#1c4c40);color:#f3f8ee;min-width:0}
+.br2-practice-board .br2-topic{justify-self:start;color:#e6f3e9;background:#ffffff18;padding:5px 10px}
+.br2-practice-board .br2-question-prompt{justify-self:start;font-size:.9rem;font-weight:700;margin:0;color:inherit}
+.br2-practice-board .br2-equation{width:fit-content;max-width:100%;min-height:0;padding:12px 18px;background:#f4f9eb;color:#153b32;border:1px solid #d9e7d5;font-size:clamp(1.65rem,3.4vw,3rem);border-radius:12px}
+.br2-practice-board .br2-intro-note{color:#dce9e1!important;text-align:center;font-size:.8rem!important;margin:0}
+.br2-practice-board .br2-question-number{justify-self:end;font-weight:750;font-size:.8rem;font-variant-numeric:tabular-nums}
+.br2-board-top{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-width:0}
+.br2-board-top .br2-topic{margin:0;overflow-wrap:anywhere}
+.br2-practice-head .br2-advanced-controls{margin:0}
+.br2-practice-board .br2-question-prompt{justify-self:center}
+.br2-practice-board .br2-equation math{max-width:100%}
+.br2-practice-head .br2-metrics>div{padding:10px 4px}
+.br2-practice-head .br2-metrics>[data-metric=combo]{background:#d5eddf}
+.br2-practice-head .br2-metrics>[data-hot=true]{background:#fff0d2}
+.br2-input-panel{border-radius:15px;gap:12px}
+.br2-input-panel .br2-form{gap:10px}
+.br2-input-panel .br2-keypad button{min-height:clamp(42px,6vh,58px);font-size:1.2rem}
+.br2-input-panel .br2-keypad button[data-key="決定"]{font-size:1rem}
+.br2-input-panel .br2-answer-preview{font-size:1.9rem}
+.br2-input-panel .br2-actions button{min-height:40px}
+.br2-input-panel .br2-actions .primary:not([hidden]){min-height:48px}
+.br2-feedback:not(:empty){padding:9px 12px;background:#e1f3e6;border-radius:8px}
+.br2-feedback:is([data-outcome=incorrect],[data-outcome=invalid]){background:#fae8e4}
+.br2-feedback[data-outcome=shown]{background:#f2eee4}
+body[data-br2-theme=simple] .br2-practice-board{background:#fff;color:var(--ink);border-color:var(--line)}
+body[data-br2-theme=simple] .br2-practice-board .br2-topic{color:var(--ink);background:#f1f4f2}
+body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:#fff;color:var(--ink);border-color:var(--line)}
+body[data-br2-theme=simple] .br2-practice-board .br2-intro-note{color:var(--muted)!important}
+@media(max-width:849px){.br2-work{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}.br2-practice-head{padding:8px;gap:6px}.br2-practice-board{min-height:142px;padding:9px;gap:5px}.br2-practice-board .br2-equation{font-size:clamp(1.45rem,5.3vw,2.2rem);padding:8px 12px}.br2-practice-board .br2-intro-note{display:none}.br2-input-panel .br2-form{gap:7px}.br2-input-panel .br2-keypad button{min-height:43px}.br2-practice-head .br2-metrics>div{padding:6px 2px}}
+
+/* LOG LAB-inspired practice workspace; retain BALANCE LAB's green accent. */
+.br2-panel{background:#fff;border:1px solid var(--line);border-radius:19px;padding:clamp(10px,1.4vw,20px);gap:10px}
+.br2-practice-head{background:transparent;border:0;border-radius:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px;align-items:center}
+.br2-practice-topline{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.br2-practice-title{font-size:clamp(1.02rem,1.6vw,1.4rem);margin:0;color:var(--ink)}
+.br2-practice-head .br2-header{grid-column:1;min-width:0}
+.br2-practice-head .br2-metrics{grid-column:2;grid-row:2;gap:5px}
+.br2-practice-head .br2-advanced-controls{grid-column:1/-1;min-width:0}
+.br2-practice-head .br2-metrics>div{padding:5px 4px;border-radius:9px;background:#f6faf7}
+.br2-practice-head .br2-metrics strong{font-size:clamp(1rem,1.55vw,1.4rem)}
+.br2-practice-head .br2-metrics>[data-metric=combo]{background:#e3f2e9}
+.br2-practice-head .br2-metrics>[data-hot=true]{background:#fff1d7;color:#875713}
+.br2-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch;gap:12px}
+.br2-work{display:flex;flex-direction:column;gap:8px}
+.br2-practice-board{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:clamp(185px,34vh,320px);background:linear-gradient(140deg,#e9f4ed,#f7faf5);color:#214c3d;border:1px solid #cbded2;border-radius:16px;padding:clamp(12px,2vw,24px);position:relative}
+.br2-board-top{width:100%;justify-content:space-between;margin-bottom:2px}
+.br2-practice-board .br2-topic{color:#315f4c;background:#deece3;font-size:.8rem}
+.br2-practice-board .br2-question-number{color:#567668}
+.br2-practice-board .br2-question-prompt{color:#567668;font-size:.8rem}
+.br2-practice-board .br2-equation{background:transparent;border:0;border-radius:0;color:#173d30;width:100%;min-height:0;padding:8px 0;font-size:clamp(1.85rem,min(5.6vh,3.3vw),3.6rem);line-height:1.5}
+.br2-practice-board .br2-intro-note{color:#567668!important}
+.br2-input-panel{background:#f5f8f5;border:1px solid #d6e3d8;box-shadow:none;display:flex;flex-direction:column;justify-content:center;padding:clamp(10px,1.4vw,20px)}
+.br2-input-panel .br2-keypad button{min-height:clamp(43px,6.1vh,62px);font-size:clamp(1.1rem,2.1vh,1.4rem)}
+.br2-input-panel .br2-input-row input{background:#fff;min-height:clamp(52px,8vh,72px)}
+.br2-input-panel .br2-actions{justify-content:flex-start}
+.br2-input-panel .br2-actions button:not(.primary){flex:1 1 auto}
+.br2-work .br2-explain{background:#edf8f0;border-color:#c5e2cf;color:#235a43;margin:0;padding:10px 12px}
+.br2-work .br2-explain[hidden]{display:none!important}
+.br2-work .br2-step{border-color:#c5e2cf}
+.br2-work .br2-step math{font-size:clamp(1.05rem,1.75vw,1.5rem)}
+.br2-layout .br2-stats{border-radius:12px;box-shadow:none}
+body[data-br2-theme=simple] .br2-practice-board,body[data-br2-theme=simple] .br2-input-panel,body[data-br2-theme=simple] .br2-work .br2-explain{background:#fff;border-color:var(--line);color:var(--ink)}
+body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transparent;border:0}
+@media(max-width:849px){.br2-panel{padding:9px;gap:7px}.br2-practice-head{grid-template-columns:minmax(0,1fr);gap:6px}.br2-practice-head .br2-header,.br2-practice-head .br2-metrics{grid-column:1;grid-row:auto}.br2-practice-head .br2-metrics>div{padding:5px 2px}.br2-layout{grid-template-columns:minmax(0,1fr);gap:7px}.br2-practice-board{min-height:125px;padding:9px;gap:4px}.br2-practice-board .br2-equation{font-size:clamp(1.45rem,5.5vw,2.35rem);padding:4px 0}.br2-input-panel{padding:8px;gap:6px}.br2-input-panel .br2-keypad button{min-height:43px}.br2-practice-board .br2-intro-note{display:none}}
 </style>
 </head>
 <body data-mode="drop">
@@ -1918,7 +2009,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
         onMultiply:n=>structurePerform('multiply',n),
         onConfirm:()=>{const p=stage7Pending;const err=structureCommit(p.state,'multiply',p.amount);if(err){feedback=err;stage7Pending=null;stage7Memory={};render();}},
         onExpand:(side,index,a,sign,b)=>{const r=M.expand(s,side,index,a,sign,b);return r.error||structureCommit(r.state,'expand');},
-        onCombine:(side,kind,value)=>{const r=M.combine(s,side,kind,value);return r.error||structureCommit(r.state,'combine');},
+        onCombineSide:(side,a,sign,b)=>{const r=M.combineSide(s,side,a,sign,b);return r.error||structureCommit(r.state,'combine');},
         onTarget:(side,indices)=>{for(const id of ['left','right'])for(const token of $(id).querySelectorAll('.stage7-weight'))token.classList.toggle('combine-target',id===side&&indices.includes(Number(token.dataset.termIndex)));}
       });
     }

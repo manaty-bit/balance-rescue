@@ -10,14 +10,59 @@
  const ns='http://www.w3.org/1998/Math/MathML';
  function math(tag,text){const e=document.createElementNS(ns,tag);if(text!==undefined)e.textContent=text;return e;}
  const abs=n=>n<0n?-n:n;
- function signedSum(values,kind){
-  const out=math('math'),row=math('mrow');
-  values.forEach((n,i)=>{
-   if(n<0n||i)row.append(math('mo',n<0n?'−':'+'));
-   if(kind!=='x'||abs(n)!==1n)row.append(math('mn',String(abs(n))));
-   if(kind==='x')row.append(math('mi','x'));
-  });
-  row.append(math('mo','='));out.append(row);return out;
+ // Shared editor: the middle field is always an explicit two-choice control.
+ function expressionEditor(container,opts){
+  const {ja,mem,checkLabel,onCheck,fail}=opts;
+  mem.raw??=['','',''];mem.slot??=0;
+  const fields=el('div',undefined,'expand-fields stage7-expression-editor');
+  const inputs={},signs={};let signSlot,signMenu;
+  const valid=()=>/^[-+]?\d+$/.test(mem.raw[0])&&/^[+-]$/.test(mem.raw[1])&&/^\d+$/.test(mem.raw[2]);
+  const check=button(checkLabel,()=>{
+   const result=onCheck(...mem.raw);
+   if(result){fail(result);select(['coefficient','combineCoefficient'].includes(result)?0:['sign','combineSign'].includes(result)?1:2);}
+  },'primary stage7-check');
+  function sync(){
+   for(const i of [0,2]){inputs[i].value=mem.raw[i].replace('-','−');inputs[i].classList.toggle('active-slot',i===mem.slot);}
+   for(const sign of ['+','-'])signs[sign].setAttribute('aria-pressed',String(mem.raw[1]===sign));
+   signSlot.textContent=mem.raw[1]==='-'?'−':mem.raw[1]||'□';signSlot.classList.toggle('active-slot',mem.slot===1);check.disabled=!valid();
+  }
+  function setMenu(open){signMenu.hidden=!open;signSlot.setAttribute('aria-expanded',String(open));}
+  function select(i){mem.slot=i;sync();setMenu(i===1);if(i===1)(signs[mem.raw[1]]||signs['+']).focus({preventScroll:true});else inputs[i].focus({preventScroll:true});}
+  function choose(sign){mem.raw[1]=sign;select(2);}
+  for(const i of [0,1,2]){
+   if(i===1){
+    const signGroup=el('div',undefined,'stage7-sign-group');
+    signSlot=button('□',()=>{if(signMenu.hidden){mem.slot=1;sync();setMenu(true);signs[mem.raw[1]||'+'].focus({preventScroll:true});}else setMenu(false);},'stage7-sign-slot');
+    signSlot.setAttribute('aria-label',ja?'演算符号を選ぶ':'Choose operation sign');signSlot.setAttribute('aria-expanded','false');signSlot.setAttribute('aria-controls','stage7-sign-menu');
+    signMenu=el('div',undefined,'stage7-sign-menu');signMenu.id='stage7-sign-menu';signMenu.hidden=true;signMenu.setAttribute('role','group');signMenu.setAttribute('aria-label',ja?'足す・引くを選択':'Choose plus or minus');
+    signGroup.append(signSlot,signMenu);signGroup.addEventListener('focusout',e=>{if(e.relatedTarget&&!signGroup.contains(e.relatedTarget))setMenu(false);});signGroup.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();setMenu(false);signSlot.focus();}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();setMenu(true);(document.activeElement===signs['+']?signs['-']:signs['+']).focus();}});
+    for(const sign of ['+','-']){
+     const b=button(sign==='-'?'−':'+',()=>choose(sign));b.dataset.stage7Sign=sign;b.setAttribute('aria-label',ja?(sign==='+'?'足す':'引く'):(sign==='+'?'Plus':'Minus'));signs[sign]=b;signMenu.append(b);
+    }
+    fields.append(signGroup);continue;
+   }
+   const label=el('label',undefined,'expand-field'),slot=el('span',undefined,'expand-value'),input=el('input');
+   input.type='text';input.inputMode='none';input.autocomplete='off';input.maxLength=11;input.placeholder='□';input.dataset.stage7Input=String(i);
+   input.setAttribute('aria-label',ja?(i===0?'文字の係数':'定数の大きさ'):(i===0?'Coefficient':'Constant magnitude'));
+   input.onfocus=()=>{mem.slot=i;sync();setMenu(false);};
+   input.oninput=()=>{const raw=input.value.replace(/−/g,'-');mem.raw[i]=i===0?raw.replace(/[^0-9+\-]/g,'').replace(/(?!^)[+\-]/g,'').slice(0,11):raw.replace(/\D/g,'').slice(0,10);sync();};
+   input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(i===0)select(1);else if(valid())check.click();}};
+   inputs[i]=input;slot.append(input);
+   if(i===0){const x=el('span',undefined,'expand-x'),m=math('math');m.append(math('mi','x'));x.append(m);slot.append(x);}
+   label.append(slot);fields.append(label);
+  }
+  const keys=el('div',undefined,'expand-keys stage7-number-keys');
+  for(const key of ['7','8','9','⌫','4','5','6','±','1','2','3','C','0','next']){
+   const b=button(key==='next'?(ja?'次の枠':'Next field'):key,()=>{
+    let i=mem.slot;
+    if(key==='next'){select((i+1)%3);return;}
+    if(key==='±'){const v=mem.raw[0];mem.raw[0]=v.startsWith('-')?v.slice(1):'-'+v.replace(/^\+/,'');select(0);return;}
+    if(i===1){select(1);return;}
+    let v=mem.raw[i];if(key==='⌫')v=v.slice(0,-1);else if(key==='C')v='';else if(v.length<10)v+=key;
+    mem.raw[i]=v;select(i);
+   });b.dataset.key=key;keys.append(b);
+  }
+  container.append(fields,keys,check);sync();
  }
  function render(container,s,opts){
   const {ja,memory:mem,pending}=opts;
@@ -27,7 +72,7 @@
   container.append(title);
   const message=el('p',mem.message||'','guide-message');message.setAttribute('role','status');
   function fail(code){
-   const text=(ja?{coefficient:'文字の項にかっこの外の数をかけよう。',sign:'かっこの外の符号は、中の両方の項にかかるよ。',constant:'定数項にもかっこの外の数をかけよう。',combine:'符号を含めて同じ種類の項を計算しよう。',clear:'分子全体をひとまとまりにし、すべての項に同じ数をかけよう。',multiple:'すべての分母で割り切れる最小の正の整数を選ぼう。',limit:'表示できる桁数を超えます。別の操作を選ぼう。',invalid:'入力を確かめよう。'}:{coefficient:'Multiply the variable term by the outside number.',sign:'Distribute the outside sign to both terms.',constant:'Multiply the constant by the outside number too.',combine:'Check the signs and add like terms.',clear:'Keep each numerator grouped and multiply every term.',multiple:'Choose the least positive common multiple.',limit:'That exceeds the board limit. Choose another operation.',invalid:'Check your input.'})[code]|| (ja?'入力を確かめよう。':'Check your input.');
+   const text=(ja?{coefficient:'文字の項にかっこの外の数をかけよう。',sign:'かっこの外の符号は、中の両方の項にかかるよ。',constant:'定数項にもかっこの外の数をかけよう。',combine:'符号を含めて同じ種類の項を計算しよう。',combineCoefficient:'文字の項の係数をまとめよう。',combineSign:'定数項の和の符号を確認しよう。',combineConstant:'数の項を符号も含めて計算しよう。',clear:'分子全体をひとまとまりにし、すべての項に同じ数をかけよう。',multiple:'すべての分母で割り切れる最小の正の整数を選ぼう。',limit:'表示できる桁数を超えます。別の操作を選ぼう。',invalid:'入力を確かめよう。'}:{coefficient:'Multiply the variable term by the outside number.',sign:'Distribute the outside sign to both terms.',constant:'Multiply the constant by the outside number too.',combine:'Check the signs and add like terms.',combineCoefficient:'Combine the coefficients of x.',combineSign:'Check the sign of the constant sum.',combineConstant:'Add the constant terms, including their signs.',clear:'Keep each numerator grouped and multiply every term.',multiple:'Choose the least positive common multiple.',limit:'That exceeds the board limit. Choose another operation.',invalid:'Check your input.'})[code]|| (ja?'入力を確かめよう。':'Check your input.');
    mem.message=text;message.textContent=text;opts.onWrong(code);
   }
   if(phase==='checkClear'){
@@ -56,84 +101,39 @@
   }
   if(phase==='expand'){
    const groups=M.pendingGroups(s),choices=el('div',undefined,'stage7-group-list');
-   for(const {side,index,term} of groups){
+   for(const [ordinal,{side,index,term}] of groups.entries()){
     const key=side+':'+index,b=button(undefined,()=>{mem.selected=key;mem.raw=['','',''];mem.slot=0;mem.message='';render(container,s,opts);container.querySelector('input')?.focus({preventScroll:true});});
     b.dataset.stage7Group=key;b.setAttribute('aria-pressed',String(mem.selected===key));
-    b.append(el('span',ja?(side==='left'?'左辺':'右辺'):side),V.weight(term));choices.append(b);
+    b.append(el('span',ja?(ordinal+1)+'つめ':'Group '+(ordinal+1)),V.weight(term));choices.append(b);
    }
    container.append(el('p',ja?'開くおもりを選ぼう。':'Choose a grouped weight to open.'),choices);
    const g=groups.find(g=>g.side+':'+g.index===mem.selected);
    if(!g){container.append(message);return;}
    opts.onTarget?.(g.side,[g.index]);
    const prompt=el('div',undefined,'sign-line sign-math');prompt.append(V.weight(g.term),math('math'));prompt.lastChild.append(math('mo','='));container.append(prompt);
-   const fields=el('div',undefined,'expand-fields expand-fields-split'),inputs=[];
-   mem.raw??=['','',''];mem.slot??=0;
-   const labels=ja?['文字の係数','演算符号','定数の大きさ']:['Coefficient','Operation','Constant magnitude'];
-   const check=button(ja?'展開を確かめる':'Check expansion',()=>{
-    const result=opts.onExpand(g.side,g.index,...mem.raw);
-    if(result){fail(result);select(result==='coefficient'?0:result==='sign'?1:2);}
-   },'primary stage7-check');
-   function valid(){return /^[-+]?\d+$/.test(mem.raw[0])&&/^[+-]$/.test(mem.raw[1])&&/^\d+$/.test(mem.raw[2]);}
-   function sync(){
-    inputs.forEach((e,i)=>{e.value=mem.raw[i].replace('-','−');e.classList.toggle('active-slot',i===mem.slot);});
-    check.disabled=!valid();
-   }
-   function select(i){mem.slot=i;sync();inputs[i].focus({preventScroll:true});}
-   for(let i=0;i<3;i++){
-    const label=el('label',undefined,'expand-field'),slot=el('span',undefined,'expand-value'),input=el('input');
-    input.type='text';input.inputMode='none';input.autocomplete='off';input.maxLength=i===1?1:10;input.placeholder='□';input.dataset.stage7Input=String(i);input.setAttribute('aria-label',labels[i]);
-    input.onfocus=()=>{mem.slot=i;sync();};
-    input.oninput=()=>{const raw=input.value.replace(/−/g,'-');mem.raw[i]=i===0?raw.replace(/[^0-9+\-]/g,'').replace(/(?!^)[+\-]/g,'').slice(0,10):i===1?raw.replace(/[^+\-]/g,'').slice(-1):raw.replace(/\D/g,'').slice(0,10);sync();if(i===1&&mem.raw[i])select(2);};
-    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(i<2)select(i+1);else if(valid())check.click();}};
-    inputs.push(input);slot.append(input);
-    if(i===0){const x=el('span',undefined,'expand-x'),m=math('math');m.append(math('mi','x'));x.append(m);slot.append(x);}
-    label.append(slot);fields.append(label);
-   }
-   const keys=el('div',undefined,'expand-keys');
-   for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','+','0','C','next']){
-    const b=button(key==='next'?(ja?'次の枠':'Next field'):key,()=>{
-     let i=mem.slot,v=mem.raw[i];
-     if(key==='next'){select((i+1)%3);return;}
-     if(key==='−'||key==='+'){
-      const sign=key==='−'?'-':'+';
-      if(i===0){mem.raw[0]=sign+v.replace(/^[-+]/,'');select(0);}
-      else{mem.raw[1]=sign;select(2);}
-      return;
-     }
-     if(key==='⌫')v=v.slice(0,-1);else if(key==='C')v='';else if(i!==1&&v.length<10)v+=key;
-     mem.raw[i]=v;select(i);
-    });b.dataset.key=key;keys.append(b);
-   }
-   container.append(fields,keys,check,message);sync();return;
+   expressionEditor(container,{ja,mem,checkLabel:ja?'展開を確かめる':'Check expansion',onCheck:(...raw)=>opts.onExpand(g.side,g.index,...raw),fail});
+   container.append(message);return;
   }
   if(phase==='combine'){
-   const groups=M.pendingCombinations(s),choices=el('div',undefined,'stage7-group-list');
-   for(const g of groups){
-    const key=g.side+':'+g.kind;
-    const b=button(undefined,()=>{mem.selected=key;mem.value='';mem.message='';render(container,s,opts);container.querySelector('input')?.focus({preventScroll:true});});
-    b.dataset.stage7Combine=key;b.setAttribute('aria-pressed',String(mem.selected===key));
-    b.append(el('span',ja?(g.side==='left'?'左辺':'右辺')+(g.kind==='x'?'・文字の項':'・数の項'):g.side+' · '+g.kind),signedSum(g.values,g.kind));choices.append(b);
+   const sides=[...new Set(M.pendingCombinations(s).map(g=>g.side))];
+   // When only one side needs simplification, open its editor immediately.
+   if(sides.length===1)mem.selected=sides[0];
+   if(sides.length>1){
+    const choices=el('div',undefined,'stage7-group-list');
+    for(const side of sides){
+     const b=button(ja?(side==='left'?'左辺':'右辺'):(side==='left'?'Left side':'Right side'),()=>{mem.selected=side;mem.raw=['','',''];mem.slot=0;mem.message='';render(container,s,opts);container.querySelector('input')?.focus({preventScroll:true});});
+     b.dataset.stage7CombineSide=side;b.setAttribute('aria-pressed',String(mem.selected===side));choices.append(b);
+    }
+    container.append(choices);
    }
-   container.append(choices);
-   const g=groups.find(g=>g.side+':'+g.kind===mem.selected);
-   if(!g){container.append(message);return;}
-   opts.onTarget?.(g.side,g.indices);
-   const prompt=el('div',undefined,'sign-line sign-math');prompt.append(signedSum(g.values,g.kind));container.append(prompt);
-   const fields=el('div',undefined,'expand-fields'),slot=el('span',undefined,'expand-value'),input=el('input');
-   input.type='text';input.inputMode='none';input.autocomplete='off';input.maxLength=11;input.placeholder='□';input.className='active-slot';input.dataset.stage7Sum='true';input.setAttribute('aria-label',ja?'計算結果':'Calculation result');slot.append(input);
-   if(g.kind==='x'){const x=math('math');x.append(math('mi','x'));slot.append(x);}
-   fields.append(slot);mem.value??='';
-   const check=button(ja?'計算を確かめる':'Check calculation',()=>{
-    const result=opts.onCombine(g.side,g.kind,mem.value);if(result){fail(result);input.focus({preventScroll:true});}
-   },'primary stage7-check');
-   const sync=()=>{input.value=mem.value.replace('-','−');check.disabled=!/^[-+]?\d+$/.test(mem.value);};
-   input.oninput=()=>{mem.value=input.value.replace(/−/g,'-').replace(/[^0-9+\-]/g,'').replace(/(?!^)[+\-]/g,'').slice(0,11);sync();};
-   input.onkeydown=e=>{if(e.key==='Enter'&&!check.disabled){e.preventDefault();check.click();}};
-   const keys=el('div',undefined,'expand-keys');
-   for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','+','0','C']){
-    const b=button(key,()=>{let v=mem.value;if(key==='−'||key==='+')v=(key==='−'?'-':'+')+v.replace(/^[-+]/,'');else if(key==='⌫')v=v.slice(0,-1);else if(key==='C')v='';else if(v.length<11)v+=key;mem.value=v;sync();input.focus({preventScroll:true});});b.dataset.key=key;keys.append(b);
-   }
-   container.append(fields,keys,check,message);sync();
+   const side=mem.selected;if(!sides.includes(side)){container.append(message);return;}
+   title.textContent=ja?(side==='left'?'左辺':'右辺')+'を整理すると？':(side==='left'?'Simplify the left side':'Simplify the right side');
+   opts.onTarget?.(side,s[side].map((_,i)=>i));
+   const prompt=el('div',undefined,'sign-line sign-math stage7-side-prompt');
+   const eq=V.equation({left:s[side],right:[]});const row=eq.firstChild;row.replaceChildren(row.firstChild,math('mo','='));
+   prompt.append(eq);container.append(prompt);
+   expressionEditor(container,{ja,mem,checkLabel:ja?'整理した式を確かめる':'Check simplified expression',onCheck:(...raw)=>opts.onCombineSide(side,...raw),fail});
+   container.append(message);
   }
  }
  root.BalanceStage7UI=Object.freeze({render});

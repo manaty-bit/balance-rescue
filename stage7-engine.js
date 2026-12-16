@@ -26,7 +26,9 @@
   return Object.freeze({k,a,b,d});
  }
  const atom=(kind,n)=>kind==='x'?term(n,1,0):term(n,0,1);
- const clean=ts=>Object.freeze(ts.filter(t=>t.k&&(t.a||t.b)));
+ // A numerator whose multiplier is +1 and denominator is 1 needs no brackets.
+ const clean=ts=>Object.freeze(ts.filter(t=>t.k&&(t.a||t.b)).flatMap(t=>
+  t.d===1n&&t.k===1n&&t.a&&t.b?[atom('x',t.a),atom('number',t.b)]:[t]));
  const state=(left,right)=>Object.freeze({left:clean(left),right:clean(right)});
  function fromTerms(left,right){
   const make=([sign,a,b,d])=>{
@@ -89,6 +91,18 @@
  function coefficients(ts,D=1n){
   return ts.reduce(([a,b],t)=>[a+t.k*t.a*(D/t.d),b+t.k*t.b*(D/t.d)],[0n,0n]);
  }
+ function combineSide(s,side,coefficient,sign,magnitude){
+  if(phase(s)!=='combine'||!['left','right'].includes(side)||!pendingCombinations(s).some(g=>g.side===side))return {error:'wrongPhase'};
+  let a,m;try{a=integer(coefficient);m=integer(magnitude);}catch{return {error:'invalid'};}
+  if(!['+','-','−'].includes(sign)||m<0n)return {error:'invalid'};
+  const b=sign==='+'?m:-m,[expectedA,expectedB]=coefficients(s[side]);
+  if(a!==expectedA)return {error:'combineCoefficient'};
+  if(m!==0n&&expectedB!==0n&&(b<0n)!==(expectedB<0n))return {error:'combineSign'};
+  if(b!==expectedB)return {error:'combineConstant'};
+  if([a,b].some(n=>abs(n)>LIMIT))return {error:'limit'};
+  const ts=[atom('x',a),atom('number',b)];
+  return {state:side==='left'?state(ts,s.right):state(s.left,ts)};
+ }
  function toLinear(s){
   if(phase(s)!=='linear')return {error:'finishStructure'};
   const result=[...coefficients(s.left),...coefficients(s.right)];
@@ -98,5 +112,5 @@
  function exact(s){
   const d=denominator(s);return {d,left:coefficients(s.left,d),right:coefficients(s.right,d)};
  }
- return Object.freeze({fromTerms,denominator,phase,pendingGroups,pendingCombinations,multiply,swap,expand,combine,toLinear,exact});
+ return Object.freeze({fromTerms,denominator,phase,pendingGroups,pendingCombinations,multiply,swap,expand,combine,combineSide,toLinear,exact});
 });

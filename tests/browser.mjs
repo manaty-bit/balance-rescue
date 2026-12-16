@@ -63,12 +63,22 @@ try{
   await keypad(m===1?n:m<0?(-n)+'/'+(-m):n+'/'+m);
  };
  for(const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]){
+  await page.setViewportSize({width,height});
   await page.reload();
   await page.locator('.br2-nav button').nth(1).click();
   await page.locator('#br2-topic').selectOption('0');
+  assert.equal(await page.locator('.br2-practice-head #br2-topic').count(),1);
+  assert.equal(await page.locator('.br2-work .br2-practice-board .br2-equation').isVisible(),true);
+  assert.equal(await page.locator('.br2-work .br2-explain').isVisible(),false);
+  assert.equal(await page.locator('.br2-input-panel .br2-keypad').isVisible(),true);
+  const questionBox=await page.locator('.br2-practice-board').boundingBox(),inputBox=await page.locator('.br2-input-panel').boundingBox();
+  if(width>=850)assert.ok(inputBox.x>=questionBox.x+questionBox.width-2);
+  else assert.ok(inputBox.y>=questionBox.y+questionBox.height-2);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   await keypad('');
   assert.equal(await page.locator('.br2-feedback').getAttribute('data-outcome'),'invalid');
   await solve();
+  assert.equal(await page.locator('.br2-work .br2-explain').isVisible(),true);
   assert.equal(await page.locator('[data-metric=combo] strong').textContent(),'1');
   await page.getByRole('button',{name:/次の問題/}).click();
   await keypad('9999');
