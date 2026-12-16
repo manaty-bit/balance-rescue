@@ -48,11 +48,16 @@ try{
   await input(0).fill(String(a));
   const sign=v=>page.locator('[data-stage7-sign="'+v+'"]');
   assert.equal(await page.locator('[data-stage7-sign]').count(),2);
+  assert.equal(await sign('+').isVisible(),false);
+  assert.equal(await page.locator('.stage7-sign-slot').textContent(),'□');
+  await page.locator('.stage7-sign-slot').click();
   await sign(wrong?(b<0n?'+':'-'):(b<0n?'-':'+')).click();
+  assert.equal(await sign('+').isVisible(),false);
   await input(2).fill(String(abs(b)));
   await page.locator('#stage7Task .stage7-check').click();
   if(wrong){
    assert.match(await page.locator('#stage7Task .guide-message').innerText(),/符号/);
+   if(!await sign('+').isVisible())await page.locator('.stage7-sign-slot').click();
    await sign(b<0n?'-':'+').click();
    await page.locator('#stage7Task .stage7-check').click();
   }
@@ -64,7 +69,9 @@ try{
   const [a,b]=M.exact(s)[side];
   assert.match(await page.locator('#stage7Task h2').innerText(),/を整理すると？/);
   await page.locator('[data-stage7-input="0"]').fill(String(a));
+  await page.locator('.stage7-sign-slot').click();
   await page.locator('[data-stage7-sign="'+(b<0n?'-':'+')+'"]').click();
+  assert.equal(await page.locator('.stage7-sign-menu').isVisible(),false);
   await page.locator('[data-stage7-input="2"]').fill(String(abs(b)));
   await page.locator('#stage7Task .stage7-check').click();
   return M.combineSide(s,side,a,b<0n?'-':'+',abs(b)).state;
