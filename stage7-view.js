@@ -24,6 +24,11 @@
   return {negative,group:false,k:1n,a:abs(a),b:abs(b),d:t.d};
  }
  function appendTerm(row,t,first,omitGroup=false){
+  if(omitGroup&&t.a&&t.b&&t.d===1n){
+   appendTerm(row,{k:1n,a:t.k*t.a,b:0n,d:1n},first);
+   appendTerm(row,{k:1n,a:0n,b:t.b,d:1n},false);
+   return;
+  }
   const p=signedParts(t);
   if(p.negative)row.append(op('−'));else if(!first)row.append(op('+'));
   if(p.group&&p.k!==1n)row.append(num(p.k));
