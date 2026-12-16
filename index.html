@@ -373,7 +373,21 @@ body > footer a { color: var(--green); }
 .stage7-task math,.stage7-weight math,#equation[data-stage7] math{font-family:var(--math-display);font-size:1.12em}
 .stage7-task .guide-choices{display:grid;grid-template-columns:1fr;gap:6px}
 .stage7-task .guide-choices button{min-height:46px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
-.stage7-task .guide-choices button math{font-size:clamp(.94rem,1.6vw,1.45rem)}
+.stage7-task .guide-choices button math{font-size:clamp(1.05rem,1.85vw,1.65rem)}
+.stage7-task .stage7-choices{gap:10px}
+.stage7-task .stage7-choices button{padding:12px 8px;min-height:62px;text-align:center}
+.stage7-task math mo[stretchy="false"]{font-family:var(--math-display)}
+.stage7-expression-editor{align-items:center;gap:clamp(5px,1vw,12px);flex-wrap:nowrap}
+.stage7-expression-editor .expand-value{gap:2px}
+.stage7-expression-editor .expand-field input{width:clamp(44px,10vw,84px)}
+.stage7-sign-group{display:flex;gap:4px;align-items:center}
+.stage7-sign-group button{min-width:38px;min-height:46px;padding:4px 8px;font-size:1.4rem;background:#fff;color:#173c35;border:2px solid #a3b7ac}
+.stage7-sign-group button[aria-pressed=true]{border-color:#176b54;background:#dcefe5;box-shadow:0 0 0 1px #176b54}
+.stage7-task .stage7-number-keys button[data-key="next"]{grid-column:span 3}
+.stage7-task .stage7-group-list button math{font-size:clamp(1.2rem,2vw,1.6rem)}
+.stage7-task .stage7-group-list button{padding:9px;min-height:62px}
+.stage7-task .stage7-side-prompt{font-size:clamp(1.15rem,2vw,1.5rem)}
+@media(max-width:450px){.stage7-sign-group button{min-width:32px;padding:3px;min-height:40px}.stage7-expression-editor .expand-field input{width:48px}.stage7-task .stage7-choices button{min-height:54px;padding:9px 4px}}
 .stage7-task .guide-choices button[data-wrong=true]{border-color:#b14545;background:#fae3e3;color:#742525}
 .stage7-group-list{display:flex;flex-wrap:wrap;gap:6px}
 .stage7-group-list button{display:grid;justify-items:center;gap:3px;min-height:48px;max-width:100%;flex:1 1 100px}
@@ -387,7 +401,7 @@ body > footer a { color: var(--green); }
 #equation[data-stage7]{max-width:100%;font-size:clamp(1.15rem,2.6vw,2.7rem)}
 #equation[data-stage7] math{max-width:100%;font-size:1em}
 #stage7Swap{width:100%;margin:4px 0}
-@media(max-width:450px){.stage7-task .guide-choices button math{font-size:.91rem}.pan .stage7-weight{min-width:29px;padding:4px}.pan .stage7-weight math{font-size:.86rem}#equation[data-stage7]{font-size:1.15rem}}
+@media(max-width:450px){.stage7-task .guide-choices button math{font-size:1.05rem}.pan .stage7-weight{min-width:29px;padding:4px}.pan .stage7-weight math{font-size:.86rem}#equation[data-stage7]{font-size:1.15rem}}
 /* Stage selection: use the free space at the top right on desktop. */
 .stage-buttons button { position: relative; }
 .stage-buttons button:hover:not(:disabled) { border-color: var(--green); background: #e1eee4; }
@@ -1918,7 +1932,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
         onMultiply:n=>structurePerform('multiply',n),
         onConfirm:()=>{const p=stage7Pending;const err=structureCommit(p.state,'multiply',p.amount);if(err){feedback=err;stage7Pending=null;stage7Memory={};render();}},
         onExpand:(side,index,a,sign,b)=>{const r=M.expand(s,side,index,a,sign,b);return r.error||structureCommit(r.state,'expand');},
-        onCombine:(side,kind,value)=>{const r=M.combine(s,side,kind,value);return r.error||structureCommit(r.state,'combine');},
+        onCombineSide:(side,a,sign,b)=>{const r=M.combineSide(s,side,a,sign,b);return r.error||structureCommit(r.state,'combine');},
         onTarget:(side,indices)=>{for(const id of ['left','right'])for(const token of $(id).querySelectorAll('.stage7-weight'))token.classList.toggle('combine-target',id===side&&indices.includes(Number(token.dataset.termIndex)));}
       });
     }
