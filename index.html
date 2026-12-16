@@ -931,13 +931,12 @@ body[data-br2-theme=simple] .br2-practice-board,body[data-br2-theme=simple] .br2
 body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transparent;border:0}
 @media(max-width:849px){.br2-panel{padding:9px;gap:7px}.br2-practice-head{grid-template-columns:minmax(0,1fr);gap:6px}.br2-practice-head .br2-header,.br2-practice-head .br2-metrics{grid-column:1;grid-row:auto}.br2-practice-head .br2-metrics>div{padding:5px 2px}.br2-layout{grid-template-columns:minmax(0,1fr);gap:7px}.br2-practice-board{min-height:125px;padding:9px;gap:4px}.br2-practice-board .br2-equation{font-size:clamp(1.45rem,5.5vw,2.35rem);padding:4px 0}.br2-input-panel{padding:8px;gap:6px}.br2-input-panel .br2-keypad button{min-height:43px}.br2-practice-board .br2-intro-note{display:none}}
 
-/* Stage 7 weights: generous math sizing, responsive wrapping, unchanged legacy stages. */
+/* Stage 7 weights: override the older compact token rules only for this stage. */
 .board .pan .stage7-pan-row{gap:clamp(5px,2cqw,10px);align-items:flex-end;flex-wrap:wrap}
-.board .pan .stage7-pan-row .token.stage7-weight[data-bundle]{box-sizing:border-box;min-width:min(100%,clamp(38px,14cqw,58px));min-height:clamp(38px,15cqw,54px);height:auto!important;padding:6px 10px;border-radius:9px;flex:0 1 auto;max-width:100%;font:400 clamp(1.05rem,5.8cqw,1.5rem)/1.25 var(--math-display)}
-.board .pan .stage7-pan-row .token.stage7-weight math{font-size:1em;max-width:100%}
-.board .pan .stage7-pan-row .token.stage7-weight:has(mfrac){min-width:min(100%,clamp(55px,22cqw,90px));min-height:clamp(54px,20cqw,76px);padding:8px 11px;font-size:clamp(1.1rem,6.5cqw,1.7rem)}
-.board .pan .stage7-pan-row .token.stage7-weight:has(mfrac) math{math-style:normal}
-@media(max-width:570px){.board .pan .stage7-pan-row{gap:4px}.board .pan .stage7-pan-row .token.stage7-weight[data-bundle]{min-width:min(100%,35px);min-height:36px;padding:5px 6px;font-size:1.05rem}.board .pan .stage7-pan-row .token.stage7-weight:has(mfrac){min-width:min(100%,49px);min-height:49px;padding:6px 7px;font-size:1.16rem}}
+#left .stage7-weight,#right .stage7-weight{box-sizing:border-box;min-width:min(100%,clamp(38px,14cqw,58px))!important;min-height:clamp(38px,15cqw,54px)!important;height:auto!important;width:auto!important;padding:6px 10px!important;border-radius:9px;flex:0 1 auto;max-width:100%;font:400 clamp(18px,5.8cqw,24px)/1.25 var(--math-display)!important}
+#left .stage7-weight math,#right .stage7-weight math{font-size:inherit!important;max-width:100%}
+#left .stage7-weight:has(mfrac),#right .stage7-weight:has(mfrac){min-width:min(100%,clamp(55px,22cqw,90px))!important;min-height:clamp(54px,20cqw,76px)!important;padding:8px 11px!important;font-size:clamp(20px,6.5cqw,27px)!important}
+@media(max-width:570px){.board .pan .stage7-pan-row{gap:4px}#left .stage7-weight,#right .stage7-weight{min-width:min(100%,35px)!important;min-height:36px!important;padding:5px 6px!important;font-size:17px!important}#left .stage7-weight:has(mfrac),#right .stage7-weight:has(mfrac){min-width:min(100%,49px)!important;min-height:49px!important;padding:6px 7px!important;font-size:19px!important}}
 </style>
 </head>
 <body data-mode="drop">
