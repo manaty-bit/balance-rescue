@@ -52,4 +52,19 @@ for(const {l,r,solution} of examples){
  assert.equal((a-c)*solution[0],(d-b)*solution[1]);
  verify(original,solution);
 }
+// +1 does not require an expansion step; -1 still does.
+const direct=multiply(fromTerms([[1,2,3,5]],[[1,0,7,1]]),5).state;
+assert.equal(phase(direct),'linear');
+assert.deepEqual(toLinear(direct).state,[2,3,0,35]);
+const negative=multiply(fromTerms([[-1,2,3,5]],[[1,0,7,1]]),5).state;
+assert.equal(phase(negative),'expand');
+assert.equal(pendingGroups(negative)[0].term.k,-1n);
+let both=fromTerms([[1,2,0,1],[1,0,4,1],[1,3,0,1],[-1,0,3,1]],[[1,0,24,1]]);
+assert.equal(phase(both),'combine');
+assert.equal(model.combineSide(both,'left',4,'+',1).error,'combineCoefficient');
+assert.equal(model.combineSide(both,'left',5,'-',1).error,'combineSign');
+assert.equal(model.combineSide(both,'left',5,'+',2).error,'combineConstant');
+assert.deepEqual(toLinear(model.combineSide(both,'left',5,'+',1).state).state,[5,1,0,24]);
+const zero=fromTerms([[1,2,0,1],[-1,2,0,1],[1,0,3,1],[-1,0,3,1]],[[1,1,0,1]]);
+for(const sign of ['+','-'])assert.deepEqual(toLinear(model.combineSide(zero,'left',0,sign,0).state).state,[0,0,1,0]);
 console.log('Stage 7 structural engine: six patterns, partial clearing, nonminimal common multiple, errors, swapping, immutable history and exact solution checks passed.');
