@@ -365,6 +365,29 @@ body > footer a { color: var(--green); }
 }
 
 
+/* Stage 7 preserves the existing balance layout. */
+.stage7-task{display:grid;gap:8px;min-width:0}
+.stage7-task[hidden],#stage7Swap[hidden]{display:none!important}
+.stage7-task h2{font-size:1rem;margin:0}
+.stage7-task p{margin:0;line-height:1.45}
+.stage7-task math,.stage7-weight math,#equation[data-stage7] math{font-family:var(--math-display);font-size:1.12em}
+.stage7-task .guide-choices{display:grid;grid-template-columns:1fr;gap:6px}
+.stage7-task .guide-choices button{min-height:46px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.stage7-task .guide-choices button math{font-size:clamp(.94rem,1.6vw,1.45rem)}
+.stage7-task .guide-choices button[data-wrong=true]{border-color:#b14545;background:#fae3e3;color:#742525}
+.stage7-group-list{display:flex;flex-wrap:wrap;gap:6px}
+.stage7-group-list button{display:grid;justify-items:center;gap:3px;min-height:48px;max-width:100%;flex:1 1 100px}
+.stage7-group-list button[aria-pressed=true]{border:2px solid #19604e;background:#e1f1e9}
+.stage7-group-list button>span{font:600 .72rem system-ui,sans-serif}
+.stage7-task .stage7-check{width:100%}
+.stage7-task .guide-message{color:#9c2525;font-weight:700}
+.pan .stage7-pan-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:5px;width:100%}
+.pan .stage7-weight{width:auto!important;min-width:36px;max-width:100%;height:auto!important;min-height:42px;padding:6px 7px;flex:0 1 auto}
+.pan .stage7-weight math{font-size:clamp(.9rem,1.5vw,1.25rem)}
+#equation[data-stage7]{max-width:100%;font-size:clamp(1.15rem,2.6vw,2.7rem)}
+#equation[data-stage7] math{max-width:100%;font-size:1em}
+#stage7Swap{width:100%;margin:4px 0}
+@media(max-width:450px){.stage7-task .guide-choices button math{font-size:.91rem}.pan .stage7-weight{min-width:29px;padding:4px}.pan .stage7-weight math{font-size:.86rem}#equation[data-stage7]{font-size:1.15rem}}
 /* Stage selection: use the free space at the top right on desktop. */
 .stage-buttons button { position: relative; }
 .stage-buttons button:hover:not(:disabled) { border-color: var(--green); background: #e1eee4; }
@@ -846,7 +869,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
   <button type="button" data-stage="3">4</button>
   <button type="button" data-stage="4">5</button>
   <button type="button" data-stage="5">6</button>
-  <button type="button" id="stageAdvanced" aria-label="ステージ７ 分数の応用"><span class="stage-no">STAGE 7</span><span class="stage-short">分数の応用</span></button>
+  <button type="button" id="stageAdvanced" data-stage="7" aria-label="ステージ７ 分数の応用"><span class="stage-no">STAGE 7</span><span class="stage-short">分数の応用</span></button>
   <button type="button" data-stage="6">ランダム</button>
  </div>
  <span id="stageName"></span>
@@ -872,6 +895,8 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
 </div>
 <div class="guidance">
 <section class="panel control-panel">
+ <section id="stage7Task" class="sign-board stage7-task" hidden aria-label="Stage 7 transformation"></section>
+ <button id="stage7Swap" type="button" data-label="swapSides" hidden></button>
  <div id="signControls" class="sign-board" hidden>
   <button type="button" id="openGroup" class="primary"></button>
   <div id="signQuestion" hidden>
@@ -952,6 +977,9 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
  <p data-label="challengeRules">整数係数の方程式（分数解もあり）を60秒で何問解けるかな？ ヒントも使えます。自己ベストは解けた問題数です。</p>
  <footer><button id="startChallenge" type="button" class="primary" data-label="startChallenge">スタート</button><button id="closeChallenge" type="button" data-label="close">閉じる</button></footer>
 </dialog>
+<script src="./stage7-engine.js"></script>
+<script src="./stage7-view.js"></script>
+<script src="./stage7-ui.js"></script>
 <script>
 (() => {
   'use strict';
@@ -1159,7 +1187,51 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
 <script>
 (() => {
   'use strict';
-  const {levels,apply,parseOperand,directMove,cards,nextMove,form,groupFor,expand,expandTerms,combinePlan,stageResult,retainStage,isDetour,puzzleScore} = window.BalanceRescue;
+  const {levels,apply:legacyApply,parseOperand,directMove,cards,nextMove,form,groupFor,expand,expandTerms,combinePlan,stageResult,retainStage,isDetour,puzzleScore} = window.BalanceRescue;
+  const M=window.BalanceStage7,V=window.BalanceStage7View,U=window.BalanceStage7UI;
+  const STAGE7=7; // Preserve the old MIX record at index 6.
+  function structureArray(s){
+    const e=M.exact(s),raw=[...e.left,...e.right,e.d];
+    if(raw.some(n=>n>1000000000n||n< -1000000000n))return null;
+    const a=raw.map(Number);Object.defineProperty(a,'stage7',{value:s});return a;
+  }
+  function apply(s,operation,amount){
+    if(!s.stage7)return legacyApply(s,operation,amount);
+    if(operation==='swap'){
+      const a=structureArray(M.swap(s.stage7).state);return a?{state:a}:{error:'limit'};
+    }
+    if(operation!=='multiply')return {error:'stage7Operation'};
+    const pair=Array.isArray(amount)?amount:[amount,1];
+    if(!Number.isSafeInteger(pair[0])||!Number.isSafeInteger(pair[1])||pair[1]===0||pair[0]%pair[1]!==0)return {error:'stage7Integer'};
+    const r=M.multiply(s.stage7,pair[0]/pair[1]);if(!r.state)return r;
+    const a=structureArray(r.state);return a?{state:a}:{error:'limit'};
+  }
+  const curated7=[
+    {left:[[1,2,3,5]],right:[[1,0,7,1]]},
+    {left:[[1,1,2,3],[1,1,-1,2]],right:[[1,0,4,1]]},
+    {left:[[1,3,-4,4],[-1,1,2,3]],right:[[1,0,5,1]]},
+    {left:[[1,-3,-5,2]],right:[[1,-2,-10,3]]},
+    {left:[[1,0,5,1],[-1,2,-6,4]],right:[[1,3,-1,2]]},
+    {left:[[1,2,-3,6],[-1,3,1,4]],right:[[1,0,2,1],[-1,1,0,1]]}
+  ];
+  function stage7Round(){
+    const bank=window.BalanceRescuePractice?.bank?.filter(q=>q.group?.advanced)||[];
+    if(!bank.length)return curated7.map(g=>structureArray(M.fromTerms(g.left,g.right)));
+    const chosen=[];
+    for(let i=1;i<=5;i++){
+      const candidates=bank.filter(q=>q.group.advanced.level===i);
+      const fresh=candidates.filter(q=>!recent7.includes(q.display));
+      const pool=fresh.length?fresh:candidates;
+      const q=pool[Math.floor(Math.random()*pool.length)];chosen.push(q);
+    }
+    const extra=bank.filter(q=>q.group.advanced.level===5&&q!==chosen[4]);
+    const q=extra[Math.floor(Math.random()*extra.length)],g=q.group.advanced;
+    const first=chosen.map(q=>structureArray(M.fromTerms(q.group.advanced.left,q.group.advanced.right)));
+    // Sixth pattern also contains an ordinary x term on each side.
+    const k=Math.random()<.5?1:-1;
+    first.push(structureArray(M.fromTerms([...g.left,[k,1,0,1]],[...g.right,[k,1,0,1]])));
+    return first;
+  }
   const $ = id => document.getElementById(id);
   const words = {
     ja:{
@@ -1194,7 +1266,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
       quizAddVariable:'文字の項を足す',quizRemoveVariable:'文字の項を引く',quizAdd:'両辺にたす',quizSubtract:'両辺からひく',quizMultiply:'両辺にかける',quizDivide:'両辺をわる',increase:'数を1増やす',decrease:'数を1減らす',operation:'両辺にする操作',amount:'数',apply:'両辺に適用',undo:'1手戻す',swapSides:'⇄ 左辺と右辺を入れ替える',hint:'ヒント',next:'次の問題',
       history:'式の変形',terms:'利用条件',initial:'はじめの式',
       add:'おもりを足す',subtract:'おもりを引く',remove:'x を引く',divide:'同じ数で割る',
-      invalid:'整数・小数・分数を正しく入力しよう。',zeroDivide:'0で割ることはできません。',zeroMultiply:'両辺に0をかけると元の方程式と同じ解を保てません。',zeroOperation:'0をかけたり、0で割ったりすると同じ解を保てないよ。0以外の数を選ぼう。',toggleSign:'正負の符号を切り替える',addVariable:'x の箱を足す',
+      stage7Operation:'この学習では先に分母を払おう。両辺に同じ整数をかけてね。',stage7Integer:'分母を払うため、まず整数をかけよう。',finishStructure:'分母を払ってから次の操作に進もう。',invalid:'整数・小数・分数を正しく入力しよう。',zeroDivide:'0で割ることはできません。',zeroMultiply:'両辺に0をかけると元の方程式と同じ解を保てません。',zeroOperation:'0をかけたり、0で割ったりすると同じ解を保てないよ。0以外の数を選ぼう。',toggleSign:'正負の符号を切り替える',addVariable:'x の箱を足す',
       chooseSigns:'分配法則でかっこを外そう',checkSigns:'展開を確かめる',open:'かっこを開く',openDrop:side=>`「ひらく」を${side==='right'?'右':'左'}皿に落とす ↓`,
       openFirst:'先に、かっこの外の数を中の両方の項にかけよう。',openDone:'かっこが外れた！ 知っている形になったね。',
       signX:product=>`x の項に注目。${product} を計算しよう。符号にも注意。`,
@@ -1238,7 +1310,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
       quizAddVariable:'Add a variable term',quizRemoveVariable:'Subtract a variable term',quizAdd:'Add to both sides',quizSubtract:'Subtract from both sides',quizMultiply:'Multiply both sides',quizDivide:'Divide both sides',increase:'Increase amount by 1',decrease:'Decrease amount by 1',operation:'Operation on both sides',amount:'Amount',apply:'Apply to both sides',undo:'Undo',swapSides:'⇄ Swap left and right sides',hint:'Hint',next:'Next problem',
       history:'Equation steps',terms:'Terms of Use',initial:'Starting equation',
       add:'Add weights',subtract:'Subtract weights',remove:'Subtract x boxes',divide:'Divide by the same number',
-      invalid:'Enter a valid integer, decimal or fraction.',zeroDivide:'Division by zero is undefined.',zeroMultiply:'Multiplying by zero does not preserve the original solution.',zeroOperation:'Multiplying by zero loses the original solution, and division by zero is undefined. Choose a nonzero number.',toggleSign:'Change the sign',addVariable:'Add x boxes',
+      stage7Operation:'First clear the denominators in this stage by multiplying both sides by the same integer.',stage7Integer:'First multiply by an integer to clear denominators.',finishStructure:'Clear the denominators before the next step.',invalid:'Enter a valid integer, decimal or fraction.',zeroDivide:'Division by zero is undefined.',zeroMultiply:'Multiplying by zero does not preserve the original solution.',zeroOperation:'Multiplying by zero loses the original solution, and division by zero is undefined. Choose a nonzero number.',toggleSign:'Change the sign',addVariable:'Add x boxes',
       chooseSigns:'Expand using the distributive law',checkSigns:'Check expansion',open:'Open the brackets',openDrop:side=>`Drop Open on the ${side} pan ↓`,
       openFirst:'First multiply each term inside the brackets by the number outside.',openDone:'Brackets cleared! This is a form you already know.',
       signX:product=>`Check the x term: calculate ${product}, including its sign.`,
@@ -1254,7 +1326,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
   };
   const preview = new URLSearchParams(location.search);
   const requestedStage = Number(preview.get('stage'));
-  let stage = Number.isInteger(requestedStage)&&requestedStage>=1&&requestedStage<=levels.length+1?requestedStage-1:0;
+  let stage = requestedStage===7?STAGE7:Number.isInteger(requestedStage)&&requestedStage>=1&&requestedStage<=levels.length?requestedStage-1:0;
   let language = 'ja', problem = 0, history = [], feedback = 'ready';
   let replaceAmount = true;
   let mode = preview.get('mode')==='quiz'?'quiz':'drop';
@@ -1264,15 +1336,18 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
   let hintLevel=0, hintState=null;
   let freeOp='subtract',freeRaw='',freeVariable=false,freePart=0;
   let guideState=null,guideStep=0,guideMessage='',guideOptions=null;
+  let stage7Pending=null,stage7Memory={},stage7Notice='';
   const practiceLevel=[[1,1,0,3]];
   let challengeLevels=[],stageRound=[];
   const recentKey='balance-lab-stage-recent-v2';
   let recentStages=Array.from({length:6},()=>[]);
+  let recent7=[];try{const data=JSON.parse(localStorage.getItem('balance-lab-stage7-recent-v1'));if(Array.isArray(data))recent7=data.filter(v=>typeof v==='string').slice(-48);}catch{}
   try{const data=JSON.parse(localStorage.getItem(recentKey));if(Array.isArray(data)&&data.length===6&&data.every(Array.isArray))recentStages=data.map(a=>a.filter(v=>typeof v==='string').slice(-48));}catch{}
   function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-  function stageId(s){return s.join(',');}
+  function stageId(s){return s.stage7?V.textEquation(s.stage7):s.join(',');}
   function makeRound(i){
-    if(i===levels.length)return shuffle(levels.map((_,topic)=>makeRound(topic)[0]));
+    if(i===STAGE7)return stage7Round();
+    if(i===levels.length)return shuffle([...levels.map((_,topic)=>makeRound(topic)[0]),stage7Round()[0]]);
     const pool=levels[i],recent=new Set(recentStages[i]);
     const fresh=shuffle(pool.filter(s=>!recent.has(stageId(s))));
     const older=shuffle(pool.filter(s=>recent.has(stageId(s))));
@@ -1286,6 +1361,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     return round;
   }
   function rememberStage(i,s){
+    if(s.stage7){const key=stageId(s);recent7=recent7.filter(v=>v!==key).concat(key).slice(-48);try{localStorage.setItem('balance-lab-stage7-recent-v1',JSON.stringify(recent7));}catch{}return;}
     if(i===levels.length)i=levels.findIndex(pool=>pool.includes(s));
     if(i<0)return;
     const id=stageId(s);recentStages[i]=recentStages[i].filter(k=>k!==id).concat(id).slice(-48);
@@ -1322,10 +1398,10 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     return (language==='ja'?{add:'両辺に '+value+' をたした。',subtract:'両辺から '+value+' をひいた。',addVariable:'両辺に '+value+' をたした。',remove:'両辺から '+value+' をひいた。',multiply:'両辺に '+value+' をかけた。',divide:'両辺を '+value+' で割った。'}:{add:'Added '+value+' to both sides.',subtract:'Subtracted '+value+' from both sides.',addVariable:'Added '+value+' to both sides.',remove:'Subtracted '+value+' from both sides.',multiply:'Multiplied both sides by '+value+'.',divide:'Divided both sides by '+value+'.'})[op];
   }
   const copy = () => words[language];
-  const stageTitleFor=i=>i===levels.length?(language==='ja'?'ランダム・全分野':'Random · All topics'):i===-1?copy().practice:copy().stages[i];
-  const questionTopic=()=>stage===levels.length?levels.findIndex(pool=>pool.includes(history[0]?.state)):stage;
+  const stageTitleFor=i=>i===STAGE7?(language==='ja'?'7 · 分数の応用':'7 · Fraction expressions'):i===levels.length?(language==='ja'?'ランダム・全分野':'Random · All topics'):i===-1?copy().practice:copy().stages[i];
+  const questionTopic=()=>history[0]?.state?.stage7?STAGE7:stage===levels.length?levels.findIndex(pool=>pool.includes(history[0]?.state)):stage;
   const current = () => history.at(-1).state;
-  const solved = state => form(state)===3;
+  const solved = state => !state.stage7&&form(state)===3;
   function number(n,scale,forceFraction=false) {
     if(n%scale===0)return String(n/scale).replace('-','−');
     if(!forceFraction&&!challengeRun?.active&&questionTopic()===3&&100%scale===0)return String(n*(100/scale)/100).replace('-','−');
@@ -1362,6 +1438,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     return group.side==='left'?expression+' = '+other:other+' = '+expression;
   }
   function equation(state){
+    if(state.stage7)return V.textEquation(state.stage7);
     const group=groupFor(state);
     if(group){
       const {before,box,after}=bracketParts(group);
@@ -1372,6 +1449,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
   }
   function sameOperation(state,operation,amount,compact=false){
     if(operation==='swap')return equation(state);
+    if(state.stage7){const suffix=operation==='multiply'?' × '+operandText(operation,amount):'';return equation(state).split(' = ').map(e=>'('+e+')'+suffix).join(' = ');}
     const [a,b,c,d,scale=1]=state;
     const symbol={add:'+',subtract:'−',addVariable:'+',remove:'−',multiply:'×',divide:'÷'}[operation];
     const rawOperand=operandText(operation,amount);
@@ -1561,7 +1639,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     const status=index===-2?w.openFirst:shapeGained&&form(history.at(-2).state)===-2?w.openDone:index===-1?w.scalePrompt:shapeGained&&form(history.at(-2).state)===-1?w.scaleDone:shapeGained?w.reached(w.formNames[index],stage===2&&index<3?w.familiar:w.goalNames[index]):prompt;
     $('shapeStatus').replaceChildren(equationContent(index===-1&&mode==='drop'?(language==='ja'?'分数があっても大丈夫。両辺に同じ操作を続けよう。':'Fractions are fine. Keep applying the same operation to both sides.'):status));
     const last=problem===activeLevel().length-1;
-    $('next').textContent=stage===-1?w.practiceDone:challengeRun?.active?w.next:last?(stage===levels.length?(language==='ja'?'もう一度ランダム演習 →':'Another random round →'):stage===levels.length-1?w.again:w.nextStage):w.next;
+    $('next').textContent=stage===-1?w.practiceDone:challengeRun?.active?w.next:last?(stage===levels.length?(language==='ja'?'もう一度ランダム演習 →':'Another random round →'):stage===STAGE7?w.again:w.nextStage):w.next;
     const board=document.querySelector('.board');
     board.dataset.cleared=String(index===3);
     board.dataset.aiming=String(Boolean(selectedCard)&&!dropping);
@@ -1763,8 +1841,103 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     content.append(text.slice(cursor));
     return content;
   }
+  function stage7ActionText(action,amount){
+    const ja=language==='ja';
+    if(action==='multiply')return explainOperation('multiply',amount);
+    return (ja?{swap:'左右を入れ替えた。',expand:'分配法則でかっこを外した。',combine:'同類項をまとめた。'}:{swap:'Swapped both sides.',expand:'Expanded a grouped weight.',combine:'Combined like terms.'})[action]||copy().familiar;
+  }
+  function renderHistory(){
+    const w=copy();
+    $('history').replaceChildren(...history.map(({state,operation,amount,expanded,stage7Action},i)=>{
+      const li=document.createElement('li'),expression=document.createElement('span');expression.className='history-equation';
+      if(state.stage7)expression.append(V.equation(state.stage7));
+      else if(operation==='stage7')expression.append(equationContent(equation(state)));
+      else{
+        const before=expanded||(operation&&sameOperation(history[i-1].state,operation,amount));
+        expression.append(equationContent((before?before+' → ':'')+equation(state)));
+      }
+      const label=operation==='stage7'?stage7ActionText(stage7Action,amount):operation==='open'?w.opened:operation?explainOperation(operation,amount)+(operation!=='swap'&&groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':' Expanded brackets and simplified.'):''):w.initial;
+      li.append(expression,' · ',equationContent(label||w.initial));return li;
+    }));
+    if(combining){for(const text of combining.log){const li=document.createElement('li');li.append(equationContent(text));$('history').append(li);}}
+    $('history').scrollTop=$('history').scrollHeight;
+  }
+  function structureCommit(next,action,amount){
+    const phase=M.phase(next);
+    const a=phase==='linear'?M.toLinear(next).state:structureArray(next);
+    if(!a)return 'limit';
+    history.push({state:a,operation:'stage7',stage7Action:action,amount});
+    stage7Pending=null;stage7Memory={};stage7Notice=action;played++;
+    feedback='step';shapeGained=false;hintLevel=0;guideState=null;guideOptions=null;
+    selectedCard=null;freeRaw='';freeVariable=false;freePart=0;
+    render();
+    if(solved(current()))$('next').focus({preventScroll:true});
+    return null;
+  }
+  function structurePerform(operation,amount){
+    const before=current(),r=apply(before,operation,amount);dropping=false;
+    if(!r.state){feedback=r.error;render();return;}
+    const next=r.state.stage7;
+    if(operation==='multiply'&&M.denominator(next)===1n){
+      const wrong=M.pendingGroups(next).filter(g=>g.term.k!==1n).map(g=>({side:g.side,index:g.index})).slice(0,2);
+      if(wrong.length){stage7Pending={state:next,wrong,amount};stage7Memory={};feedback='ready';render();return;}
+    }
+    const err=structureCommit(next,operation,amount);if(err){feedback=err;render();}
+  }
+  function stage7Hint(){
+    const s=current().stage7,phase=stage7Pending?'checkClear':M.phase(s),ja=language==='ja';
+    const messages=ja?{denominator:'すべての分母の公倍数を考えよう。最小公倍数なら小さな式になるよ。',checkClear:'分子全体にかける数がかかるよう、かっこでまとめよう。',expand:'かっこの外の数を、中の文字の項と定数項の両方にかけよう。',combine:'文字の項と数の項を分け、符号も含めて計算しよう。'}:{denominator:'Find a common multiple of every denominator. The least one keeps the numbers small.',checkClear:'Keep each numerator grouped, so the multiplier applies to every term.',expand:'Multiply both terms inside the brackets by the outside number.',combine:'Add like terms, including their signs.'};
+    $('feedback').className='';$('feedback').textContent=messages[phase];
+  }
+  function renderStage7(state){
+    const s=state.stage7,phase=M.phase(s),ja=language==='ja',w=copy(),board=document.querySelector('.board');
+    const equationNode=$('equation');equationNode.dataset.stage7='true';equationNode.removeAttribute('data-simplifying');equationNode.replaceChildren(V.equation(s));
+    V.paintPan($('left'),s.left);V.paintPan($('right'),s.right);
+    syncQuestionClock();
+    board.dataset.cleared='false';board.dataset.aiming=String(Boolean(selectedCard)&&!dropping);board.dataset.practiceDrop=String(mode==='drop');
+    const total=activeLevel().length;
+    $('mission').textContent=w.mission(problem+1,total)+(stage===levels.length?' · '+stageTitleFor(STAGE7):'');
+    $('missionDots').hidden=false;
+    $('missionDots').replaceChildren(...Array.from({length:total},(_,i)=>{const dot=document.createElement('span');if(i===problem)dot.dataset.current='';if(i<problem)dot.dataset.complete='';return dot;}));
+    const labels=ja?['分母払い','かっこを外す','同類項をまとめる','等式の性質']:['Clear denominators','Expand','Combine like terms','Solve'];
+    const activeIndex=phase==='denominator'?0:phase==='expand'?1:2;
+    $('shapes').replaceChildren(...labels.flatMap((label,i)=>{const chip=document.createElement('span');chip.className='shape';chip.textContent=label;if(i===activeIndex)chip.setAttribute('aria-current','step');if(!i)return [chip];const arrow=document.createElement('span');arrow.className='shape-arrow';arrow.textContent='→';return [arrow,chip];}));
+    $('shapeStatus').textContent=stage7Pending?(ja?'分母を払った直後の式を確かめよう。':'Check the expression immediately after clearing denominators.'):phase==='denominator'?(ja?'両辺のすべての項に、同じ整数をかけよう。':'Multiply every term on both sides by the same integer.'):phase==='expand'?(ja?'括弧のおもりを１つずつ開こう。':'Open grouped weights one at a time.'):(ja?'同じ種類のおもりだけをまとめよう。':'Combine only weights of the same kind.');
+    $('signControls').hidden=true;$('guidedQuiz').hidden=true;
+    for(const a of document.querySelectorAll('.quiz-action'))a.hidden=true;
+    const free=mode==='drop'&&phase==='denominator'&&!stage7Pending;
+    $('dropControls').hidden=!free;
+    if(free)renderDrop(false);
+    $('stage7Swap').hidden=mode!=='drop'||free||Boolean(stage7Pending);
+    $('stage7Swap').disabled=dropping;
+    const panel=$('stage7Task');panel.hidden=free||dropping;
+    if(!panel.hidden){
+      U.render(panel,s,{
+        ja,memory:stage7Memory,pending:stage7Pending,
+        onWrong:code=>{if(code!=='limit'&&code!=='invalid'){hadError=true;if(['coefficient','sign','constant'].includes(code))signPenalty++;$('signPenalty').hidden=signPenalty===0;$('signPenalty').textContent=w.penalty(signPenalty);}},
+        onMultiply:n=>structurePerform('multiply',n),
+        onConfirm:()=>{const p=stage7Pending;const err=structureCommit(p.state,'multiply',p.amount);if(err){feedback=err;stage7Pending=null;stage7Memory={};render();}},
+        onExpand:(side,index,a,sign,b)=>{const r=M.expand(s,side,index,a,sign,b);return r.error||structureCommit(r.state,'expand');},
+        onCombine:(side,kind,value)=>{const r=M.combine(s,side,kind,value);return r.error||structureCommit(r.state,'combine');},
+        onTarget:(side,indices)=>{for(const id of ['left','right'])for(const token of $(id).querySelectorAll('.stage7-weight'))token.classList.toggle('combine-target',id===side&&indices.includes(Number(token.dataset.termIndex)));}
+      });
+    }
+    for(const button of $('stage').querySelectorAll('button[data-stage]')){button.disabled=dropping;if(Number(button.dataset.stage)===stage)button.setAttribute('aria-current','step');else button.removeAttribute('aria-current');}
+    $('stageName').textContent=stageTitleFor(stage);
+    $('quizMode').disabled=dropping;$('dropMode').disabled=dropping;$('records').disabled=dropping;$('challenge').disabled=dropping;
+    $('challenge').textContent=w.challenge;$('practiceGuide').hidden=true;$('next').hidden=true;$('scorePanel').hidden=true;
+    $('undo').disabled=dropping||(!stage7Pending&&history.length===1);$('hint').disabled=dropping;
+    $('swapSides').hidden=!free;$('swapSides').disabled=dropping||Boolean(stage7Pending);
+    $('moveCount').hidden=mode!=='drop';$('moveCount').textContent=w.moves(played);
+    $('signPenalty').hidden=signPenalty===0;$('signPenalty').textContent=w.penalty(signPenalty);
+    const notice=feedback==='step'&&stage7Notice==='multiply'&&phase==='denominator'?(ja?'等式は成り立っているよ。まだ分母が残っているね。':'The equality is preserved. Some denominators remain.'):feedback==='step'&&stage7Notice?stage7ActionText(stage7Notice,history.at(-1).amount):feedback!=='ready'&&feedback!=='step'&&typeof w[feedback]==='string'?w[feedback]:'';
+    $('feedback').className=feedback!=='ready'&&feedback!=='step'?'error':'';$('feedback').textContent=notice;
+    $('appliedEquation').hidden=true;renderHistory();
+  }
   function render() {
     const w=copy(), state=current(), [a,b,c,d,scale=1]=state;
+    if(state.stage7){renderStage7(state);return;}
+    $('stage7Task').hidden=true;$('stage7Swap').hidden=true;delete $('equation').dataset.stage7;
     const equationNode=$('equation');
     equationNode.toggleAttribute('data-simplifying',Boolean(intermediate));
     if(intermediate?.cancelFrom){
@@ -1823,25 +1996,16 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     const [pa,pb,pc,pd,originalScale=1]=history[0].state;
     const latest=history.at(-1);
     const signError=group&&(feedback==='signX'||feedback==='signNumber');
-    const feedbackText=signError?w[feedback](signProduct(group,feedback)):done?w.success(number(d,scale,true),verifyValue(pa,pb,d,scale,originalScale),verifyValue(pc,pd,d,scale,originalScale)):feedback==='hint'?hint(state):feedback==='step'?(history.at(-1).operation==='open'?w.opened:explainOperation(history.at(-1).operation,history.at(-1).amount)+(language==='ja'?' 等式は成り立っています。':' The equation remains equivalent.')):w[feedback];
+    const feedbackText=signError?w[feedback](signProduct(group,feedback)):done?w.success(number(d,scale,true),verifyValue(pa,pb,d,scale,originalScale),verifyValue(pc,pd,d,scale,originalScale)):feedback==='hint'?hint(state):feedback==='step'?(history.at(-1).operation==='stage7'?w.familiar:history.at(-1).operation==='open'?w.opened:explainOperation(history.at(-1).operation,history.at(-1).amount)+(language==='ja'?' 等式は成り立っています。':' The equation remains equivalent.')):w[feedback];
     $('feedback').replaceChildren(equationContent(combining&&feedback!=='hint'?(feedback==='combineError'?(language==='ja'?'もう一度，符号と計算を確かめよう。':'Check the signs and calculation again.'):(language==='ja'?'展開できたね。同じ種類の項をまとめよう。':'Expansion complete. Combine like terms.')):feedbackText));
-    const applied=latest.operation&&latest.operation!=='open'
+    const applied=latest.operation&&latest.operation!=='open'&&latest.operation!=='stage7'
       ?(latest.operation==='swap'?equation(history.at(-2).state)+' → '+equation(state):sameOperation(history.at(-2).state,latest.operation,latest.amount)):'';
     $('appliedEquation').hidden=!applied;
     $('appliedEquation').replaceChildren(equationContent(applied));
-    $('history').replaceChildren(...history.map(({state,operation,amount,expanded},i)=>{
-      const li=document.createElement('li');
-      const before=expanded||(operation&&sameOperation(history[i-1].state,operation,amount));
-      const expression=document.createElement('span');
-      expression.className='history-equation';
-      expression.append(equationContent((before?before+' → ':'')+equation(state)));
-      li.append(expression,' · ',equationContent(operation==='open'?w.opened:operation?explainOperation(operation,amount)+(operation!=='swap'&&groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':' Expanded brackets and simplified.'):''):w.initial));
-      return li;
-    }));
-    if(combining){for(const text of combining.log){const li=document.createElement('li');li.append(equationContent(text));$('history').append(li);}}
-    $('history').scrollTop=$('history').scrollHeight;
+    renderHistory();
   }
   function start() {
+    stage7Pending=null;stage7Memory={};stage7Notice='';
     history=[{state:activeLevel()[problem]}];
     if(!challengeRun?.active)rememberStage(stage,history[0].state);
     guideState=null;guideOptions=null;guideStep=0;
@@ -1879,8 +2043,8 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
       button.setAttribute('aria-label',stageTitle);
       button.title=stageTitle;
       const no=document.createElement('span'),short=document.createElement('span');
-      no.className='stage-no';no.textContent=index===levels.length?'MIX':'STAGE '+(index+1);
-      short.className='stage-short';short.textContent=(language==='ja'?['操作の基本','加減','乗除','両辺に文字','小数','分数','かっこ','ランダム']:['Basics','Add / subtract','Multiply / divide','Variables','Decimals','Fractions','Brackets','Random'])[index+1];
+      no.className='stage-no';no.textContent=index===levels.length?'MIX':'STAGE '+(index===STAGE7?7:index+1);
+      short.className='stage-short';short.textContent=index===STAGE7?(language==='ja'?'分数の応用':'Fraction expressions'):(language==='ja'?['操作の基本','加減','乗除','両辺に文字','小数','分数','かっこ','ランダム']:['Basics','Add / subtract','Multiply / divide','Variables','Decimals','Fractions','Brackets','Random'])[index+1];
       button.replaceChildren(no,short);
     }
     $('stageAdvanced').setAttribute('aria-label',language==='ja'?'ステージ７ 分数の応用':'Stage 7 Fraction expressions');
@@ -1936,6 +2100,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     panel.replaceChildren(p,title,expr,choices,msg);
   }
   function perform(operation,amount){
+    if(current().stage7){structurePerform(operation,amount);return;}
     const before=current();
     const result=apply(before,operation,amount);
     function complete(){
@@ -2141,9 +2306,12 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     guideState=null;guideOptions=null;guideStep=0;
     perform('swap');
   };
+  $('stage7Swap').onclick=()=>{if(current().stage7&&!dropping&&!stage7Pending)structurePerform('swap');};
   $('undo').onclick=()=>{
+    if(stage7Pending){stage7Pending=null;stage7Memory={};feedback='ready';render();return;}
     if(combining){if(combining.index>0){combining.index--;combining.log.pop();combining.raw='';feedback='step';render();$('combineInput').focus({preventScroll:true});return;}combining=null;signs=['','',''];expansionSlot=0;feedback='ready';render();$('expandTerm0').focus({preventScroll:true});return;}
     if(history.length>1)history.pop();
+    stage7Pending=null;stage7Memory={};stage7Notice='';
     guideState=null;guideOptions=null;guideStep=0;
     signs=null;
     selectedCard=null;freeRaw='';freeVariable=false;freePart=0;
@@ -2163,7 +2331,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
   }
   $('quizMode').onclick=()=>switchMode('quiz');
   $('dropMode').onclick=()=>switchMode('drop');
-  $('hint').onclick=()=>{if(hintState!==current()){hintState=current();hintLevel=0;}hintLevel=Math.min(3,hintLevel+1);shapeGained=false;feedback='hint';render();};
+  $('hint').onclick=()=>{if(current().stage7){stage7Hint();return;}if(hintState!==current()){hintState=current();hintLevel=0;}hintLevel=Math.min(3,hintLevel+1);shapeGained=false;feedback='hint';render();};
   function selectStage(next){
     stage=next;
     problem=0;
@@ -2191,7 +2359,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
       const result={...stageResult(stageAnswers,activeLevel().length),stage,attempt:record.attempts,stamp};
       record.best=retainStage(record.best,result);
       saveProgress();
-      selectStage(stage===levels.length?stage:(stage+1)%levels.length);
+      selectStage(stage===levels.length||stage===STAGE7?stage:stage===levels.length-1?STAGE7:(stage+1)%levels.length);
       showRecords(result);
       return;
     }
@@ -2222,7 +2390,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     $('challengeClock').hidden=true;
     progress.challengeBest=Math.max(progress.challengeBest,score);
     saveProgress();
-    ({problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,combining,expansionSlot,selectedCard,questionClock,freeOp,freeRaw,freeVariable,freePart}=practiceState);
+    ({problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,combining,expansionSlot,selectedCard,questionClock,freeOp,freeRaw,freeVariable,freePart,stage7Pending,stage7Memory,stage7Notice}=practiceState);
     render();
     showRecords({challenge:score,stamp:new Date().toISOString()});
   }
@@ -2237,7 +2405,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
   $('challengeDialog').addEventListener('close',syncQuestionClock);
   $('startChallenge').onclick=()=>{
     $('challengeDialog').close();
-    const practiceState={problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,combining,expansionSlot,selectedCard,questionClock,freeOp,freeRaw,freeVariable,freePart};
+    const practiceState={problem,history,feedback,hadError,played,signPenalty,detoured,shapeGained,signs,combining,expansionSlot,selectedCard,questionClock,freeOp,freeRaw,freeVariable,freePart,stage7Pending,stage7Memory,stage7Notice};
     challengeLevels=shuffle(levels.slice(0,3).flat());
     challengeRun={active:true,practiceState,deadline:performance.now()+60000,score:0};
     problem=0;
@@ -2260,7 +2428,8 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     if(item.graduation)return progress.stages.slice(0,levels.length).map(record=>stageTitleFor(record.best.stage)+' · '+w[record.best.grade]);
     if(Object.hasOwn(item,'challenge'))return [w.challengeResult(item.challenge),w.bestScore(progress.challengeBest)];
     const lines=[stageTitleFor(item.stage),w.completion(item.total),w.attempts(item.attempt)];
-    if(levels[item.stage].some(groupFor))lines.splice(2,0,w.score(item.correct,item.total,item.accuracy));
+    if(item.stage===STAGE7)lines.splice(2,0,(language==='ja'?'初回で正解 ':'Correct on first try: ')+item.correct+'/'+item.total+' ('+item.accuracy+'%)');
+    else if(levels[item.stage]?.some(groupFor))lines.splice(2,0,w.score(item.correct,item.total,item.accuracy));
     return lines;
   }
   function showRecords(item=null){
@@ -2274,7 +2443,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     $('graduation').hidden=earned!==levels.length||Boolean(item?.graduation);
     $('clearRecords').hidden=!progress.stages.some(Boolean)&&!progress.challengeBest;
     $('recordTitle').textContent=item?awardTitle(item):w.records;
-    $('recordSummary').textContent=item?'':earned||progress.stages[levels.length]?.best||progress.challengeBest?w.stageProgress(earned,levels.length)+' · '+w.bestScore(progress.challengeBest):w.noRecords;
+    $('recordSummary').textContent=item?'':earned||progress.stages[STAGE7]?.best||progress.stages[levels.length]?.best||progress.challengeBest?w.stageProgress(earned,levels.length)+(progress.stages[STAGE7]?.best?(language==='ja'?' · ステージ7 修了':' · Stage 7 complete'):'')+' · '+w.bestScore(progress.challengeBest):w.noRecords;
     const entries=item?awardLines(item).map(text=>({text})):progress.stages.filter(record=>record?.best).map(({best,attempts})=>({
       text:stageTitleFor(best.stage)+' · '+w.attempts(attempts),result:best
     }));
