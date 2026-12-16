@@ -853,6 +853,43 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
 #stageAdvanced[aria-current]{background:var(--green);color:white}
 @media(min-width:581px){.top-navigation .stage-buttons{grid-template-columns:repeat(9,minmax(0,1fr))}}
 
+
+/* Inline expression sign slot: stable equation baseline, contextual choices. */
+.stage7-sign-group{position:relative;display:inline-flex;align-items:center;flex:none}
+.stage7-sign-group .stage7-sign-slot{width:48px;min-height:48px;font:400 1.55rem/1.1 var(--math-display);border-radius:10px}
+.stage7-sign-slot.active-slot{border-color:#176b54;box-shadow:0 0 0 2px #b8dfd2}
+.stage7-sign-menu{position:absolute;z-index:20;top:calc(100% + 6px);left:50%;transform:translateX(-50%);display:flex;gap:5px;padding:6px;border:1px solid #a3b7ac;border-radius:10px;background:#fff;box-shadow:0 4px 14px #173c352b}
+.stage7-sign-menu[hidden]{display:none!important}
+.stage7-sign-menu button{width:48px;min-height:44px;flex:none}
+.stage7-sign-menu button:focus-visible{outline:2px solid #176b54;outline-offset:2px}
+@media(max-width:450px){.stage7-sign-group .stage7-sign-slot{width:42px;min-height:42px}}
+/* Random practice: keep the same visual vocabulary as the balance board. */
+.br2-work{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:10px}
+.br2-practice-head{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--paper,#fff)}
+.br2-practice-board{display:grid;align-content:center;justify-items:center;gap:12px;min-height:clamp(220px,36vh,340px);padding:18px 12px;border:1px solid #326557;border-radius:16px;background:radial-gradient(circle,#a5cbbb22 1px,transparent 1px) 0 0/15px 15px,linear-gradient(140deg,#133a34,#1c4c40);color:#f3f8ee;min-width:0}
+.br2-practice-board .br2-topic{justify-self:start;color:#e6f3e9;background:#ffffff18;padding:5px 10px}
+.br2-practice-board .br2-question-prompt{justify-self:start;font-size:.9rem;font-weight:700;margin:0;color:inherit}
+.br2-practice-board .br2-equation{width:fit-content;max-width:100%;min-height:0;padding:12px 18px;background:#f4f9eb;color:#153b32;border:1px solid #d9e7d5;font-size:clamp(1.65rem,3.4vw,3rem);border-radius:12px}
+.br2-practice-board .br2-intro-note{color:#dce9e1!important;text-align:center;font-size:.8rem!important;margin:0}
+.br2-practice-board .br2-question-number{justify-self:end;font-weight:750;font-size:.8rem;font-variant-numeric:tabular-nums}
+.br2-practice-head .br2-metrics>div{padding:10px 4px}
+.br2-practice-head .br2-metrics>[data-metric=combo]{background:#d5eddf}
+.br2-practice-head .br2-metrics>[data-hot=true]{background:#fff0d2}
+.br2-input-panel{border-radius:15px;gap:12px}
+.br2-input-panel .br2-form{gap:10px}
+.br2-input-panel .br2-keypad button{min-height:clamp(42px,6vh,58px);font-size:1.2rem}
+.br2-input-panel .br2-keypad button[data-key="決定"]{font-size:1rem}
+.br2-input-panel .br2-answer-preview{font-size:1.9rem}
+.br2-input-panel .br2-actions button{min-height:40px}
+.br2-input-panel .br2-actions .primary:not([hidden]){min-height:48px}
+.br2-feedback:not(:empty){padding:9px 12px;background:#e1f3e6;border-radius:8px}
+.br2-feedback:is([data-outcome=incorrect],[data-outcome=invalid]){background:#fae8e4}
+.br2-feedback[data-outcome=shown]{background:#f2eee4}
+body[data-br2-theme=simple] .br2-practice-board{background:#fff;color:var(--ink);border-color:var(--line)}
+body[data-br2-theme=simple] .br2-practice-board .br2-topic{color:var(--ink);background:#f1f4f2}
+body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:#fff;color:var(--ink);border-color:var(--line)}
+body[data-br2-theme=simple] .br2-practice-board .br2-intro-note{color:var(--muted)!important}
+@media(max-width:849px){.br2-work{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}.br2-practice-head{padding:8px;gap:6px}.br2-practice-board{min-height:142px;padding:9px;gap:5px}.br2-practice-board .br2-equation{font-size:clamp(1.45rem,5.3vw,2.2rem);padding:8px 12px}.br2-practice-board .br2-intro-note{display:none}.br2-input-panel .br2-form{gap:7px}.br2-input-panel .br2-keypad button{min-height:43px}.br2-practice-head .br2-metrics>div{padding:6px 2px}}
 </style>
 </head>
 <body data-mode="drop">
