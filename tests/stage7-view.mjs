@@ -39,8 +39,9 @@ try{
     check(Boolean(s),'expand rejected');verify();stages++;
    }
    while(M.phase(s)==='combine'){
-    const {side,kind,values}=M.pendingCombinations(s)[0];
-    s=M.combine(s,side,kind,values.reduce((a,b)=>a+b,0n)).state;
+    const {side}=M.pendingCombinations(s)[0];
+    const [a,b]=M.exact(s)[side];
+    s=M.combineSide(s,side,a,b<0n?'-':'+',abs(b)).state;
     check(Boolean(s),'combination rejected');verify();stages++;
    }
    check(Boolean(M.toLinear(s).state),'handoff failed');
@@ -56,7 +57,7 @@ try{
   return {count:bank.length,stages,fracs,colors,cleared:V.textEquation(clear),clearedMath:V.equation(clear).textContent};
  });
  assert.equal(result.count,150);
- assert.ok(result.stages>=300);
+ assert.ok(result.stages>=150);
  assert.deepEqual(result.fracs,[['3x−4','4'],['x+2','3']]);
  assert.deepEqual(result.colors,[false,true]);
  assert.equal(result.cleared,'3(3x−4) −4(x+2) = 60');
