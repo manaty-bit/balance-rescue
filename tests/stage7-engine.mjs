@@ -75,6 +75,6 @@ assert.deepEqual(exact(candidates[0].state).left,[15n,1n]);
 assert.deepEqual(exact(candidates[0].state).right,[0n,-96n]);
 assert.deepEqual(exact(candidates[1].state).left,[13n,-1n]);
 assert.deepEqual(exact(candidates[1].state).right,[0n,-8n]);
-const solutionZero=fromTerms([[1,1,3,2]],[[1,1,3,2],[1,1,0,1]]);
+const solutionZero=fromTerms([[1,1,3,2]],[[1,1,3,1]]);
 assert.ok(!model.clearDistractors(solutionZero,2).some(c=>c.code==='clearRight'));
 console.log('Stage 7 structural engine: six patterns, partial clearing, nonminimal common multiple, errors, swapping, immutable history and exact solution checks passed.');
