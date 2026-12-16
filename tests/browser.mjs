@@ -63,6 +63,7 @@ try{
   await keypad(m===1?n:m<0?(-n)+'/'+(-m):n+'/'+m);
  };
  for(const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]){
+  await page.setViewportSize({width,height});
   await page.reload();
   await page.locator('.br2-nav button').nth(1).click();
   await page.locator('#br2-topic').selectOption('0');
@@ -71,7 +72,7 @@ try{
   assert.equal(await page.locator('.br2-work .br2-explain').isVisible(),false);
   assert.equal(await page.locator('.br2-input-panel .br2-keypad').isVisible(),true);
   const questionBox=await page.locator('.br2-practice-board').boundingBox(),inputBox=await page.locator('.br2-input-panel').boundingBox();
-  if(width>=900)assert.ok(inputBox.x>=questionBox.x+questionBox.width-2);
+  if(width>=850)assert.ok(inputBox.x>=questionBox.x+questionBox.width-2);
   else assert.ok(inputBox.y>=questionBox.y+questionBox.height-2);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   await keypad('');
