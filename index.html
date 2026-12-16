@@ -1220,7 +1220,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
     const chosen=[];
     for(let i=1;i<=5;i++){
       const candidates=bank.filter(q=>q.group.advanced.level===i);
-      const fresh=candidates.filter(q=>!recent7.includes(q.display));
+      const fresh=candidates.filter(q=>!recent7.includes(V.textEquation(M.fromTerms(q.group.advanced.left,q.group.advanced.right))));
       const pool=fresh.length?fresh:candidates;
       const q=pool[Math.floor(Math.random()*pool.length)];chosen.push(q);
     }
@@ -1347,7 +1347,7 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
   function stageId(s){return s.stage7?V.textEquation(s.stage7):s.join(',');}
   function makeRound(i){
     if(i===STAGE7)return stage7Round();
-    if(i===levels.length)return shuffle([...levels.map((_,topic)=>makeRound(topic)[0]),stage7Round()[0]]);
+    if(i===levels.length){const advanced=stage7Round();return shuffle([...levels.map((_,topic)=>makeRound(topic)[0]),advanced[Math.floor(Math.random()*advanced.length)]]);}
     const pool=levels[i],recent=new Set(recentStages[i]);
     const fresh=shuffle(pool.filter(s=>!recent.has(stageId(s))));
     const older=shuffle(pool.filter(s=>recent.has(stageId(s))));
