@@ -15,7 +15,7 @@
   const {ja,mem,checkLabel,onCheck,fail}=opts;
   mem.raw??=['','',''];mem.slot??=0;
   const fields=el('div',undefined,'expand-fields stage7-expression-editor');
-  const inputs={},signs={};
+  const inputs={},signs={};let signSlot,signMenu;
   const valid=()=>/^[-+]?\d+$/.test(mem.raw[0])&&/^[+-]$/.test(mem.raw[1])&&/^\d+$/.test(mem.raw[2]);
   const check=button(checkLabel,()=>{
    const result=onCheck(...mem.raw);
@@ -24,23 +24,27 @@
   function sync(){
    for(const i of [0,2]){inputs[i].value=mem.raw[i].replace('-','−');inputs[i].classList.toggle('active-slot',i===mem.slot);}
    for(const sign of ['+','-'])signs[sign].setAttribute('aria-pressed',String(mem.raw[1]===sign));
-   check.disabled=!valid();
+   signSlot.textContent=mem.raw[1]==='-'?'−':mem.raw[1]||'□';signSlot.classList.toggle('active-slot',mem.slot===1);check.disabled=!valid();
   }
-  function select(i){mem.slot=i;sync();if(i===1)(signs[mem.raw[1]]||signs['+']).focus({preventScroll:true});else inputs[i].focus({preventScroll:true});}
+  function setMenu(open){signMenu.hidden=!open;signSlot.setAttribute('aria-expanded',String(open));}
+  function select(i){mem.slot=i;sync();setMenu(i===1);if(i===1)(signs[mem.raw[1]]||signs['+']).focus({preventScroll:true});else inputs[i].focus({preventScroll:true});}
   function choose(sign){mem.raw[1]=sign;select(2);}
   for(const i of [0,1,2]){
    if(i===1){
     const signGroup=el('div',undefined,'stage7-sign-group');
-    signGroup.setAttribute('role','group');signGroup.setAttribute('aria-label',ja?'足す・引くを選択':'Choose plus or minus');
+    signSlot=button('□',()=>{if(signMenu.hidden){mem.slot=1;sync();setMenu(true);signs[mem.raw[1]||'+'].focus({preventScroll:true});}else setMenu(false);},'stage7-sign-slot');
+    signSlot.setAttribute('aria-label',ja?'演算符号を選ぶ':'Choose operation sign');signSlot.setAttribute('aria-expanded','false');signSlot.setAttribute('aria-controls','stage7-sign-menu');
+    signMenu=el('div',undefined,'stage7-sign-menu');signMenu.id='stage7-sign-menu';signMenu.hidden=true;signMenu.setAttribute('role','group');signMenu.setAttribute('aria-label',ja?'足す・引くを選択':'Choose plus or minus');
+    signGroup.append(signSlot,signMenu);signGroup.addEventListener('focusout',e=>{if(e.relatedTarget&&!signGroup.contains(e.relatedTarget))setMenu(false);});signGroup.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();setMenu(false);signSlot.focus();}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();setMenu(true);(document.activeElement===signs['+']?signs['-']:signs['+']).focus();}});
     for(const sign of ['+','-']){
-     const b=button(sign==='-'?'−':'+',()=>choose(sign));b.dataset.stage7Sign=sign;b.setAttribute('aria-label',ja?(sign==='+'?'足す':'引く'):(sign==='+'?'Plus':'Minus'));signs[sign]=b;signGroup.append(b);
+     const b=button(sign==='-'?'−':'+',()=>choose(sign));b.dataset.stage7Sign=sign;b.setAttribute('aria-label',ja?(sign==='+'?'足す':'引く'):(sign==='+'?'Plus':'Minus'));signs[sign]=b;signMenu.append(b);
     }
     fields.append(signGroup);continue;
    }
    const label=el('label',undefined,'expand-field'),slot=el('span',undefined,'expand-value'),input=el('input');
    input.type='text';input.inputMode='none';input.autocomplete='off';input.maxLength=11;input.placeholder='□';input.dataset.stage7Input=String(i);
    input.setAttribute('aria-label',ja?(i===0?'文字の係数':'定数の大きさ'):(i===0?'Coefficient':'Constant magnitude'));
-   input.onfocus=()=>{mem.slot=i;sync();};
+   input.onfocus=()=>{mem.slot=i;sync();setMenu(false);};
    input.oninput=()=>{const raw=input.value.replace(/−/g,'-');mem.raw[i]=i===0?raw.replace(/[^0-9+\-]/g,'').replace(/(?!^)[+\-]/g,'').slice(0,11):raw.replace(/\D/g,'').slice(0,10);sync();};
    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(i===0)select(1);else if(valid())check.click();}};
    inputs[i]=input;slot.append(input);
