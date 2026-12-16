@@ -46,22 +46,28 @@ try{
   await page.locator('[data-stage7-group="'+side+':'+index+'"]').click();
   const input=i=>page.locator('[data-stage7-input="'+i+'"]');
   await input(0).fill(String(a));
-  await input(1).fill(wrong?(b<0n?'+':'-'):(b<0n?'-':'+'));
+  const sign=v=>page.locator('[data-stage7-sign="'+v+'"]');
+  assert.equal(await page.locator('[data-stage7-sign]').count(),2);
+  await sign(wrong?(b<0n?'+':'-'):(b<0n?'-':'+')).click();
   await input(2).fill(String(abs(b)));
   await page.locator('#stage7Task .stage7-check').click();
   if(wrong){
    assert.match(await page.locator('#stage7Task .guide-message').innerText(),/符号/);
-   await input(1).fill(b<0n?'-':'+');
+   await sign(b<0n?'-':'+').click();
    await page.locator('#stage7Task .stage7-check').click();
   }
   return M.expand(s,side,index,a,b<0n?'-':'+',abs(b)).state;
  }
  async function combine(s){
-  const {side,kind,values}=M.pendingCombinations(s)[0],n=values.reduce((a,b)=>a+b,0n);
-  await page.locator('[data-stage7-combine="'+side+':'+kind+'"]').click();
-  await page.locator('[data-stage7-sum]').fill(String(n));
+  const {side}=M.pendingCombinations(s)[0],sides=[...new Set(M.pendingCombinations(s).map(g=>g.side))];
+  if(sides.length>1)await page.locator('[data-stage7-combine-side="'+side+'"]').click();
+  const [a,b]=M.exact(s)[side];
+  assert.match(await page.locator('#stage7Task h2').innerText(),/を整理すると？/);
+  await page.locator('[data-stage7-input="0"]').fill(String(a));
+  await page.locator('[data-stage7-sign="'+(b<0n?'-':'+')+'"]').click();
+  await page.locator('[data-stage7-input="2"]').fill(String(abs(b)));
   await page.locator('#stage7Task .stage7-check').click();
-  return M.combine(s,side,kind,n).state;
+  return M.combineSide(s,side,a,b<0n?'-':'+',abs(b)).state;
  }
  await page.goto(url+'?stage=7');
  assert.match(await page.locator('#stageName').innerText(),/7.*分数の応用/);
@@ -93,7 +99,15 @@ try{
    }
    await page.locator('#stage7Task [data-stage7-choice=correct]').click();
   }
-  s=next;await assertStructure(s);
+  s=next;
+  if(M.phase(s)!=='linear')await assertStructure(s);
+  if(i===0){
+   assert.equal(await page.locator('#stage7Task').isVisible(),false);
+   assert.match(await page.locator('#equation').textContent(),/2x\s*\+\s*3\s*=\s*35/);
+   assert.ok(!(await page.locator('#equation').textContent()).includes('('));
+   await page.locator('#undo').click();await assertStructure(M.fromTerms(q.left,q.right));
+   await operation('multiply',factor);
+  }
   let first=true;
   while(M.phase(s)==='expand'){
    const before=s;s=await expand(s,i===2&&first);
@@ -134,8 +148,7 @@ try{
  await page.locator('#stage7Task [data-stage7-multiplier="6"]').click();
  assert.match(await page.locator('#stage7Task .guide-message').innerText(),/最小/);
  await page.locator('#stage7Task [data-stage7-multiplier="5"]').click();
- const state=M.multiply(M.fromTerms(examples[0].left,examples[0].right),5).state;
- await expand(state);
+ assert.equal(await page.locator('#stage7Task').isVisible(),false);
  assert.equal(await page.locator('#guidedQuiz').isVisible(),true);
  await page.locator('#language').click();
  assert.match(await page.locator('#stageName').innerText(),/Fraction expressions/);
