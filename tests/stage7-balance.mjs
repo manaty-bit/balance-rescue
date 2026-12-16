@@ -64,6 +64,17 @@ try{
   const {side,index,term:t}=M.pendingGroups(s)[0],a=t.k*t.a,b=t.k*t.b;
   await page.locator('[data-stage7-group="'+side+':'+index+'"]').click();
   const input=i=>page.locator('[data-stage7-input="'+i+'"]');
+  // Signed coefficient must fit with no horizontal clipping, including on narrow phones.
+  for(const value of ['-4','-12','-99']){
+   await input(0).fill(value);
+   const fits=await input(0).evaluate(e=>{
+    const cs=getComputedStyle(e),ctx=document.createElement('canvas').getContext('2d');
+    ctx.font=cs.fontSize+' '+cs.fontFamily;
+    const available=e.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    return ctx.measureText(e.value).width<=available+1;
+   });
+   assert.ok(fits,'signed coefficient clipped: '+value);
+  }
   await input(0).fill(String(a));
   const sign=v=>page.locator('[data-stage7-sign="'+v+'"]');
   assert.equal(await page.locator('[data-stage7-sign]').count(),2);

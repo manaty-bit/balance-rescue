@@ -334,7 +334,7 @@ function renderStats(){
 }
 function renderQuestion(){
  if(!question)return;
- topic.textContent=w().topic[question.t];questionNumber.textContent=(lang()==='ja'?'問題 ':'QUESTION ')+String(practice.snapshot().problems);display.replaceChildren(formula(question.display));const closed=practice.snapshot().closed;input.disabled=answered||closed;keypad.querySelectorAll('button').forEach(b=>b.disabled=answered||closed);
+ topic.textContent=w().topic[question.t];questionNumber.textContent=(lang()==='ja'?'問題 ':'QUESTION ')+String(practiceId);display.replaceChildren(formula(question.display));const closed=practice.snapshot().closed;input.disabled=answered||closed;keypad.querySelectorAll('button').forEach(b=>b.disabled=answered||closed);
  updateAnswerPreview();check.hidden=true;reveal.hidden=answered||closed;nextBtn.hidden=!answered||closed;explanation.hidden=!answered;finish.hidden=closed;again.hidden=!closed;select.disabled=closed;feedback.textContent=outcome?w()[outcome]:'';
  feedback.dataset.outcome=outcome;
  inputRow.dataset.outcome=outcome;inputRow.classList.toggle('answered',answered);
@@ -364,7 +364,7 @@ input.addEventListener('keydown',e=>{const map={Backspace:'⌫',Delete:'C',Enter
 select.onchange=()=>{filter=Number(select.value);advancedLevel=0;levelSelect.value='0';bag=[];next();};
 function restartPractice(){
  elapsed.setRunning(false);practice.end();
- practice=ManatyPracticeV1.createSession();session=empty();combo=best=0;
+ practice=ManatyPracticeV1.createSession();practiceId=0;session=empty();combo=best=0;
  stats.open=false;next();updateTimer();
 }
 clear.onclick=()=>{if(confirm(w().confirm))restartPractice();};

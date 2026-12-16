@@ -937,6 +937,93 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
 #left .stage7-weight math,#right .stage7-weight math{font-size:inherit!important;max-width:100%}
 #left .stage7-weight:has(mfrac),#right .stage7-weight:has(mfrac){min-width:min(100%,clamp(55px,22cqw,90px))!important;min-height:clamp(54px,20cqw,76px)!important;padding:8px 11px!important;font-size:clamp(20px,6.5cqw,27px)!important}
 @media(max-width:570px){.board .pan .stage7-pan-row{gap:4px}#left .stage7-weight,#right .stage7-weight{min-width:min(100%,35px)!important;min-height:36px!important;padding:5px 6px!important;font-size:17px!important}#left .stage7-weight:has(mfrac),#right .stage7-weight:has(mfrac){min-width:min(100%,49px)!important;min-height:49px!important;padding:6px 7px!important;font-size:19px!important}}
+
+/* Practice palette and signed-number entry: scoped to these two workspaces. */
+.stage7-expression-editor .expand-field input,#signChoices .expand-fields-split .expand-field input{box-sizing:border-box;min-width:0;padding:3px 4px;text-align:center;font-size:clamp(22px,2vw,28px);font-variant-numeric:lining-nums;line-height:1.15}
+.stage7-expression-editor .expand-field input{width:clamp(76px,12vw,112px);height:52px}
+#signChoices .expand-fields-split .expand-field:first-child input,#signChoices .expand-fields-split .expand-field:last-child input{width:clamp(76px,12vw,112px)}
+.stage7-expression-editor .expand-field,.stage7-expression-editor .expand-value{flex:none}
+@media(max-width:570px){
+ .stage7-expression-editor,.expand-fields-split{gap:6px}
+ .stage7-expression-editor .expand-field input,#signChoices .expand-fields-split .expand-field:first-child input,#signChoices .expand-fields-split .expand-field:last-child input{width:64px;min-width:64px;height:46px;font-size:23px;padding:2px 3px}
+ #signChoices .expand-fields-split .expand-field:nth-child(2) input{width:38px;padding:2px}
+ .stage7-expression-editor .stage7-sign-slot{width:40px;min-height:44px}
+}
+@media(max-width:360px){
+ .stage7-expression-editor,.expand-fields-split{gap:4px}
+ .stage7-expression-editor .expand-field input,#signChoices .expand-fields-split .expand-field:first-child input,#signChoices .expand-fields-split .expand-field:last-child input{width:60px;min-width:60px;font-size:21px}
+}
+.br2-practice-board .br2-equation{display:flex;align-items:center;justify-content:flex-start;min-height:max-content;height:auto;max-height:none;overflow-x:auto;overflow-y:hidden;padding:14px 8px;flex:none;line-height:1.5}
+.br2-practice-board .br2-equation>math{display:block;flex:0 0 auto;max-width:none;margin-inline:auto;padding-block:3px}
+.br2-advanced-controls input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;accent-color:#17674e}
+.br2-advanced-controls label{gap:8px}
+body:not([data-br2-theme=simple]) .br2-panel{background:#fcfdfb;border-color:#a3baaf}
+body:not([data-br2-theme=simple]) .br2-practice-board{background:linear-gradient(145deg,#dcefe4,#f5faf5);border:1px solid #91bba6;color:#163e30;box-shadow:inset 0 4px #26755a}
+body:not([data-br2-theme=simple]) .br2-board-top .br2-topic{background:#1d634e;color:#fff;border-radius:7px;padding:6px 10px}
+body:not([data-br2-theme=simple]) .br2-practice-board .br2-question-number{color:#245c48}
+body:not([data-br2-theme=simple]) .br2-practice-board .br2-question-prompt{color:#315e4d}
+body:not([data-br2-theme=simple]) .br2-practice-board .br2-equation{background:#fffef9;border:1px solid #b6d2c1;border-radius:12px;color:#103b2c;box-shadow:0 2px 0 #23604712}
+body:not([data-br2-theme=simple]) .br2-practice-board .br2-intro-note{color:#315e4d!important}
+body:not([data-br2-theme=simple]) .br2-practice-head .br2-metrics>[data-metric=combo]{background:#d2ebdf;color:#15533c;border-color:#7eb59c}
+body:not([data-br2-theme=simple]) .br2-practice-head .br2-metrics>[data-metric=best]{background:#fff0cb;color:#765014;border-color:#d5b46b}
+body:not([data-br2-theme=simple]) .br2-practice-head .br2-metrics>[data-metric=score]{background:#e3eefb;color:#244d78;border-color:#a5bedb}
+body:not([data-br2-theme=simple]) .br2-practice-head .br2-metrics>[data-metric=accuracy]{background:#e6f1e9;color:#245741;border-color:#b0cdb9}
+body:not([data-br2-theme=simple]) .br2-practice-head .br2-metrics>[data-hot=true]{background:#ffe0a0;color:#71450b;border-color:#c88f2c}
+body:not([data-br2-theme=simple]) .br2-metrics span{color:inherit}
+body:not([data-br2-theme=simple]) .br2-input-panel{background:#edf3ef;border-color:#a7c2b3}
+body:not([data-br2-theme=simple]) .br2-input-panel .br2-keypad button{background:#fff;border-color:#b1c4b9;color:#153e2f}
+body:not([data-br2-theme=simple]) .br2-input-panel .br2-keypad button:is([data-key="−"],[data-key="/"]){background:#dcece4;color:#18543f;border-color:#91b7a4}
+body:not([data-br2-theme=simple]) .br2-input-panel .br2-keypad button:is([data-key="⌫"],[data-key="C"]){background:#fff0dc;color:#79511f;border-color:#d6b88d}
+body:not([data-br2-theme=simple]) .br2-input-panel .br2-keypad button[data-key="決定"]{background:#17634e;color:#fff;border-color:#135842}
+body:not([data-br2-theme=simple]) .br2-keypad button[data-key="/"][aria-pressed=true]{background:#c2e5d2;border-color:#17674e}
+@media(max-width:849px){.br2-practice-board .br2-equation{padding:8px 4px}.br2-practice-board .br2-equation>math{padding-block:2px}.br2-practice-board .br2-equation{font-size:clamp(1.35rem,5.1vw,2.35rem)}}
+
+/* Compact header: title and mode on the left, stages spanning both desktop rows. */
+body>header{padding-block:5px 4px}
+.top-navigation{margin:0 0 10px;gap:7px 12px;align-items:center}
+.top-navigation .intro{min-width:0;margin:0}
+.top-navigation .intro p{margin-top:2px}
+.top-navigation .br2-nav{justify-self:end;gap:5px;margin:0}
+.top-navigation .br2-nav button{min-height:38px;padding-inline:14px}
+.top-navigation .toolbar{margin:0;gap:5px 8px;align-items:center}
+.top-navigation .toolbar .mode-tabs,.top-navigation .toolbar .session-tools{gap:5px;margin:0}
+.top-navigation .stage-nav{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label selected" "buttons buttons";align-items:center;gap:5px 8px;padding:7px 9px;margin:0;width:100%;min-width:0;max-width:none;align-self:center}
+.top-navigation #stageLabel{grid-area:label;font-size:.75rem;line-height:1.25}
+.top-navigation #stageName{grid-area:selected;text-align:right;font-size:.75rem;line-height:1.25;min-height:0}
+.top-navigation .stage-buttons{grid-area:buttons;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;min-width:0;width:100%;margin:0}
+.top-navigation .stage-buttons button{min-width:0;min-height:43px;padding:4px 2px;line-height:1.15}
+.top-navigation .stage-buttons .stage-short{font-size:clamp(.66rem,.87vw,.78rem)}
+@media(min-width:1200px){
+ .top-navigation{grid-template-columns:minmax(245px,.72fr) max-content minmax(0,1.6fr);grid-template-areas:"intro learning stages" "toolbar toolbar stages";column-gap:9px;row-gap:3px;margin-bottom:8px}
+ .top-navigation .intro h1{font-size:clamp(1.55rem,2.1vw,2rem)}
+ .top-navigation .intro p{font-size:.72rem;line-height:1.3}
+ .top-navigation .br2-nav{justify-self:start;flex-wrap:nowrap;gap:4px}
+ .top-navigation .br2-nav button{min-height:35px;padding:5px 9px}
+ .top-navigation .toolbar{align-content:center;justify-content:flex-start;gap:4px 6px}
+ .top-navigation .toolbar button{min-height:34px;padding:4px 8px}
+ .top-navigation .toolbar .mode-tabs,.top-navigation .toolbar .session-tools{flex:0 0 auto;gap:4px}
+ .top-navigation .stage-nav{align-self:stretch;align-content:center;padding:6px 7px;gap:4px}
+ .top-navigation .stage-buttons button{min-height:42px}
+ .br2-practice .top-navigation .br2-nav{justify-self:end}
+}
+@media(min-width:581px) and (max-width:1199px){
+ .top-navigation{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"intro learning" "toolbar toolbar" "stages stages"}
+ .top-navigation .toolbar{justify-content:flex-start}
+}
+@media(max-width:580px){
+ .top-navigation{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "learning" "toolbar" "stages";gap:5px}
+ .top-navigation .br2-nav{justify-self:stretch}
+ .top-navigation .br2-nav button{flex:1;min-height:44px;padding:5px 8px}
+ .top-navigation .toolbar{gap:4px}
+ .top-navigation .toolbar button{min-height:40px;padding:4px 6px}
+ .top-navigation .stage-nav{padding:6px;gap:4px}
+ .top-navigation .stage-buttons{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .top-navigation .stage-buttons button{min-height:44px}
+ .top-navigation .stage-buttons .stage-short{font-size:.7rem}
+}
+@media(max-width:359px){.top-navigation .stage-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.br2-practice .top-navigation{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"intro learning";gap:8px}
+@media(max-width:580px){.br2-practice .top-navigation{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "learning";gap:5px}}
 </style>
 </head>
 <body data-mode="drop">
