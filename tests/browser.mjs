@@ -65,6 +65,24 @@ try{
  for(const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]){
   await page.setViewportSize({width,height});
   await page.reload();
+  await page.locator('.br2-nav button').first().click();
+  const headerLayout=await page.evaluate(()=>{
+   const bounds=selector=>{const {x,y,width,height}=document.querySelector(selector).getBoundingClientRect();return {x,y,width,height};};
+   const buttons=[...document.querySelectorAll('.stage-buttons button')];
+   return {title:bounds('.top-navigation .intro'),switcher:bounds('.top-navigation .br2-nav'),toolbar:bounds('.top-navigation .toolbar'),stages:bounds('.top-navigation .stage-nav'),label:bounds('#stageLabel'),selected:bounds('#stageName'),rows:new Set(buttons.map(b=>Math.round(b.getBoundingClientRect().y))).size,buttons:buttons.map(b=>({width:b.clientWidth,height:b.clientHeight})),overflow:document.documentElement.scrollWidth>innerWidth+2};
+  });
+  assert.equal(headerLayout.overflow,false);
+  assert.equal(headerLayout.buttons.length,9);
+  assert.ok(Math.abs(headerLayout.label.y-headerLayout.selected.y)<5,'stage label and selected name not aligned');
+  if(width>=1200){
+   assert.ok(headerLayout.switcher.x>=headerLayout.title.x+headerLayout.title.width-2,'desktop title/switcher overlap');
+   assert.ok(headerLayout.stages.x>=headerLayout.toolbar.x+headerLayout.toolbar.width-2,'desktop toolbar/stage overlap');
+   assert.equal(headerLayout.rows,1);
+  }else if(width<=580){
+   assert.ok(headerLayout.stages.y>=headerLayout.toolbar.y+headerLayout.toolbar.height-2,'mobile toolbar/stage overlap');
+   assert.equal(headerLayout.rows,width<=359?3:2);
+   assert.ok(headerLayout.buttons.every(b=>b.height>=40),'mobile stage target too small');
+  }else assert.equal(headerLayout.rows,1);
   await page.locator('.br2-nav button').nth(1).click();
   await page.locator('#br2-topic').selectOption('0');
   assert.equal(await page.locator('.br2-practice-head #br2-topic').count(),1);
