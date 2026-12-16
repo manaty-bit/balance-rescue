@@ -99,7 +99,11 @@ try{
   if(M.pendingGroups(next).some(g=>g.term.k!==1n)){
    assert.equal(await page.locator('#stage7Task [data-stage7-choice=correct]').isVisible(),true);
    if(i===2){
-    await page.locator('#stage7Task [data-stage7-choice=wrong]').first().click();
+    await page.locator('#stage7Task [data-stage7-mistake=clearFactors]').click();
+    assert.match(await page.locator('#stage7Task .guide-message').innerText(),/分母/);
+    await page.locator('#stage7Task [data-stage7-mistake=clearRight]').click();
+    assert.match(await page.locator('#stage7Task .guide-message').innerText(),/右辺/);
+    await page.locator('#stage7Task [data-stage7-mistake=clearBrackets]').click();
     assert.match(await page.locator('#stage7Task .guide-message').innerText(),/分子/);
     await page.locator('#undo').click();await assertStructure(s);
     await operation('multiply',factor);
