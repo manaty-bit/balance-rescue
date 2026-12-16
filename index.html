@@ -1970,7 +1970,8 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     if(!r.state){feedback=r.error;render();return;}
     const next=r.state.stage7;
     if(operation==='multiply'&&M.denominator(next)===1n){
-      const wrong=M.pendingGroups(next).filter(g=>g.term.k!==1n).map(g=>({side:g.side,index:g.index})).slice(0,2);
+      const pair=Array.isArray(amount)?amount:[amount,1];
+      const wrong=M.pendingGroups(next).length?M.clearDistractors(before.stage7,pair[0]/pair[1]):[];
       if(wrong.length){stage7Pending={state:next,wrong,amount};stage7Memory={};feedback='ready';render();return;}
     }
     const err=structureCommit(next,operation,amount);if(err){feedback=err;render();}
