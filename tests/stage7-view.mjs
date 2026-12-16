@@ -28,6 +28,15 @@ try{
    check(math.querySelectorAll('mfrac').length===[...s.left,...s.right].filter(t=>t.d>1n).length,'fraction count');
    check(math.querySelectorAll('mi').length>0,'missing x');
    const D=M.denominator(s);
+   for(const factor of [D,D*2n,-D]){
+    const seen=new Set();
+    for(const c of M.clearDistractors(s,factor)){
+     const e=M.exact(c.state),[a,b]=e.left,[r,k]=e.right;
+     check((a-r)*n!==(k-b)*d,'distractor has correct solution: '+q.display+' '+c.code);
+     const text=V.equation(c.state).textContent;
+     check(!seen.has(text),'duplicate choice');seen.add(text);
+    }
+   }
    s=M.multiply(s,D*2n).state;check(s&&M.denominator(s)===1n,'nonminimal multiple');
    verify();
    const grouped=V.equation(s);
