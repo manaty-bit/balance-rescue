@@ -312,7 +312,7 @@ const finish=el('button'),again=el('button'),practiceResults=el('dl',undefined,'
 finish.type=again.type='button';again.hidden=true;
 actions.append(finish,again);
 const kicker=el('div','RANDOM PRACTICE','br2-kicker');const statsActions=el('div',undefined,'br2-stats-actions');const statsBody=el('div',undefined,'br2-stats-body');
-statsTitle.tabIndex=0;viewResults.onclick=()=>{stats.open=true;statsTitle.focus({preventScroll:true});stats.scrollIntoView({block:'nearest',behavior:'instant'});};save.type=clear.type='button';statsActions.append(save,clear);statsBody.append(practiceResults,table,totalInfo,statsActions,privacy,skip);stats.append(statsTitle,statsBody);work.append(kicker,metrics,header,advancedControls,topic,prompt,display,intro);layout.append(work,inputPanel,stats);panel.append(layout);
+statsTitle.tabIndex=0;viewResults.onclick=()=>{stats.open=true;statsTitle.focus({preventScroll:true});stats.scrollIntoView({block:'nearest',behavior:'instant'});};save.type=clear.type='button';statsActions.append(save,clear);statsBody.append(practiceResults,table,totalInfo,statsActions,privacy,skip);stats.append(statsTitle,statsBody);const practiceHead=el('div',undefined,'br2-practice-head'),practiceBoard=el('div',undefined,'br2-practice-board'),questionNumber=el('div',undefined,'br2-question-number'),boardTop=el('div',undefined,'br2-board-top');prompt.className='br2-question-prompt';boardTop.append(topic,questionNumber);practiceHead.append(kicker,metrics,header,advancedControls);practiceBoard.append(boardTop,prompt,display,intro);work.append(practiceHead,practiceBoard);layout.append(work,inputPanel,stats);panel.append(layout);
 function pct(n,c){return n?Math.round(c/n*100)+'%':w().none;}
 function sum(list){return list.reduce((a,v)=>({n:a.n+v.n,c:a.c+v.c}),{n:0,c:0});}
 function renderStats(){
@@ -334,7 +334,7 @@ function renderStats(){
 }
 function renderQuestion(){
  if(!question)return;
- topic.textContent=w().topic[question.t];display.replaceChildren(formula(question.display));const closed=practice.snapshot().closed;input.disabled=answered||closed;keypad.querySelectorAll('button').forEach(b=>b.disabled=answered||closed);
+ topic.textContent=w().topic[question.t];questionNumber.textContent=(lang()==='ja'?'問題 ':'QUESTION ')+String(practice.snapshot().problems);display.replaceChildren(formula(question.display));const closed=practice.snapshot().closed;input.disabled=answered||closed;keypad.querySelectorAll('button').forEach(b=>b.disabled=answered||closed);
  updateAnswerPreview();check.hidden=true;reveal.hidden=answered||closed;nextBtn.hidden=!answered||closed;explanation.hidden=!answered;finish.hidden=closed;again.hidden=!closed;select.disabled=closed;feedback.textContent=outcome?w()[outcome]:'';
  feedback.dataset.outcome=outcome;
  inputRow.dataset.outcome=outcome;inputRow.classList.toggle('answered',answered);
