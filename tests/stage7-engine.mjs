@@ -67,4 +67,14 @@ assert.equal(model.combineSide(both,'left',5,'+',2).error,'combineConstant');
 assert.deepEqual(toLinear(model.combineSide(both,'left',5,'+',1).state).state,[5,1,0,24]);
 const zero=fromTerms([[1,2,0,1],[-1,2,0,1],[1,0,3,1],[-1,0,3,1]],[[1,1,0,1]]);
 for(const sign of ['+','-'])assert.deepEqual(toLinear(model.combineSide(zero,'left',0,sign,0).state).state,[0,0,1,0]);
+// Common misconceptions: reversed factors, omitted right side and missing parentheses.
+const sample=fromTerms([[1,3,1,4],[1,1,-1,3]],[[-1,0,8,1]]);
+const candidates=model.clearDistractors(sample,12);
+assert.deepEqual(candidates.map(c=>c.code),['clearFactors','clearRight','clearBrackets']);
+assert.deepEqual(exact(candidates[0].state).left,[15n,1n]);
+assert.deepEqual(exact(candidates[0].state).right,[0n,-96n]);
+assert.deepEqual(exact(candidates[1].state).left,[13n,-1n]);
+assert.deepEqual(exact(candidates[1].state).right,[0n,-8n]);
+const solutionZero=fromTerms([[1,1,3,2]],[[1,1,3,1]]);
+assert.ok(!model.clearDistractors(solutionZero,2).some(c=>c.code==='clearRight'));
 console.log('Stage 7 structural engine: six patterns, partial clearing, nonminimal common multiple, errors, swapping, immutable history and exact solution checks passed.');

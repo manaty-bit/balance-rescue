@@ -72,7 +72,7 @@
   container.append(title);
   const message=el('p',mem.message||'','guide-message');message.setAttribute('role','status');
   function fail(code){
-   const text=(ja?{coefficient:'文字の項にかっこの外の数をかけよう。',sign:'かっこの外の符号は、中の両方の項にかかるよ。',constant:'定数項にもかっこの外の数をかけよう。',combine:'符号を含めて同じ種類の項を計算しよう。',combineCoefficient:'文字の項の係数をまとめよう。',combineSign:'定数項の和の符号を確認しよう。',combineConstant:'数の項を符号も含めて計算しよう。',clear:'分子全体をひとまとまりにし、すべての項に同じ数をかけよう。',multiple:'すべての分母で割り切れる最小の正の整数を選ぼう。',limit:'表示できる桁数を超えます。別の操作を選ぼう。',invalid:'入力を確かめよう。'}:{coefficient:'Multiply the variable term by the outside number.',sign:'Distribute the outside sign to both terms.',constant:'Multiply the constant by the outside number too.',combine:'Check the signs and add like terms.',combineCoefficient:'Combine the coefficients of x.',combineSign:'Check the sign of the constant sum.',combineConstant:'Add the constant terms, including their signs.',clear:'Keep each numerator grouped and multiply every term.',multiple:'Choose the least positive common multiple.',limit:'That exceeds the board limit. Choose another operation.',invalid:'Check your input.'})[code]|| (ja?'入力を確かめよう。':'Check your input.');
+   const text=(ja?{coefficient:'文字の項にかっこの外の数をかけよう。',sign:'かっこの外の符号は、中の両方の項にかかるよ。',constant:'定数項にもかっこの外の数をかけよう。',combine:'符号を含めて同じ種類の項を計算しよう。',combineCoefficient:'文字の項の係数をまとめよう。',combineSign:'定数項の和の符号を確認しよう。',combineConstant:'数の項を符号も含めて計算しよう。',clear:'分子全体をひとまとまりにし、すべての項に同じ数をかけよう。',clearBrackets:'分子全体をかっこでまとめよう。定数項にも数をかけるよ。',clearFactors:'かっこの前の数は、両辺にかけた数をその分母で割って求めよう。',clearRight:'左辺だけでなく、右辺にも同じ数をかけよう。',clearTerm:'整数の項にも同じ数をかけよう。',multiple:'すべての分母で割り切れる最小の正の整数を選ぼう。',limit:'表示できる桁数を超えます。別の操作を選ぼう。',invalid:'入力を確かめよう。'}:{coefficient:'Multiply the variable term by the outside number.',sign:'Distribute the outside sign to both terms.',constant:'Multiply the constant by the outside number too.',combine:'Check the signs and add like terms.',combineCoefficient:'Combine the coefficients of x.',combineSign:'Check the sign of the constant sum.',combineConstant:'Add the constant terms, including their signs.',clear:'Keep each numerator grouped and multiply every term.',clearBrackets:'Keep the numerator grouped. Multiply the constant term too.',clearFactors:'Divide the multiplier by each original denominator to find the coefficient.',clearRight:'Multiply the right side by the same number as the left side.',clearTerm:'Multiply the integer term too.',multiple:'Choose the least positive common multiple.',limit:'That exceeds the board limit. Choose another operation.',invalid:'Check your input.'})[code]|| (ja?'入力を確かめよう。':'Check your input.');
    mem.message=text;message.textContent=text;opts.onWrong(code);
   }
   if(phase==='checkClear'){
@@ -81,9 +81,10 @@
    const options=[null,...pending.wrong];
    if(!mem.order)mem.order=options.map((_,i)=>i).sort(()=>Math.random()-.5);
    for(const i of mem.order){
-    const b=button(undefined,()=>{if(i===0)opts.onConfirm();else{fail('clear');b.dataset.wrong='true';}});
+    const b=button(undefined,()=>{if(i===0)opts.onConfirm();else{fail(options[i].code);b.dataset.wrong='true';}});
     b.dataset.stage7Choice=i===0?'correct':'wrong';
-    b.append(V.equation(pending.state,options[i]));choices.append(b);
+    if(i!==0)b.dataset.stage7Mistake=options[i].code;
+    b.append(V.equation(i===0?pending.state:options[i].state));choices.append(b);
    }
    container.append(choices,message);return;
   }

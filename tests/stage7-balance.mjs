@@ -40,6 +40,25 @@ try{
   assert.ok(await page.locator('#left .stage7-weight').count()>0);
   assert.ok(await page.locator('#right .stage7-weight').count()>0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'viewport overflow');
+  const weights=await page.evaluate(()=>{
+   const problems=[];
+   for(const pan of document.querySelectorAll('#left,#right')){
+    const bounds=pan.getBoundingClientRect();
+    const tiles=[...pan.querySelectorAll('.stage7-weight')];
+    for(let i=0;i<tiles.length;i++){
+     const tile=tiles[i],r=tile.getBoundingClientRect(),fraction=tile.querySelector('mfrac'),math=tile.querySelector('math');
+     if(r.height<(fraction?48:35)-1)problems.push('weight too short');
+     if(parseFloat(getComputedStyle(math).fontSize)<(fraction?17:16))problems.push('math too small');
+     if(r.left<bounds.left-1||r.right>bounds.right+1||r.top<bounds.top-1||r.bottom>bounds.bottom+1)problems.push('weight outside pan');
+     for(const other of tiles.slice(i+1)){
+      const b=other.getBoundingClientRect();
+      if(Math.min(r.right,b.right)-Math.max(r.left,b.left)>1&&Math.min(r.bottom,b.bottom)-Math.max(r.top,b.top)>1)problems.push('weights overlap');
+     }
+    }
+   }
+   return problems;
+  });
+  assert.deepEqual(weights,[]);
  }
  async function expand(s,wrong=false){
   const {side,index,term:t}=M.pendingGroups(s)[0],a=t.k*t.a,b=t.k*t.b;
@@ -99,7 +118,11 @@ try{
   if(M.pendingGroups(next).some(g=>g.term.k!==1n)){
    assert.equal(await page.locator('#stage7Task [data-stage7-choice=correct]').isVisible(),true);
    if(i===2){
-    await page.locator('#stage7Task [data-stage7-choice=wrong]').first().click();
+    await page.locator('#stage7Task [data-stage7-mistake=clearFactors]').click();
+    assert.match(await page.locator('#stage7Task .guide-message').innerText(),/分母/);
+    await page.locator('#stage7Task [data-stage7-mistake=clearRight]').click();
+    assert.match(await page.locator('#stage7Task .guide-message').innerText(),/右辺/);
+    await page.locator('#stage7Task [data-stage7-mistake=clearBrackets]').click();
     assert.match(await page.locator('#stage7Task .guide-message').innerText(),/分子/);
     await page.locator('#undo').click();await assertStructure(s);
     await operation('multiply',factor);
