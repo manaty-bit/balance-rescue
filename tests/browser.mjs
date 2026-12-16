@@ -69,7 +69,7 @@ try{
   const headerLayout=await page.evaluate(()=>{
    const bounds=selector=>{const {x,y,width,height}=document.querySelector(selector).getBoundingClientRect();return {x,y,width,height};};
    const buttons=[...document.querySelectorAll('.stage-buttons button')];
-   return {title:bounds('.top-navigation .intro'),switcher:bounds('.top-navigation .br2-nav'),toolbar:bounds('.top-navigation .toolbar'),stages:bounds('.top-navigation .stage-nav'),label:bounds('#stageLabel'),selected:bounds('#stageName'),rows:new Set(buttons.map(b=>Math.round(b.getBoundingClientRect().y))).size,buttons:buttons.map(b=>({width:b.clientWidth,height:b.clientHeight})),overflow:document.documentElement.scrollWidth>innerWidth+2};
+   return {nav:bounds('.top-navigation'),title:bounds('.top-navigation .intro'),switcher:bounds('.top-navigation .br2-nav'),toolbar:bounds('.top-navigation .toolbar'),stages:bounds('.top-navigation .stage-nav'),label:bounds('#stageLabel'),selected:bounds('#stageName'),rows:new Set(buttons.map(b=>Math.round(b.getBoundingClientRect().y))).size,buttons:buttons.map(b=>({width:b.clientWidth,height:b.clientHeight})),overflow:document.documentElement.scrollWidth>innerWidth+2};
   });
   assert.equal(headerLayout.overflow,false);
   assert.equal(headerLayout.buttons.length,9);
@@ -78,6 +78,8 @@ try{
    assert.ok(headerLayout.switcher.x>=headerLayout.title.x+headerLayout.title.width-2,'desktop title/switcher overlap');
    assert.ok(headerLayout.stages.x>=headerLayout.toolbar.x+headerLayout.toolbar.width-2,'desktop toolbar/stage overlap');
    assert.equal(headerLayout.rows,1);
+   assert.ok(headerLayout.stages.y<=headerLayout.title.y+8,'stage card should span both header rows');
+   assert.ok(headerLayout.nav.height<=115,'desktop navigation uses excessive vertical space');
   }else if(width<=580){
    assert.ok(headerLayout.stages.y>=headerLayout.toolbar.y+headerLayout.toolbar.height-2,'mobile toolbar/stage overlap');
    assert.equal(headerLayout.rows,width<=359?3:2);
