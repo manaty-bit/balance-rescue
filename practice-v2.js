@@ -278,7 +278,7 @@ levelSelect.onchange=()=>{advancedLevel=Number(levelSelect.value);bag=[];next();
 guideCheck.onchange=()=>{guideEnabled=guideCheck.checked;guidedOptions=[];renderQuestion();};
 function renderAdvanced(){
  const ja=lang()==='ja',g=question.group?.advanced,closed=practice.snapshot().closed,enabled=Boolean(g&&guideEnabled&&!answered&&!closed),blocking=enabled&&guidedStep<3;
- advancedControls.hidden=filter!==6&&!g;levelSelect.hidden=levelLabel.hidden=filter!==6;guideCheck.disabled=stageSeven||answered||closed||guidedStep>0||guidedWrong;levelSelect.disabled=closed;
+ advancedControls.hidden=filter!==6&&!g;levelSelect.hidden=levelLabel.hidden=filter!==6;guideCheck.disabled=answered||closed||guidedStep>0||guidedWrong;levelSelect.disabled=closed;
  guide.hidden=!enabled;guide.replaceChildren();answerLabel.hidden=inputRow.hidden=keypad.hidden=help.hidden=blocking;
  if(!enabled)return;
  const history=el('div',undefined,'br2-guide-history');
@@ -378,7 +378,7 @@ save.onclick=()=>{
  session.forEach((v,i)=>{ctx.fillText(t.topic[i],60,310+i*78,680);ctx.fillText(v.n?v.c+'/'+v.n+'   '+pct(v.n,v.c):t.none,760,310+i*78,365);});ctx.font='22px system-ui,sans-serif';ctx.fillText(t.privacy,60,865,1080);
  canvas.toBlob(blob=>{if(!blob){feedback.textContent=t.saveError;return;}const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='balance-lab-practice-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);},'image/png');
 };
-let active=false,theme='fun',stageSeven=false,previousFilter=-1,previousLevel=0,previousGuide=true;
+let active=false,theme='fun';
 try{if(localStorage.getItem('balance-rescue-theme-v2')==='simple')theme='simple';}catch{}
 function updateTheme(){document.body.dataset.br2Theme=theme;themeBtn.textContent=theme==='fun'?'FUN':'SIMPLE';themeBtn.setAttribute('aria-label',lang()==='ja'?'表示テーマ '+themeBtn.textContent+'（切り替え）':'Display theme '+themeBtn.textContent+' (toggle)');themeBtn.setAttribute('aria-pressed',String(theme==='fun'));}
 themeBtn.onclick=()=>{theme=theme==='fun'?'simple':'fun';try{localStorage.setItem('balance-rescue-theme-v2',theme);}catch{}updateTheme();};
@@ -388,47 +388,20 @@ function toggle(nextMode){
  learnBtn.setAttribute('aria-pressed',String(!active));practiceBtn.setAttribute('aria-pressed',String(active));
  if(active&&!question&&!practice.snapshot().closed)next();updateTimer();document.dispatchEvent(new Event('br2modechange'));
 }
-const stageBtn=$('stageAdvanced');
-function stageUI(){
- const ja=lang()==='ja';
- kicker.textContent=stageSeven?(ja?'STAGE 7 · 分数の応用':'STAGE 7 · FRACTION EXPRESSIONS'):'RANDOM PRACTICE';
- stageBtn.setAttribute('aria-pressed',String(stageSeven&&active));
- if(stageSeven&&active)stageBtn.setAttribute('aria-current','step');else stageBtn.removeAttribute('aria-current');
- learnBtn.setAttribute('aria-pressed',String(!active||stageSeven));
- practiceBtn.setAttribute('aria-pressed',String(active&&!stageSeven));
- select.hidden=selectLabel.hidden=stageSeven;
- guideLabel.hidden=stageSeven;
- intro.textContent=stageSeven?(ja?'分母を払う → かっこを外す → 等式の性質で解く。':'Clear denominators, expand brackets, then solve.'):w().intro;
-}
-function exitStageSeven(){
- if(!stageSeven)return;
- stageSeven=false;filter=previousFilter;advancedLevel=previousLevel;guideEnabled=previousGuide;guideCheck.checked=guideEnabled;
- select.value=String(filter);levelSelect.value=String(advancedLevel);bag=[];question=null;
-}
-function openStageSeven(){
- if($('dropMode').disabled||$('quizMode').disabled)return;
- if(!stageSeven){previousFilter=filter;previousLevel=advancedLevel;previousGuide=guideEnabled;}
- stageSeven=true;filter=6;advancedLevel=0;guideEnabled=true;guideCheck.checked=true;
- select.value='6';levelSelect.value='0';bag=[];question=null;
- if(practice.snapshot().closed)restartPractice();
- toggle(true);stageUI();
-}
-stageBtn.onclick=openStageSeven;
-learnBtn.onclick=()=>{exitStageSeven();toggle(false);stageUI();};
-practiceBtn.onclick=()=>{exitStageSeven();if(practice.snapshot().closed)restartPractice();toggle(true);stageUI();};
-document.querySelector('[data-ml-app-home]').addEventListener('click',()=>{exitStageSeven();toggle(false);stageUI();});
+learnBtn.onclick=()=>toggle(false);
+practiceBtn.onclick=()=>{if(practice.snapshot().closed)restartPractice();toggle(true);};
+document.querySelector('[data-ml-app-home]').addEventListener('click',()=>toggle(false));
 function translate(){
  const t=w();learnBtn.textContent=t.learn;practiceBtn.textContent=t.practice;nav.setAttribute('aria-label',t.learnModes);selectLabel.textContent=t.select;
  select.replaceChildren(...[t.all,...t.topic].map((v,i)=>{const opt=el('option',v);opt.value=String(i-1);return opt;}));select.value=String(filter);
  const ja=lang()==='ja';levelLabel.textContent=ja?'レベル':'Level';levelSelect.replaceChildren(...(ja?['全レベル','1 分子が式','2 分数の和','3 分数の差','4 両辺に分数','5 整数・分数の混合']:['All levels','1 Numerator expression','2 Sum of fractions','3 Difference of fractions','4 Fractions on both sides','5 Mixed integer and fractions']).map((label,i)=>{const option=el('option',label);option.value=String(i);return option;}));levelSelect.value=String(advancedLevel);guideLabel.lastChild.textContent=ja?'途中式チェック':'Check intermediate steps';
  intro.textContent=t.intro;prompt.textContent=t.question;answerLabel.textContent=lang()==='ja'?'解を入力しよう':'Enter the solution';help.textContent=t.inputHelp;check.textContent=t.check;keypad.querySelector('[data-key="/"]').textContent=lang()==='ja'?'分数':'Fraction';keypad.querySelector('[data-key="決定"]').textContent=lang()==='ja'?'決定':'Submit';keypad.setAttribute('aria-label',lang()==='ja'?'画面入力':'On-screen keypad');reveal.textContent=t.reveal;nextBtn.textContent=t.next;statsTitle.textContent=t.result+(lang()==='ja'?'・分野別の正答率と画像保存':' · Topic accuracy and image export');viewResults.textContent=lang()==='ja'?'結果を見る':'View results';save.textContent=t.save;clear.textContent=t.clear;privacy.textContent=t.privacy;skip.textContent=t.skip;
  finish.textContent=lang()==='ja'?'演習を終える':'Finish practice';again.textContent=lang()==='ja'?'もう一度練習する':'Practice again';
- updateTheme();renderQuestion();renderStats();stageUI();
+ updateTheme();renderQuestion();renderStats();
 }
 $('language').addEventListener('click',translate);
-const observer=new MutationObserver(()=>{practiceBtn.disabled=$('dropMode').disabled||$('quizMode').disabled;stageBtn.disabled=practiceBtn.disabled;});
+const observer=new MutationObserver(()=>{practiceBtn.disabled=$('dropMode').disabled||$('quizMode').disabled;});
 observer.observe($('dropMode'),{attributes:true,attributeFilter:['disabled']});observer.observe($('quizMode'),{attributes:true,attributeFilter:['disabled']});
 toggle(false);translate();
-if(new URLSearchParams(location.search).get('stage')==='7')openStageSeven();
 window.BalanceRescuePractice={parse,rational,bank,solutions,fractionCoeffs};
 })();

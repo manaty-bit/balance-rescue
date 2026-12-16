@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import M from '../stage7-engine.js';
+
+const url=pathToFileURL(resolve('index.html')).href;
+const browser=await chromium.launch({headless:true});
+const examples=[
+ {left:[[1,2,3,5]],right:[[1,0,7,1]]},
+ {left:[[1,1,2,3],[1,1,-1,2]],right:[[1,0,4,1]]},
+ {left:[[1,3,-4,4],[-1,1,2,3]],right:[[1,0,5,1]]},
+ {left:[[1,-3,-5,2]],right:[[1,-2,-10,3]]},
+ {left:[[1,0,5,1],[-1,2,-6,4]],right:[[1,3,-1,2]]},
+ {left:[[1,2,-3,6],[-1,3,1,4]],right:[[1,0,2,1],[-1,1,0,1]]}
+];
+const abs=n=>n<0n?-n:n;
+try{
+ const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'});
+ const errors=[],remote=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(/^https?:/.test(r.url()))remote.push(r.url());});
+ const key=async k=>page.locator('#freeKeys button[data-key="'+k+'"]').click();
+ async function operation(op,amount){
+  const pair=Array.isArray(amount)?amount:[amount,1];
+  const [n,d]=pair;
+  const variable=op==='addVariable'||op==='remove';
+  const buttonOp=op==='addVariable'?'add':op==='remove'?'subtract':op;
+  await page.locator('#cards button[data-op="'+buttonOp+'"]').click();
+  await key('C');
+  for(const ch of String(n))await key(ch==='-'?'−':ch);
+  if(d!==1){await key('/');for(const ch of String(d))await key(ch);}
+  if(variable)await key('x');
+  await page.locator('#drop').click();
+ }
+ async function assertStructure(s){
+  const expected=await page.evaluate(state=>BalanceStage7View.equation(state).textContent,s);
+  assert.equal(await page.locator('#equation math').textContent(),expected);
+  assert.equal(await page.locator('.play-layout').isVisible(),true);
+  assert.ok(await page.locator('#left .stage7-weight').count()>0);
+  assert.ok(await page.locator('#right .stage7-weight').count()>0);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'viewport overflow');
+ }
+ async function expand(s,wrong=false){
+  const {side,index,term:t}=M.pendingGroups(s)[0],a=t.k*t.a,b=t.k*t.b;
+  await page.locator('[data-stage7-group="'+side+':'+index+'"]').click();
+  const input=i=>page.locator('[data-stage7-input="'+i+'"]');
+  await input(0).fill(String(a));
+  await input(1).fill(wrong?(b<0n?'+':'-'):(b<0n?'-':'+'));
+  await input(2).fill(String(abs(b)));
+  await page.locator('#stage7Task .stage7-check').click();
+  if(wrong){
+   assert.match(await page.locator('#stage7Task .guide-message').innerText(),/符号/);
+   await input(1).fill(b<0n?'-':'+');
+   await page.locator('#stage7Task .stage7-check').click();
+  }
+  return M.expand(s,side,index,a,b<0n?'-':'+',abs(b)).state;
+ }
+ async function combine(s){
+  const {side,kind,values}=M.pendingCombinations(s)[0],n=values.reduce((a,b)=>a+b,0n);
+  await page.locator('[data-stage7-combine="'+side+':'+kind+'"]').click();
+  await page.locator('[data-stage7-sum]').fill(String(n));
+  await page.locator('#stage7Task .stage7-check').click();
+  return M.combine(s,side,kind,n).state;
+ }
+ await page.goto(url+'?stage=7');
+ assert.match(await page.locator('#stageName').innerText(),/7.*分数の応用/);
+ for(let i=0;i<examples.length;i++){
+  const q=examples[i];let s=M.fromTerms(q.left,q.right);
+  if(i===1)await page.setViewportSize({width:320,height:568});
+  if(i===3)await page.setViewportSize({width:1366,height:768});
+  await assertStructure(s);
+  if(i===1){
+   await operation('multiply',2);
+   s=M.multiply(s,2).state;await assertStructure(s);
+   assert.match(await page.locator('#feedback').innerText(),/まだ分母/);
+   await page.locator('#undo').click();s=M.fromTerms(q.left,q.right);await assertStructure(s);
+  }
+  if(i===2){
+   await page.locator('#swapSides').click();s=M.swap(s).state;await assertStructure(s);
+   await page.locator('#swapSides').click();s=M.swap(s).state;await assertStructure(s);
+  }
+  const factor=Number(M.denominator(s))*(i===2?2:1);
+  await operation('multiply',factor);
+  const next=M.multiply(s,factor).state;
+  if(M.pendingGroups(next).some(g=>g.term.k!==1n)){
+   assert.equal(await page.locator('#stage7Task [data-stage7-choice=correct]').isVisible(),true);
+   if(i===2){
+    await page.locator('#stage7Task [data-stage7-choice=wrong]').first().click();
+    assert.match(await page.locator('#stage7Task .guide-message').innerText(),/分子/);
+    await page.locator('#undo').click();await assertStructure(s);
+    await operation('multiply',factor);
+   }
+   await page.locator('#stage7Task [data-stage7-choice=correct]').click();
+  }
+  s=next;await assertStructure(s);
+  let first=true;
+  while(M.phase(s)==='expand'){
+   const before=s;s=await expand(s,i===2&&first);
+   if(i===0&&first){
+    // Undo the structural-to-linear handoff and expand again.
+    await page.locator('#undo').click();await assertStructure(before);s=await expand(before);
+   }
+   first=false;
+   if(M.phase(s)!=='linear')await assertStructure(s);
+  }
+  while(M.phase(s)==='combine'){
+   s=await combine(s);if(M.phase(s)!=='linear')await assertStructure(s);
+  }
+  assert.equal(await page.locator('#stage7Task').isVisible(),false);
+  let linear=M.toLinear(s).state;
+  for(let guard=0;guard<8;guard++){
+   const done=await page.evaluate(state=>BalanceRescue.form(state)===3,linear);
+   if(done)break;
+   const [op,n]=await page.evaluate(state=>BalanceRescue.directMove(state),linear);
+   const r=await page.evaluate(({state,op,n})=>BalanceRescue.apply(state,op,n),{state:linear,op,n});
+   assert.ok(r.state,JSON.stringify(r));
+   await operation(op,n);
+   linear=r.state;
+  }
+  assert.equal(await page.evaluate(state=>BalanceRescue.form(state)===3,linear),true);
+  assert.equal(await page.locator('#next').isVisible(),true);
+  assert.match(await page.locator('#feedback').innerText(),/解が求まりました/);
+  assert.ok(await page.locator('#history math').count()>0);
+  await page.locator('#next').click();
+ }
+ assert.equal(await page.locator('#recordDialog').isVisible(),true);
+ assert.match(await page.locator('#recordList').innerText(),/全6問/);
+ const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('balance-rescue-record-v1')));
+ assert.equal(stored.stages[7].best.total,6);
+ await page.locator('#closeRecords').click();
+ await page.goto(url+'?stage=7&mode=quiz');
+ assert.equal(await page.locator('#stage7Task [data-stage7-multiplier="5"]').isVisible(),true);
+ await page.locator('#stage7Task [data-stage7-multiplier="6"]').click();
+ assert.match(await page.locator('#stage7Task .guide-message').innerText(),/最小/);
+ await page.locator('#stage7Task [data-stage7-multiplier="5"]').click();
+ const state=M.multiply(M.fromTerms(examples[0].left,examples[0].right),5).state;
+ await expand(state);
+ assert.equal(await page.locator('#guidedQuiz').isVisible(),true);
+ await page.locator('#language').click();
+ assert.match(await page.locator('#stageName').innerText(),/Fraction expressions/);
+ await page.locator('#language').click();
+ await page.locator('.br2-nav button').nth(1).click();
+ assert.equal(await page.locator('#br2-topic').isVisible(),true);
+ await page.locator('.br2-nav button').first().click();
+ assert.match(await page.locator('#stageName').innerText(),/分数の応用/);
+ assert.deepEqual(errors,[]);
+ assert.deepEqual(remote,[]);
+ console.log('Stage 7: all six balance patterns, partial clearing, nonminimal multiple, bracket/sign feedback, undo, swap, handoff, records, mobile, quiz and language switch passed.');
+}finally{await browser.close();}

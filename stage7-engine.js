@@ -1,0 +1,102 @@
+/* Stage 7: structural, exact equation transformations.
+   A term is k(a*x+b)/d; k is signed, d is positive.
+   Keep numerator groups intact until the learner explicitly expands them.
+   This module is UI-independent; it does not read or write learning records. */
+(function(root,factory){
+ const api=factory();
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.BalanceStage7=api;
+})(globalThis,function(){
+ 'use strict';
+ const LIMIT=1000000000n;
+ const abs=n=>n<0n?-n:n;
+ function gcd(a,b){a=abs(a);b=abs(b);while(b)[a,b]=[b,a%b];return a||1n;}
+ const lcm=(a,b)=>a/gcd(a,b)*b;
+ function integer(value){
+  if(typeof value==='bigint')return value;
+  if(typeof value==='number'&&Number.isSafeInteger(value))return BigInt(value);
+  if(typeof value==='string'&&/^[-+]?\d{1,10}$/.test(value))return BigInt(value);
+  throw Error('invalid');
+ }
+ function term(k,a,b,d=1n){
+  [k,a,b,d]=[k,a,b,d].map(integer);
+  if(d<=0n)throw Error('invalid');
+  const g=gcd(k,d);k/=g;d/=g;
+  if([k,a,b,d,k*a,k*b].some(v=>abs(v)>LIMIT))throw Error('limit');
+  return Object.freeze({k,a,b,d});
+ }
+ const atom=(kind,n)=>kind==='x'?term(n,1,0):term(n,0,1);
+ const clean=ts=>Object.freeze(ts.filter(t=>t.k&&(t.a||t.b)));
+ const state=(left,right)=>Object.freeze({left:clean(left),right:clean(right)});
+ function fromTerms(left,right){
+  const make=([sign,a,b,d])=>{
+   if(sign!==1&&sign!==-1)throw Error('invalid');
+   return term(sign,a,b,d);
+  };
+  return state(left.map(make),right.map(make));
+ }
+ const all=s=>[...s.left,...s.right];
+ const denominator=s=>all(s).reduce((v,t)=>lcm(v,t.d),1n);
+ const isGroup=t=>t.a!==0n&&t.b!==0n;
+ function pendingGroups(s){
+  return ['left','right'].flatMap(side=>s[side].flatMap((t,index)=>isGroup(t)?[{side,index,term:t}]:[]));
+ }
+ function pendingCombinations(s){
+  const result=[];
+  for(const side of ['left','right'])for(const kind of ['x','number']){
+   const entries=s[side].map((t,index)=>({t,index})).filter(({t})=>kind==='x'?t.a!==0n&&t.b===0n:t.a===0n&&t.b!==0n);
+   if(entries.length>1)result.push({side,kind,indices:entries.map(e=>e.index),values:entries.map(({t})=>t.k*(kind==='x'?t.a:t.b))});
+  }
+  return result;
+ }
+ function phase(s){return denominator(s)>1n?'denominator':pendingGroups(s).length?'expand':pendingCombinations(s).length?'combine':'linear';}
+ function multiply(s,value){
+  try{
+   const n=integer(value);if(!n)return {error:'zeroMultiply'};
+   if(phase(s)!=='denominator')return {error:'finishStructure'};
+   if(n===1n)return {error:'unchanged'};
+   if(abs(n)>LIMIT)return {error:'limit'};
+   const map=ts=>ts.map(t=>term(t.k*n,t.a,t.b,t.d));
+   return {state:state(map(s.left),map(s.right))};
+  }catch(e){return {error:e.message==='limit'?'limit':'invalid'};}
+ }
+ function swap(s){return {state:state(s.right,s.left)};}
+ function expand(s,side,index,coefficient,sign,magnitude){
+  if(phase(s)!=='expand')return {error:'wrongPhase'};
+  const t=s[side]?.[index];if(!t||!isGroup(t))return {error:'invalid'};
+  let x,m;
+  try{x=integer(coefficient);m=integer(magnitude);}catch{return {error:'invalid'};}
+  if(!['+','-','−'].includes(sign)||m<0n)return {error:'invalid'};
+  const b=sign==='+'?m:-m;
+  if(x!==t.k*t.a)return {error:'coefficient'};
+  if((b<0n)!==(t.k*t.b<0n))return {error:'sign'};
+  if(b!==t.k*t.b)return {error:'constant'};
+  const ts=s[side].slice();ts.splice(index,1,atom('x',x),atom('number',b));
+  return {state:side==='left'?state(ts,s.right):state(s.left,ts)};
+ }
+ function combine(s,side,kind,value){
+  if(phase(s)!=='combine')return {error:'wrongPhase'};
+  const group=pendingCombinations(s).find(g=>g.side===side&&g.kind===kind);
+  if(!group)return {error:'invalid'};
+  let n;try{n=integer(value);}catch{return {error:'invalid'};}
+  const expected=group.values.reduce((a,b)=>a+b,0n);
+  if(n!==expected)return {error:'combine'};
+  if(abs(n)>LIMIT)return {error:'limit'};
+  const first=group.indices[0],indices=new Set(group.indices);
+  const ts=s[side].flatMap((t,i)=>i===first?[atom(kind,n)]:indices.has(i)?[]:[t]);
+  return {state:side==='left'?state(ts,s.right):state(s.left,ts)};
+ }
+ function coefficients(ts,D=1n){
+  return ts.reduce(([a,b],t)=>[a+t.k*t.a*(D/t.d),b+t.k*t.b*(D/t.d)],[0n,0n]);
+ }
+ function toLinear(s){
+  if(phase(s)!=='linear')return {error:'finishStructure'};
+  const result=[...coefficients(s.left),...coefficients(s.right)];
+  if(result.some(n=>abs(n)>LIMIT))return {error:'limit'};
+  return {state:result.map(Number)};
+ }
+ function exact(s){
+  const d=denominator(s);return {d,left:coefficients(s.left,d),right:coefficients(s.right,d)};
+ }
+ return Object.freeze({fromTerms,denominator,phase,pendingGroups,pendingCombinations,multiply,swap,expand,combine,toLinear,exact});
+});
