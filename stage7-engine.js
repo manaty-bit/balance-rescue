@@ -109,8 +109,44 @@
   if(result.some(n=>abs(n)>LIMIT))return {error:'limit'};
   return {state:result.map(Number)};
  }
+ // Wrong answers are built from plausible operations on the original terms.
+ // Reject any candidate with the same solution set (or the same equation).
+ function clearDistractors(before,value){
+  const n=integer(value),correct=multiply(before,n).state;
+  if(!correct||denominator(correct)!==1n)return [];
+  const e=exact(correct),A=e.left[0]-e.right[0],B=e.right[1]-e.left[1];
+  const key=s=>JSON.stringify(s,(_,v)=>typeof v==='bigint'?String(v):v);
+  const seen=new Set([key(correct)]),out=[];
+  function add(code,wrong){
+   const w=exact(wrong),a=w.left[0]-w.right[0],b=w.right[1]-w.left[1];
+   if((a!==0n&&a*B===A*b)||(a===0n&&b===0n)||seen.has(key(wrong)))return;
+   seen.add(key(wrong));out.push({code,state:wrong});
+  }
+  function attempt(code,fn){try{add(code,fn());}catch{/* A distractor may exceed the display limit. */}}
+  const scaled=ts=>ts.map(t=>term(t.k*n,t.a,t.b,t.d));
+  const denoms=[...new Set(all(before).filter(t=>t.d>1n).map(t=>t.d))];
+  if(denoms.length>1){
+   // Exchange the clearing factors for the first two distinct denominators.
+   const [p,q]=denoms;
+   const reverse=ts=>ts.map(t=>t.d===p?term(t.k*(n/q),t.a,t.b):t.d===q?term(t.k*(n/p),t.a,t.b):term(t.k*n,t.a,t.b,t.d));
+   attempt('clearFactors',()=>state(reverse(before.left),reverse(before.right)));
+  }
+  attempt('clearRight',()=>state(scaled(before.left),before.right));
+  for(const {side,index,term:t} of pendingGroups(correct)){
+   attempt('clearBrackets',()=>{
+    const ts=correct[side].slice();
+    ts.splice(index,1,atom('x',t.k*t.a),atom('number',t.b));
+    return side==='left'?state(ts,correct.right):state(correct.left,ts);
+   });
+  }
+  // Other common omission: an integer term on the left was not multiplied.
+  for(const [i,t] of before.left.entries())if(t.d===1n){
+   attempt('clearTerm',()=>state(before.left.map((v,j)=>j===i?v:term(v.k*n,v.a,v.b,v.d)),scaled(before.right)));
+  }
+  return out.slice(0,3);
+ }
  function exact(s){
   const d=denominator(s);return {d,left:coefficients(s.left,d),right:coefficients(s.right,d)};
  }
- return Object.freeze({fromTerms,denominator,phase,pendingGroups,pendingCombinations,multiply,swap,expand,combine,combineSide,toLinear,exact});
+ return Object.freeze({fromTerms,denominator,phase,pendingGroups,pendingCombinations,multiply,swap,expand,combine,combineSide,toLinear,exact,clearDistractors});
 });
