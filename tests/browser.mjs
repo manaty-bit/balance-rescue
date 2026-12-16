@@ -69,6 +69,10 @@ try{
   await page.locator('#br2-topic').selectOption('0');
   assert.equal(await page.locator('.br2-practice-head #br2-topic').count(),1);
   assert.equal(await page.locator('.br2-work .br2-practice-board .br2-equation').isVisible(),true);
+  assert.match(await page.locator('.br2-question-number').innerText(),/\b[1-9]\d*$/);
+  assert.ok(await page.locator('.br2-equation').evaluate(e=>e.scrollHeight<=e.clientHeight+2),'vertical equation clipping');
+  const metricColors=await page.locator('.br2-metrics>div').evaluateAll(nodes=>nodes.map(e=>getComputedStyle(e).backgroundColor));
+  if(await page.locator('body').getAttribute('data-br2-theme')!=='simple')assert.ok(new Set(metricColors).size>=3);
   assert.equal(await page.locator('.br2-work .br2-explain').isVisible(),false);
   assert.equal(await page.locator('.br2-input-panel .br2-keypad').isVisible(),true);
   const questionBox=await page.locator('.br2-practice-board').boundingBox(),inputBox=await page.locator('.br2-input-panel').boundingBox();
