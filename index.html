@@ -977,6 +977,45 @@ body:not([data-br2-theme=simple]) .br2-input-panel .br2-keypad button:is([data-k
 body:not([data-br2-theme=simple]) .br2-input-panel .br2-keypad button[data-key="決定"]{background:#17634e;color:#fff;border-color:#135842}
 body:not([data-br2-theme=simple]) .br2-keypad button[data-key="/"][aria-pressed=true]{background:#c2e5d2;border-color:#17674e}
 @media(max-width:849px){.br2-practice-board .br2-equation{padding:8px 4px}.br2-practice-board .br2-equation>math{padding-block:2px}.br2-practice-board .br2-equation{font-size:clamp(1.35rem,5.1vw,2.35rem)}}
+
+/* Compact, aligned header: title and learning switch first, operations and stages next. */
+body>header{padding-block:5px 4px}
+.top-navigation{margin:0 0 10px;gap:7px 12px;align-items:center}
+.top-navigation .intro{min-width:0;margin:0}
+.top-navigation .intro p{margin-top:2px}
+.top-navigation .br2-nav{justify-self:end;gap:5px;margin:0}
+.top-navigation .br2-nav button{min-height:38px;padding-inline:14px}
+.top-navigation .toolbar{margin:0;gap:5px 8px;align-items:center}
+.top-navigation .toolbar .mode-tabs,.top-navigation .toolbar .session-tools{gap:5px;margin:0}
+.top-navigation .stage-nav{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label selected" "buttons buttons";align-items:center;gap:5px 8px;padding:7px 9px;margin:0;width:100%;min-width:0;max-width:none;align-self:center}
+.top-navigation #stageLabel{grid-area:label;font-size:.75rem;line-height:1.25}
+.top-navigation #stageName{grid-area:selected;text-align:right;font-size:.75rem;line-height:1.25;min-height:0}
+.top-navigation .stage-buttons{grid-area:buttons;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;min-width:0;width:100%;margin:0}
+.top-navigation .stage-buttons button{min-width:0;min-height:43px;padding:4px 2px;line-height:1.15}
+.top-navigation .stage-buttons .stage-short{font-size:clamp(.66rem,.87vw,.78rem)}
+@media(min-width:1200px){
+ .top-navigation{grid-template-columns:minmax(320px,.72fr) minmax(0,1.28fr);grid-template-areas:"intro learning" "toolbar stages"}
+ .top-navigation .toolbar{align-content:center;justify-content:flex-start}
+ .top-navigation .toolbar .mode-tabs,.top-navigation .toolbar .session-tools{flex:0 0 auto}
+}
+@media(min-width:581px) and (max-width:1199px){
+ .top-navigation{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"intro learning" "toolbar toolbar" "stages stages"}
+ .top-navigation .toolbar{justify-content:flex-start}
+}
+@media(max-width:580px){
+ .top-navigation{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "learning" "toolbar" "stages";gap:5px}
+ .top-navigation .br2-nav{justify-self:stretch}
+ .top-navigation .br2-nav button{flex:1;min-height:44px;padding:5px 8px}
+ .top-navigation .toolbar{gap:4px}
+ .top-navigation .toolbar button{min-height:40px;padding:4px 6px}
+ .top-navigation .stage-nav{padding:6px;gap:4px}
+ .top-navigation .stage-buttons{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .top-navigation .stage-buttons button{min-height:44px}
+ .top-navigation .stage-buttons .stage-short{font-size:.7rem}
+}
+@media(max-width:359px){.top-navigation .stage-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.br2-practice .top-navigation{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"intro learning";gap:8px}
+@media(max-width:580px){.br2-practice .top-navigation{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "learning";gap:5px}}
 </style>
 </head>
 <body data-mode="drop">
