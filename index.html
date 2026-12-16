@@ -978,7 +978,7 @@ body:not([data-br2-theme=simple]) .br2-input-panel .br2-keypad button[data-key="
 body:not([data-br2-theme=simple]) .br2-keypad button[data-key="/"][aria-pressed=true]{background:#c2e5d2;border-color:#17674e}
 @media(max-width:849px){.br2-practice-board .br2-equation{padding:8px 4px}.br2-practice-board .br2-equation>math{padding-block:2px}.br2-practice-board .br2-equation{font-size:clamp(1.35rem,5.1vw,2.35rem)}}
 
-/* Compact, aligned header: title and learning switch first, operations and stages next. */
+/* Compact header: title and mode on the left, stages spanning both desktop rows. */
 body>header{padding-block:5px 4px}
 .top-navigation{margin:0 0 10px;gap:7px 12px;align-items:center}
 .top-navigation .intro{min-width:0;margin:0}
@@ -994,9 +994,17 @@ body>header{padding-block:5px 4px}
 .top-navigation .stage-buttons button{min-width:0;min-height:43px;padding:4px 2px;line-height:1.15}
 .top-navigation .stage-buttons .stage-short{font-size:clamp(.66rem,.87vw,.78rem)}
 @media(min-width:1200px){
- .top-navigation{grid-template-columns:minmax(320px,.72fr) minmax(0,1.28fr);grid-template-areas:"intro learning" "toolbar stages"}
- .top-navigation .toolbar{align-content:center;justify-content:flex-start}
- .top-navigation .toolbar .mode-tabs,.top-navigation .toolbar .session-tools{flex:0 0 auto}
+ .top-navigation{grid-template-columns:minmax(245px,.72fr) max-content minmax(0,1.6fr);grid-template-areas:"intro learning stages" "toolbar toolbar stages";column-gap:9px;row-gap:3px;margin-bottom:8px}
+ .top-navigation .intro h1{font-size:clamp(1.55rem,2.1vw,2rem)}
+ .top-navigation .intro p{font-size:.72rem;line-height:1.3}
+ .top-navigation .br2-nav{justify-self:start;flex-wrap:nowrap;gap:4px}
+ .top-navigation .br2-nav button{min-height:35px;padding:5px 9px}
+ .top-navigation .toolbar{align-content:center;justify-content:flex-start;gap:4px 6px}
+ .top-navigation .toolbar button{min-height:34px;padding:4px 8px}
+ .top-navigation .toolbar .mode-tabs,.top-navigation .toolbar .session-tools{flex:0 0 auto;gap:4px}
+ .top-navigation .stage-nav{align-self:stretch;align-content:center;padding:6px 7px;gap:4px}
+ .top-navigation .stage-buttons button{min-height:42px}
+ .br2-practice .top-navigation .br2-nav{justify-self:end}
 }
 @media(min-width:581px) and (max-width:1199px){
  .top-navigation{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"intro learning" "toolbar toolbar" "stages stages"}
