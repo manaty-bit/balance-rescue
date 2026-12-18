@@ -72,4 +72,73 @@ try{
  assert.equal(result.cleared,'3(3x−4) −4(x+2) = 60');
  assert.equal(result.clearedMath,'3(3x−4)−4(x+2)=60');
  console.log('Stage 7 view and all 150 practice patterns verified:',result.count,'questions;',result.stages,'structural steps');
+ // Measure the actual learning-board DOM with every generated initial expression,
+ // including both signs of the additional variable term in the sixth pattern.
+ const audit=await browser.newPage();
+ const url=pathToFileURL(resolve('index.html')).href;
+ await audit.goto(url+'?stage=7&mode=quiz&teacher=1');
+ await audit.evaluate(()=>document.fonts.ready);
+ const {mkdir}=await import('node:fs/promises');
+ await mkdir('qa-screens',{recursive:true});
+ let measured=0,scrollable=0,weights=0,failures=[];
+ for(const [width,height] of [[320,568],[375,667],[390,844],[844,390],[768,1024],[1024,768],[1366,768],[1920,1080]]){
+  await audit.setViewportSize({width,height});
+  for(const appearance of ['light','dark']){
+   const result=await audit.evaluate(({width,appearance})=>{
+    document.documentElement.dataset.appearance=appearance;
+    const M=BalanceStage7,V=BalanceStage7View,eq=document.querySelector('#equation'),left=document.querySelector('#left'),right=document.querySelector('#right');
+    const bank=BalanceRescuePractice.bank.filter(q=>q.group?.advanced);
+    const states=bank.flatMap(q=>{
+     const g=q.group.advanced,initial=M.fromTerms(g.left,g.right);
+     return [initial,...(g.level===5?[1,-1].map(k=>M.fromTerms([...g.left,[k,1,0,1]],[...g.right,[k,1,0,1]])):[])];
+    });
+    const failures=[];let count=0,scrollable=0,weights=0;
+    const check=(el,container,state)=>{
+     const a=el.getBoundingClientRect(),b=container.getBoundingClientRect();
+     const sx=container.scrollWidth-container.clientWidth;
+     if(sx>2)scrollable++;
+     if(!a.width||!a.height||a.left<b.left-2||a.right>b.right+sx+3||a.top<b.top-2||a.bottom>b.bottom+2)failures.push({width,appearance,eq:state,kind:container.id||container.className,math:a.toJSON(),box:b.toJSON(),sx});
+    };
+    for(const state of states){
+     eq.replaceChildren(V.equation(state));V.paintPan(left,state.left);V.paintPan(right,state.right);
+     const key=V.textEquation(state);count++;
+     if(document.documentElement.scrollWidth>innerWidth+2)failures.push({width,appearance,eq:key,kind:'page overflow'});
+     check(eq.querySelector('math'),eq,key);
+     for(const tile of document.querySelectorAll('.stage7-weight')){check(tile.querySelector('math'),tile,key);weights++;}
+     for(const f of document.querySelectorAll('#equation mfrac,.stage7-weight mfrac')){
+      const n=f.children[0].getBoundingClientRect(),d=f.children[1].getBoundingClientRect();
+      if(!n.width||!d.width||n.bottom>d.top+1)failures.push({width,appearance,eq:key,kind:'fraction order'});
+     }
+    }
+    return {count,scrollable,weights,failures};
+   },{width,appearance});
+   measured+=result.count;scrollable+=result.scrollable;weights+=result.weights;failures.push(...result.failures);
+   console.log('Stage 7 layout',width,appearance,result.count,'equations,',result.weights,'weights,',result.failures.length,'findings');
+  }
+ }
+ assert.deepEqual(failures.slice(0,8),[],'Stage 7 layout findings: '+failures.length);
+ assert.equal(measured,3360);
+ console.log('Stage 7 layout total',measured,'states,',weights,'weights;',scrollable,'scrollable math containers');
+ // Actual user-operated representative learning and explanation screens.
+ for(const [width,height] of [[320,568],[1366,768]]){
+  await audit.setViewportSize({width,height});
+  await audit.goto(url+'?stage=7&mode=quiz&teacher=1');
+  for(const appearance of ['light','dark']){
+   if(await audit.locator('html').getAttribute('data-appearance')!==appearance)await audit.locator('#bl-appearance').click();
+   await audit.screenshot({path:'qa-screens/stage7-'+width+'-'+appearance+'.png',fullPage:true});
+  }
+  await audit.locator('.br2-nav button').nth(1).click();
+  await audit.locator('#br2-topic').selectOption('6');
+  await audit.locator('#br2-advanced-level').selectOption('5');
+  await audit.locator('.br2-advanced-controls input[type=checkbox]').uncheck();
+  await audit.getByRole('button',{name:/解答・解説を見る/}).click();
+  for(const appearance of ['light','dark']){
+   if(await audit.locator('html').getAttribute('data-appearance')!==appearance)await audit.locator('#bl-appearance').click();
+   assert.ok(await audit.locator('.br2-explain').isVisible());
+   assert.ok(await audit.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+   await audit.screenshot({path:'qa-screens/explanation-'+width+'-'+appearance+'.png',fullPage:true});
+  }
+ }
+ await audit.close();
+
 }finally{await browser.close();}
