@@ -19,7 +19,10 @@ try{
  await demo.locator('#teacherMenu[data-active]').waitFor();
  assert.equal(await demo.locator('html').getAttribute('lang'),'ja');
  assert.equal(await demo.locator('body').getAttribute('data-br2-theme'),'simple');
+ await demo.locator('#bl-appearance').click();
+ assert.equal(await demo.locator('html').getAttribute('data-appearance'),'dark');
  await demo.locator('.bl-theme').click();
+ assert.equal(await demo.locator('html').getAttribute('data-appearance'),'dark');
  await demo.locator('#language').click();
  assert.equal(await demo.locator('#teacherBadge').innerText(),'Teaching ▾');
  assert.equal(await snapshot(),before);
@@ -32,6 +35,22 @@ try{
  await Promise.all([demo.waitForEvent('close'),demo.locator('#teacherEnd').click()]);
  assert.equal(await normal.locator('html').getAttribute('lang'),'en');
  assert.equal(await snapshot(),before);
+ for(const width of [320,375,390,844,768,1024,1366,1920]){
+  await normal.setViewportSize({width,height:width===844?390:768});
+  const state=()=>normal.evaluate(()=>JSON.stringify([document.querySelector('.board').textContent,...Object.entries(localStorage).filter(([k])=>!['balance-rescue-appearance-v1','balance-rescue-theme-v2'].includes(k)).sort()]));
+  const initial=await state();
+  for(const selector of ['#bl-appearance','.bl-theme','#bl-appearance','.bl-theme']){
+   await normal.locator(selector).click();
+   assert.equal(await state(),initial);
+   assert.ok(await normal.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'width '+width);
+   const visual=await normal.evaluate(()=>[document.documentElement.dataset.appearance,document.body.dataset.mode,getComputedStyle(document.querySelector('.board')).backgroundColor]);
+   assert.equal(visual[2],visual[0]==='dark'?'rgb(23, 38, 56)':visual[1]==='drop'?'rgb(255, 254, 248)':'rgb(255, 255, 255)');
+  }
+ }
+ await normal.locator('#bl-appearance').click();
+ await normal.reload();
+ assert.equal(await normal.locator('html').getAttribute('data-appearance'),'dark');
+ assert.equal(await normal.locator('body').getAttribute('data-br2-theme'),'simple');
  await classroom.close();
  console.log('BALANCE classroom popup, theme, reset, exit and normal storage PASS');
  const page=await browser.newPage({acceptDownloads:true});
