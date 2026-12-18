@@ -51,6 +51,15 @@ try{
  await normal.reload();
  assert.equal(await normal.locator('html').getAttribute('data-appearance'),'dark');
  assert.equal(await normal.locator('body').getAttribute('data-br2-theme'),'simple');
+ await normal.locator('#languageZh').click();
+ assert.equal(await normal.locator('html').getAttribute('lang'),'zh-CN');
+ assert.match(await normal.locator('.br2-nav').innerText(),/随机练习/);
+ await normal.locator('#stageAdvanced').click();
+ assert.match(await normal.locator('#stageName').innerText(),/分数综合/);
+ await normal.locator('.br2-nav button').nth(1).click();
+ assert.match(await normal.locator('.br2-panel').innerText(),/解下列方程/);
+ await normal.locator('#language').click();
+ assert.equal(await normal.locator('html').getAttribute('lang'),'ja');
  await classroom.close();
  console.log('BALANCE classroom popup, theme, reset, exit and normal storage PASS');
  const page=await browser.newPage({acceptDownloads:true});
