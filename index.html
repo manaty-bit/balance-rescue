@@ -1170,11 +1170,11 @@ html[data-appearance=dark] body .brand .brand-icon{background:#275c92;color:whit
  <h2 id="recordTitle" data-label="records">学習記録</h2>
  <p id="recordSummary"></p>
  <ul id="recordList"></ul>
- <label id="nameLabel" hidden><span data-label="nickname">賞状に載せる名前（任意）</span><input id="nickname" maxlength="24" autocomplete="off"></label>
+ <label id="nameLabel" hidden><span data-label="nickname">認定証に載せる名前（任意）</span><input id="nickname" maxlength="24" autocomplete="off"></label>
  <p id="awardError" role="status"></p>
  <footer>
-  <button type="button" id="saveAward" class="primary" data-label="saveAward" hidden>賞状PNGを保存</button>
-  <button type="button" id="graduation" data-label="graduation" hidden>卒業証明書</button>
+  <button type="button" id="saveAward" class="primary" data-label="saveAward" hidden>認定証PNGを保存</button>
+  <button type="button" id="graduation" data-label="graduation" hidden>総合認定証</button>
   <button type="button" id="clearRecords" data-label="clearRecords" hidden>記録を消去</button>
   <button type="button" id="closeRecords" data-label="close">閉じる</button>
  </footer>
@@ -1442,14 +1442,14 @@ html[data-appearance=dark] body .brand .brand-icon{background:#275c92;color:whit
   const $ = id => document.getElementById(id);
   const words = {
     zh:{
-practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量，天平仍然平衡。试着在等式两边同时减去 1。',practiceDone:'进入第 1 关 →',challenge:'60 秒挑战',startChallenge:'开始',stopChallenge:'结束挑战',challengeRules:'在 60 秒内，你能解出多少道整系数方程？解可能是分数。可以使用提示，按解出的方程数计分。',clock:(t,n)=>'剩余 '+t+' 秒 · 已解 '+n+' 题',records:'学习记录',close:'关闭',nickname:'证书姓名（选填）',saveAward:'保存证书 PNG',graduation:'结业证书',clearRecords:'清除记录',confirmClear:'要清除此设备上的 BALANCE LAB 记录吗？',gold:'金奖',silver:'银奖',anonymous:'学习者',completion:n=>'已完成全部 '+n+' 题',score:(n,t,p)=>'符号首次答对 '+n+'/'+t+'（'+p+'%）',attempts:n=>'尝试 '+n+' 次',bestScore:n=>'60 秒最佳成绩：'+n+' 题',challengeResult:n=>'挑战结束！解出 '+n+' 题',stageProgress:(n,t)=>'已完成 '+n+'/'+t+' 关',noRecords:'完成一关后即可查看记录和证书。',saveError:'证书保存失败，请重试。',unit:'一元一次方程',title:'BALANCE LAB',intro:'利用等式的性质解方程。',leftSide:'左边',rightSide:'右边',shapeTitle:'回顾解题步骤',mission:(i,n)=>'第 '+i+' / '+n+' 题',nextStage:'下一关 →',again:'重新开始',formNames:['两边都有 x','只有左边有 x','左边只剩含 x 的项','左边只剩一个 x'],goalNames:['消去右边含 x 的项。','消去左边的常数项。','等式两边同时除以同一个非零数，使 x 的系数为 1。','把解代入原方程检验。'],reached:(n,g)=>'现在的形式：'+n+'。'+g,challengeShape:n=>n+'。下一步变成什么形式更容易求解？',puzzleScore:({seconds,moves,points})=>points+' 分 · '+seconds+' 秒 · '+moves+' 步',scoreRule:'初始 1000 分，每秒扣 10 分，每步扣 60 分。动画时间不计入。',complex:'方程仍然同解。想一想下一步怎么做。',penalty:n=>'符号错误：增加 '+n+' 步',familiar:'可以使用之前学过的方法了。',personalBest:(n,b)=>'解出！共 '+n+' 步，最佳 '+b+' 步',quizMode:'分步练习',dropMode:'天平操作',chooseCard:'选择变形方法',drop:'两边同时运算',dropIntro:'等式两边做相同的运算，观察天平的变化。',dropReady:'同一张卡片会落到两边的秤盘上。',dropSelected:l=>'两边同时'+l,dropFalling:'两边同时运算！',moves:(n,b)=>'操作 '+n+' 次'+(b?' · 最佳 '+b:''),multiply:'同时乘以同一个数',level:'关卡',stages:['1 · 加减','2 · 乘除','3 · 两边都有未知数','4 · 化去小数','5 · 去分母','6 · 括号与符号'],quizAddVariable:'加上含未知数的项',quizRemoveVariable:'减去含未知数的项',quizAdd:'两边同时加上',quizSubtract:'两边同时减去',quizMultiply:'两边同时乘以',quizDivide:'两边同时除以',increase:'加 1',decrease:'减 1',operation:'等式两边的运算',amount:'数值',apply:'两边同时运算',undo:'撤销一步',swapSides:'交换等式左右两边',hint:'提示',next:'下一题',history:'解题步骤',terms:'使用条款',initial:'原方程',add:'加上砝码',subtract:'取走砝码',remove:'取走 x 盒子',divide:'同时除以同一个非零数',stage7Operation:'先在等式两边同时乘以同一个非零整数，去掉分母。',stage7Integer:'先乘以整数去分母。',finishStructure:'先去分母，再进行下一步。',invalid:'请输入有效的整数、小数或分数。',zeroDivide:'除数不能为零。',zeroMultiply:'乘以零会改变原方程的解集。',zeroOperation:'乘以零会改变解集，除数也不能为零。请选择非零数。',toggleSign:'改变符号',addVariable:'加上 x 盒子',chooseSigns:'用分配律去括号',checkSigns:'检查展开式',open:'去括号',openDrop:s=>'在'+s+'去括号 ↓',openFirst:'先把括号内的每一项乘以括号外的数。',openDone:'已去括号！接下来用学过的方法。',signX:p=>'检查含 x 的项，注意 '+p+' 的符号。',signNumber:p=>'检查常数项，注意 '+p+' 的符号。',signLabel:['x 的系数','常数项'],opened:'去括号并合并同类项。',scalePrompt:'两边的每一项同时乘以同一个非零数，化为整系数方程。',scaleDone:'已化为整系数方程！',limit:'数值超出显示范围，请换一种运算。',unchanged:'方程没有变化，请换一种运算。',explain:{addVariable:n=>'两边同时加上 '+(n===1?'x':n+'x'),multiply:n=>'两边同时乘以 '+n,add:n=>'两边同时加上 '+n,subtract:n=>'两边同时减去 '+n,remove:n=>'两边同时减去 '+(n===1?'x':n+'x'),divide:n=>'两边同时除以 '+n},hints:{addVariable:n=>'两边同时加上 '+(n===1?'x':n+'x')+'，消去右边含 x 的项。',add:n=>'两边同时加上 '+n+'，消去左边的常数项。',multiply:n=>'两边的每一项都乘以 '+n+'，化为整系数方程。',subtract:n=>'试着在两边同时减去 '+n+'，消去左边的常数项。',remove:n=>'两边同时减去 '+(n===1?'x':n+'x')+'，消去右边含 x 的项。',divide:n=>'两边同时除以 '+n+'，使 x 的系数为 1。'},success:(n,l,r)=>'解得 x = '+n+'。代入原方程，左边为 '+l+'，右边为 '+r+'。',ready:'看看左边除了 x 还有什么。',balance:'天平'},
+practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量，天平仍然平衡。试着在等式两边同时减去 1。',practiceDone:'进入第 1 关 →',challenge:'60 秒挑战',startChallenge:'开始',stopChallenge:'结束挑战',challengeRules:'在 60 秒内，你能解出多少道整系数方程？解可能是分数。可以使用提示，按解出的方程数计分。',clock:(t,n)=>'剩余 '+t+' 秒 · 已解 '+n+' 题',records:'学习记录',close:'关闭',nickname:'证书姓名（选填）',saveAward:'保存证书 PNG',graduation:'综合成就证书',clearRecords:'清除记录',confirmClear:'要清除此设备上的 BALANCE LAB 记录吗？',gold:'金奖',silver:'银奖',anonymous:'学习者',completion:n=>'已完成全部 '+n+' 题',score:(n,t,p)=>'符号首次答对 '+n+'/'+t+'（'+p+'%）',attempts:n=>'尝试 '+n+' 次',bestScore:n=>'60 秒最佳成绩：'+n+' 题',challengeResult:n=>'挑战结束！解出 '+n+' 题',stageProgress:(n,t)=>'已完成 '+n+'/'+t+' 关',noRecords:'完成一关后即可查看记录和证书。',saveError:'证书保存失败，请重试。',unit:'一元一次方程',title:'BALANCE LAB',intro:'利用等式的性质解方程。',leftSide:'左边',rightSide:'右边',shapeTitle:'回顾解题步骤',mission:(i,n)=>'第 '+i+' / '+n+' 题',nextStage:'下一关 →',again:'重新开始',formNames:['两边都有 x','只有左边有 x','左边只剩含 x 的项','左边只剩一个 x'],goalNames:['消去右边含 x 的项。','消去左边的常数项。','等式两边同时除以同一个非零数，使 x 的系数为 1。','把解代入原方程检验。'],reached:(n,g)=>'现在的形式：'+n+'。'+g,challengeShape:n=>n+'。下一步变成什么形式更容易求解？',puzzleScore:({seconds,moves,points})=>points+' 分 · '+seconds+' 秒 · '+moves+' 步',scoreRule:'初始 1000 分，每秒扣 10 分，每步扣 60 分。动画时间不计入。',complex:'方程仍然同解。想一想下一步怎么做。',penalty:n=>'符号错误：增加 '+n+' 步',familiar:'可以使用之前学过的方法了。',personalBest:(n,b)=>'解出！共 '+n+' 步，最佳 '+b+' 步',quizMode:'分步练习',dropMode:'天平操作',chooseCard:'选择变形方法',drop:'两边同时运算',dropIntro:'等式两边做相同的运算，观察天平的变化。',dropReady:'同一张卡片会落到两边的秤盘上。',dropSelected:l=>'两边同时'+l,dropFalling:'两边同时运算！',moves:(n,b)=>'操作 '+n+' 次'+(b?' · 最佳 '+b:''),multiply:'同时乘以同一个数',level:'关卡',stages:['1 · 加减','2 · 乘除','3 · 两边都有未知数','4 · 化去小数','5 · 去分母','6 · 括号与符号'],quizAddVariable:'加上含未知数的项',quizRemoveVariable:'减去含未知数的项',quizAdd:'两边同时加上',quizSubtract:'两边同时减去',quizMultiply:'两边同时乘以',quizDivide:'两边同时除以',increase:'加 1',decrease:'减 1',operation:'等式两边的运算',amount:'数值',apply:'两边同时运算',undo:'撤销一步',swapSides:'交换等式左右两边',hint:'提示',next:'下一题',history:'解题步骤',terms:'使用条款',initial:'原方程',add:'加上砝码',subtract:'取走砝码',remove:'取走 x 盒子',divide:'同时除以同一个非零数',stage7Operation:'先在等式两边同时乘以同一个非零整数，去掉分母。',stage7Integer:'先乘以整数去分母。',finishStructure:'先去分母，再进行下一步。',invalid:'请输入有效的整数、小数或分数。',zeroDivide:'除数不能为零。',zeroMultiply:'乘以零会改变原方程的解集。',zeroOperation:'乘以零会改变解集，除数也不能为零。请选择非零数。',toggleSign:'改变符号',addVariable:'加上 x 盒子',chooseSigns:'用分配律去括号',checkSigns:'检查展开式',open:'去括号',openDrop:s=>'在'+s+'去括号 ↓',openFirst:'先把括号内的每一项乘以括号外的数。',openDone:'已去括号！接下来用学过的方法。',signX:p=>'检查含 x 的项，注意 '+p+' 的符号。',signNumber:p=>'检查常数项，注意 '+p+' 的符号。',signLabel:['x 的系数','常数项'],opened:'去括号并合并同类项。',scalePrompt:'两边的每一项同时乘以同一个非零数，化为整系数方程。',scaleDone:'已化为整系数方程！',limit:'数值超出显示范围，请换一种运算。',unchanged:'方程没有变化，请换一种运算。',explain:{addVariable:n=>'两边同时加上 '+(n===1?'x':n+'x'),multiply:n=>'两边同时乘以 '+n,add:n=>'两边同时加上 '+n,subtract:n=>'两边同时减去 '+n,remove:n=>'两边同时减去 '+(n===1?'x':n+'x'),divide:n=>'两边同时除以 '+n},hints:{addVariable:n=>'两边同时加上 '+(n===1?'x':n+'x')+'，消去右边含 x 的项。',add:n=>'两边同时加上 '+n+'，消去左边的常数项。',multiply:n=>'两边的每一项都乘以 '+n+'，化为整系数方程。',subtract:n=>'试着在两边同时减去 '+n+'，消去左边的常数项。',remove:n=>'两边同时减去 '+(n===1?'x':n+'x')+'，消去右边含 x 的项。',divide:n=>'两边同时除以 '+n+'，使 x 的系数为 1。'},success:(n,l,r)=>'解得 x = '+n+'。代入原方程，左边为 '+l+'，右边为 '+r+'。',ready:'看看左边除了 x 还有什么。',balance:'天平'},
     ja:{
       practice:'0 · あそび方',practiceGuide:'両皿から同じ数を取っても、てんびんは釣り合うよ。まずは両辺から1を引いてみよう。',
       practiceDone:'ステージ1へ →',challenge:'60秒チャレンジ',startChallenge:'スタート',stopChallenge:'チャレンジを終える',
       challengeRules:'整数係数の方程式（分数解もあり）を60秒で何問解けるかな？ ヒントも使えます。延長・減点はなく、解けた問題数が自己ベストになります。',
       clock:(time,score)=>`残り ${time}秒 ｜ ${score}問クリア`,
-      records:'学習記録',close:'閉じる',nickname:'賞状に載せる名前（任意）',saveAward:'賞状PNGを保存',
-      graduation:'卒業証明書',clearRecords:'記録を消去',confirmClear:'この端末のBALANCE LABの記録を消去しますか？',
+      records:'学習記録',close:'閉じる',nickname:'認定証に載せる名前（任意）',saveAward:'認定証PNGを保存',
+      graduation:'総合認定証',clearRecords:'記録を消去',confirmClear:'この端末のBALANCE LABの記録を消去しますか？',
       gold:'金賞状',silver:'銀賞状',anonymous:'学習者',completion:n=>`全${n}問 修了`,score:(n,total,pct)=>`符号を初回で正解 ${n}/${total}問（${pct}％）`,
       attempts:n=>`挑戦 ${n}回`,bestScore:n=>`60秒チャレンジ自己ベスト ${n}問`,
       challengeResult:n=>`チャレンジ終了！ ${n}問クリア`,
@@ -1494,7 +1494,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
       challengeRules:'How many equations with integer coefficients (including fractional solutions) can you solve in 60 seconds? Hints are allowed. The clock is fixed and the score counts equations solved.',
       clock:(time,score)=>`${time}s left · ${score} cleared`,
       records:'Learning record',close:'Close',nickname:'Name for the certificate (optional)',saveAward:'Save certificate PNG',
-      graduation:'Graduation certificate',clearRecords:'Clear records',confirmClear:'Clear the BALANCE LAB records on this device?',
+      graduation:'Comprehensive certificate',clearRecords:'Clear records',confirmClear:'Clear the BALANCE LAB records on this device?',
       gold:'Gold award',silver:'Silver award',anonymous:'Learner',completion:n=>`All ${n} problems completed`,score:(n,total,pct)=>`Signs correct on first try: ${n}/${total} (${pct}%)`,
       attempts:n=>`${n} attempts`,bestScore:n=>`60-second personal best: ${n} solved`,
       challengeResult:n=>`Challenge complete! ${n} solved`,stageProgress:(n,total)=>`${n}/${total} stages complete`,
@@ -2651,8 +2651,8 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     award=item;
     $('awardError').textContent='';
     $('nickname').value='';
-    $('nameLabel').hidden=!item;
-    $('saveAward').hidden=!item;
+    $('saveAward').hidden=!item||balanceSession.teacher;
+    $('nameLabel').hidden=!item||balanceSession.teacher;
     const earned=progress.stages.slice(0,levels.length).filter(record=>record?.best).length;
     $('graduation').hidden=earned!==levels.length||Boolean(item?.graduation);
     $('clearRecords').hidden=!progress.stages.some(Boolean)&&!progress.challengeBest;
@@ -2679,7 +2679,11 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
   $('records').onclick=()=>showRecords();
   $('closeRecords').onclick=()=>$('recordDialog').close();
   $('recordDialog').addEventListener('close',()=>{$('nickname').value='';award=null;syncQuestionClock();});
-  $('graduation').onclick=()=>showRecords({graduation:true,stamp:new Date().toISOString()});
+  $('graduation').onclick=()=>{
+    const times=progress.stages.slice(0,levels.length).map(x=>Date.parse(x?.best?.stamp));
+    const stamp=times.length===levels.length&&times.every(Number.isFinite)?new Date(Math.max(...times)).toISOString():null;
+    showRecords({graduation:true,stamp});
+  };
   $('clearRecords').onclick=()=>{
     if(!confirm(copy().confirmClear))return;
     progress={stages:[],challengeBest:0};
@@ -2689,49 +2693,148 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     selectStage(-1);
     showRecords();
   };
+// MANATY LAB certificate v1. Render only from the captured record and the optional display name.
+ function paintCertificate(c,logo,r,name,details){
+ const heading=()=>details.title,grade=()=>details.grade,gold2='#e6be70';
+ const id=r.challengeId,isGold=r.tier==='GOLD',english=document.documentElement.lang==='en';
+ const g=c.getContext('2d'),app="BALANCE LAB",N="#17447c",G=isGold?'#90601d':'#435d76',P=isGold?'#fcf6e9':'#f6f9fc';
+ const S=document.documentElement.lang==='zh-CN'?'"Noto Serif CJK SC","Songti SC",serif':'"Noto Serif CJK JP","Yu Mincho",serif',E='"Cormorant Garamond","Times New Roman",serif',J=document.documentElement.lang==='zh-CN'?'"Noto Sans CJK SC","PingFang SC",sans-serif':'"Noto Sans CJK JP","Hiragino Sans",sans-serif',T=2*Math.PI;
+ function gradient(x,y,u,v,...cs){let b=g.createLinearGradient(x,y,u,v);cs.forEach((s,i)=>b.addColorStop(i/(cs.length-1),s));return b}
+const gold=gradient(0,0,2400,650,(isGold?'#ad7e35':'#778596'),(isGold?'#ffe4a1':'#d7e5f6'),(isGold?'#b88430':'#7d8b9c'),(isGold?'#ffdfa1':'#d4e2f3'),(isGold?'#b57c28':'#778596'))
+function rect(x,y,w,h,f){g.fillStyle=f;g.fillRect(x,y,w,h)}
+function path(ps,f,w=0){g.beginPath();ps.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(w){g.strokeStyle=f;g.lineWidth=w;g.stroke()}else{g.fillStyle=f;g.fill()}}
+function line(x,y,u,v,f,w=2){path([[x,y],[u,v]],f,w)}
+function circ(x,y,r,f,w=0){g.beginPath();g.arc(x,y,r,0,T);if(w){g.strokeStyle=f;g.lineWidth=w;g.stroke()}else{g.fillStyle=f;g.fill()}}
+function txt(s,x,y,z,f=N,font=S,space=0,weight=700,max=1960){
+ g.textAlign='center';g.fillStyle=f;
+ const tracking='letterSpacing' in g;
+ if(tracking)g.letterSpacing=space+'px';
+ for(let size=z;size>=Math.min(z,22);size--){
+  g.font=weight+' '+size+'px '+font;
+  if(g.measureText(s).width<=max){
+   g.fillText(s,x+(tracking?space/2:0),y);
+   if(tracking)g.letterSpacing='0px';
+   return;
+  }
+ }
+ throw Error('width');
+}
+function star(x,y,r,f,n=4,k=.32){path(Array.from({length:n*2},(_,i)=>[x+Math.sin(i*Math.PI/n)*r*(i%2?k:1),y-Math.cos(i*Math.PI/n)*r*(i%2?k:1)]),f)}
+rect(0,0,2400,1600,N)
+for(let i=0;i<2;i++){g.save();if(i){g.translate(2400,1600);g.rotate(Math.PI)}
+for(let j=0;j<22;j++){let a=Array.from({length:1201},(_,m)=>[2*m,56+23*Math.sin(m/12+j*.21)+9*Math.sin(m/6-j*.13)]);path(a,(isGold?'#d4ad624d':'#a3b1c24d'),1);path(a.map(([x,y])=>[y,x]),(isGold?'#d4ad624d':'#a3b1c24d'),1)}
+g.restore()}
+for(let d of [22,91,100]){g.strokeStyle=gold;g.lineWidth=d===91?6:2;g.strokeRect(d,d,2400-2*d,1600-2*d)}
+rect(105,105,2190,1390,P)
+g.save();g.beginPath();g.rect(105,105,2190,1389);g.clip()
+for(let side of [0,1]){g.save();if(side){g.translate(2400,0);g.scale(-1,1)}
+for(let i=0;i<25;i++){let a=[];for(let x=105;x<546;x+=3)a.push([x,1290-118*Math.sin((x-100)/175)-i*7]);path(a,gradient(105,0,550,0,N+'66',N+'44',N+'00'),1.6)}
+g.restore()}
+g.restore()
+rect(105,1280,2190,215,N);rect(105,1276,2190,6,gold)
+for(let i=0;i<4;i++){g.save();g.translate(i%2?2400:0,i>1?1600:0);g.scale(i%2?-1:1,i>1?-1:1)
+path([[23,23],[226,23],[23,226]],N);path([[24,225],[225,24]],gold,4);star(83,83,47,gold);star(83,83,27,N);star(83,83,14,gold);g.restore()}
+g.drawImage(logo,201,154,148,148)
+txt('MANATY LAB',570,249,49,N,E,4,700,408)
+txt(app,1960,249,app.length>12?44:51,N,E,3,700,530)
+for(let side of [-1,1]){g.save();g.translate(1200,0);g.scale(side,1);
+line(222,233,332,233,(isGold?'#bb954b':'#8b99aa'));star(347,233,11,G)
+path([[8,230],[104,185],[182,395],[112,378],[77,433]],N);line(104,219,166,390,(isGold?'#dab260':'#a8b6c7'),4);line(41,284,82,419,(isGold?'#dab260':'#a8b6c7'),4)
+g.restore()}
+const foil=gradient(1055,85,1330,321,(isGold?'#8c5921':'#556374'),(isGold?'#f6ce70':'#c3d1e2'),(isGold?'#fff1b2':'#e1efff'),(isGold?'#c1882d':'#8290a1'),(isGold?'#f9d581':'#c9d7e8'),(isGold?'#84501a':'#4c5a6b'))
+g.save();g.shadowColor=(isGold?'#41250044':'#1c2a3b44');g.shadowBlur=18;g.shadowOffsetY=10;star(1200,225,168,foil,56,.954);g.restore()
+circ(1200,225,151,foil);circ(1200,225,143,(isGold?'#976222':'#5e6c7d'),3);circ(1200,225,126,N);circ(1200,225,116,(isGold?'#e5bf73':'#b5c3d4'),2)
+for(let i=0;i<80;i++)circ(1200+134*Math.sin(i*T/80),225+134*Math.cos(i*T/80),2.5,(isGold?'#986521':'#5f6d7e'))
+if(!r.tier)star(1200,170,27,foil);else if(isGold)star(1200,170,34,foil,5,.46);else path([[1200,138],[1230,170],[1200,202],[1170,170]],foil);for(let d of [-1,1])star(1200+d*58,185,12,foil)
+txt(!r.tier?'LAB':isGold?'GOLD':'SILVER',1200,254,54,(isGold?'#ffe1a0':'#d6e4f5'),E,2,700,199);txt(grade(r),1200,302,33,(isGold?'#ffdd95':'#d2e0f1'),S,0,700,150)
+txt(heading(id),1200,555,english?82:128,N,english?E:S,english?1:32,700,1300)
+txt(english?app+'   ·   '+details.scope:'CERTIFICATE OF ACHIEVEMENT',1200,641,38,G,E,7,700,1020)
+for(let d of [-1,1]){g.save();g.translate(1200,0);g.scale(d,1)
+line(40,880,519,880,(isGold?'#ba904b':'#8896a7'),2)
+for(let i=0;i<3;i++)star(552+i*86,429-i*36,i===1?18:9,(isGold?'#c19440':'#8b99aa'))
+g.restore()}
+function emblem(side){
+g.save();g.translate(1200+side*760,726);g.lineJoin='round';g.lineCap='round'
+const L=(x,y,u,v,col=N,w=7)=>line(x,y,u,v,col,w),dot=(x,y,r=11)=>{circ(x,y,r+4,P);circ(x,y,r,G)},arc=(x,y,r,a,b,col,w)=>{g.beginPath();g.arc(x,y,r,a,b);g.strokeStyle=col;g.lineWidth=w;g.stroke()},curve=(a,b,f,col=N,w=8)=>path(Array.from({length:201},(_,i)=>{let t=a+(b-a)*i/200;return f(t)}),col,w)
+circ(0,0,225,N+'0a');circ(0,0,226,G,2);circ(0,0,215,N+'60',2)
+for(let i=0;i<72;i++){let t=i*T/72;L(226*Math.cos(t),226*Math.sin(t),(i%3?232:241)*Math.cos(t),(i%3?232:241)*Math.sin(t),G,2)}
+for(let d of [-1,1]){star(0,d*228,18,G);star(d*228,0,13,G)}
+const grid=(cx,cy)=>{for(let m=-160;m<=160;m+=40){let y=Math.sqrt(177**2-m*m);L(m,-y,m,y,N+'20',2);L(-y,m,y,m,N+'20',2)}
+let v=Math.sqrt(185**2-cy*cy),u=Math.sqrt(185**2-cx*cx);L(-v,cy,v,cy,N+'96',3);L(cx,-u,cx,u,N+'96',3);path([[v+6,cy],[v-13,cy-8],[v-13,cy+8]],N);path([[cx,-u-6],[cx-8,-u+13],[cx+8,-u+13]],N)}
+
+ if(side<0){
+ L(0,-126,0,119,N,17);L(-134,-78,134,-78,N,12);L(-67,127,67,127,N,16);L(-41,111,41,111,G,9);circ(0,-78,25,N);circ(0,-78,14,gold2);star(0,-139,20,G)
+ for(let d of [-1,1]){let x=d*112;L(x,-77,x-60,49,G,5);L(x,-77,x+60,49,G,5);circ(x,-78,10,G)
+ g.beginPath();g.moveTo(x-64,49);g.bezierCurveTo(x-49,109,x+49,109,x+64,49);g.fillStyle=N;g.fill();L(x-64,49,x+64,49,G,6)}
+ }else{
+ txt('2x + 4 = 10',0,-60,54,N,S,0);txt('2x = 6',0,22,52,N,S);L(-101,53,101,53,G,3);txt('x = 3',0,121,64,G,S)
+ }
+g.restore()}
+
+emblem(-1);emblem(1)
+star(1200,880,19,G)
+
+  function updateName(name){
+ rect(700,660,1000,204,P);
+ // Keep all name-dependent pixels in a fixed band, including on reissue.
+ if(name){
+  g.save();try{g.beginPath();g.rect(700,660,1000,204);g.clip();
+  g.font='700 60px '+S;
+  if(g.measureText(name).width>946){
+   const chars=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(name),x=>x.segment):Array.from(name);
+   const mid=Math.ceil(chars.length/2);
+   txt(chars.slice(0,mid).join(''),1200,745,78,N,S,0,700,940);
+   txt(chars.slice(mid).join(''),1200,834,78,N,S,0,700,940);
+  }else txt(name,1200,810,116,N,S,5,700,940);
+  }finally{g.restore()}
+ }else{
+  for(const d of [-1,1])line(1200+d*50,764,1200+d*224,764,G,2);
+  star(1200,764,24,G);
+ }
+
+ };
+ 
+ updateName(name);
+ const {subject,lines,footer,stamp}=details;
+ txt(subject,1200,961,53,G,S,1,700,1080);
+ const rows=Math.ceil(lines.length/2);
+ lines.forEach((v,i)=>{
+  if(lines.length<=3)txt(v,1200,1040+i*83,43,N,S,0,700,1350);
+  else txt(v,i<rows?790:1610,1038+i%rows*64,37,N,J,0,600,775);
+ });
+ txt(stamp,1200,1364,44,'#fffaf2',J,0,700,1880);
+ txt(footer,1200,1440,32,'#fffaf2',J,0,400,1970);
+ rect(185,1502,2030,72,N);
+ txt(details.note,1200,1547,26,'#fffaf2',J,0,400,1980);
+ }
+
   $('saveAward').onclick=async()=>{
-    if(!award)return;
-    const w=copy(), item=award;
-    const name=$('nickname').value.trim()||w.anonymous;
-    const title=awardTitle(item),lines=awardLines(item),locale=language==='zh'?'zh-CN':language;
-    await document.fonts.ready;
-    const canvas=document.createElement('canvas');
-    canvas.width=2400;
-    canvas.height=1600;
-    const ctx=canvas.getContext('2d');
-    if(!ctx){$('awardError').textContent=w.saveError;return;}
-    ctx.scale(2,2);
-    const gold=item.grade==='gold';
-    ctx.fillStyle=gold?'#fff5da':'#edf7f1';
-    ctx.fillRect(0,0,1200,800);
-    ctx.strokeStyle=gold?'#936312':'#2e6e62';
-    ctx.lineWidth=5;
-    ctx.strokeRect(32,32,1136,736);
-    ctx.textAlign='center';
-    ctx.fillStyle='#163630';
-    function line(text,y,size,bold=false){
-      ctx.font=`${bold?'700':'400'} ${size}px system-ui, 'Noto Sans CJK JP', 'Noto Sans CJK SC', sans-serif`;
-      ctx.fillText(text,600,y,1040);
-    }
-    line('MANATY LAB',108,24,true);
-    line((item.grade==='gold'?'★ ':item.grade==='silver'?'◆ ':'')+title,193,68,true);
-    line(w.title+' ｜ '+w.unit,255,28);
-    line(name,364,54,true);
-    lines.forEach((text,i)=>line(text,440+i*46,30));
-    const date=new Date(item.stamp);
-    const dateLabel=new Intl.DateTimeFormat(locale,{
-      year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',
-      fractionalSecondDigits:3,timeZone:'Asia/Tokyo',timeZoneName:'short'
-    }).format(date);
-    line(dateLabel,742,24);
-    canvas.toBlob(blob=>{
-      if(!blob){$('awardError').textContent=w.saveError;return;}
-      const link=document.createElement('a');
-      link.href=URL.createObjectURL(blob);
-      link.download='balance-lab-'+item.stamp.replace(/[^0-9]/g,'')+'.png';
-      link.click();
-      setTimeout(()=>URL.revokeObjectURL(link.href),2000);
-    },'image/png');
+    if(!award||balanceSession.teacher)return;
+    const w=copy(),item=award,lines=awardLines(item),name=$('nickname').value.trim();
+    const tr=(ja,en,zh)=>language==='ja'?ja:language==='zh'?zh:en;
+    const challenge=Object.hasOwn(item,'challenge'),all=item.graduation;
+    const stamp=item.stamp&&Number.isFinite(Date.parse(item.stamp))?new Date(Date.parse(item.stamp)+32400000).toISOString().replace('T',' ').replace('Z',' JST'):null;
+    const logo=new Image();
+    logo.src=location.protocol==='file:'?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"245 -145 1046 1046\" role=\"img\" aria-label=\"MANATY LAB\"><title>MANATY LAB</title><rect x=\"245\" y=\"-145\" width=\"1046\" height=\"1046\" fill=\"#FCF6E9\"/><defs><clipPath id=\"above-water\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M 323 530.7681 C 329.01389 532.75773 335.02778 534.8037 341.04167 536.88602 C 347.05556 538.96834 353.06944 541.08698 359.08333 543.22126 C 365.09722 545.35555 371.11111 547.50544 377.125 549.64995 C 383.13889 551.79446 389.15278 553.93357 395.16667 556.04638 C 401.18056 558.15919 407.19444 560.24567 413.20833 562.28546 C 419.22222 564.32525 425.23611 566.31832 431.25 568.24521 C 437.26389 570.1721 443.27778 572.03278 449.29167 573.80909 C 455.30556 575.58539 461.31944 577.2773 467.33333 578.8683 C 473.34722 580.45929 479.36111 581.94934 485.375 583.32391 C 491.38889 584.69847 497.40278 585.95753 503.41667 587.08879 C 509.43056 588.22006 515.44444 589.22351 521.45833 590.08934 C 527.47222 590.95518 533.48611 591.6834 539.5 592.26688 C 545.51389 592.85037 551.52778 593.28911 557.54167 593.57883 C 563.55556 593.86855 569.56944 594.00924 575.58333 593.99953 C 581.59722 593.98982 587.61111 593.82971 593.625 593.52076 C 599.63889 593.21181 605.65278 592.75403 611.66667 592.15188 C 617.68056 591.54973 623.69444 590.80323 629.70833 589.91965 C 635.72222 589.03608 641.73611 588.01546 647.75 586.86774 C 653.76389 585.72002 659.77778 584.44523 665.79167 583.0558 C 671.80556 581.66638 677.81944 580.16235 683.83333 578.55839 C 689.84722 576.95443 695.86111 575.25057 701.875 573.46344 C 707.88889 571.67631 713.90278 569.80594 719.91667 567.87058 C 725.93056 565.93522 731.94444 563.93491 737.95833 561.88917 C 743.97222 559.84343 749.98611 557.7523 756 555.63618 C 762.01389 553.52006 768.02778 551.37899 774.04167 549.23386 C 780.05556 547.08874 786.06944 544.9396 792.08333 542.80742 C 798.09722 540.67525 804.11111 538.56006 810.125 536.48252 C 816.13889 534.40498 822.15278 532.36511 828.16667 530.38283 C 834.18056 528.40055 840.19444 526.47588 846.20833 524.62762 C 852.22222 522.77936 858.23611 521.00753 864.25 519.32943 C 870.26389 517.65134 876.27778 516.06699 882.29167 514.59187 C 888.30556 513.11675 894.31944 511.75087 900.33333 510.50757 C 906.34722 509.26427 912.36111 508.14356 918.375 507.15639 C 924.38889 506.16922 930.40278 505.3156 936.41667 504.60386 C 942.43056 503.89213 948.44444 503.32228 954.45833 502.8999 C 960.47222 502.47752 966.48611 502.2026 972.5 502.07782 C 978.51389 501.95305 984.52778 501.97843 990.54167 502.15371 C 996.55556 502.32899 1002.56944 502.65416 1008.58333 503.12606 C 1014.59722 503.59797 1020.61111 504.21659 1026.625 504.97588 C 1032.63889 505.73518 1038.65278 506.63515 1044.66667 507.66699 C 1050.68056 508.69884 1056.69444 509.86255 1062.70833 511.14677 C 1068.72222 512.43099 1074.73611 513.8357 1080.75 515.34718 C 1086.76389 516.85866 1092.77778 518.47689 1098.79167 520.18607 C 1104.80556 521.89526 1110.81944 523.69537 1116.83333 525.56884 C 1122.84722 527.44231 1128.86111 529.3891 1134.875 531.39022 C 1140.88889 533.39134 1146.90278 535.44675 1152.91667 537.53639 C 1158.93056 539.62603 1164.94444 541.74987 1170.95833 543.88717 C 1176.97222 546.02447 1182.98611 548.1752 1189 550.31837 L 1400 550.31837 L 1400 0 L 100 0 L 100 530.76810 Z\"/></clipPath></defs><g id=\"manatee\" clip-path=\"url(#above-water)\"><path d=\"M 548 466 C 518 512 459 517 422 481 C 391 451 388 408 411 371 C 429 344 459 332 489 324 C 497 322 502 319 508 312 C 569 241 637 225 705 225 C 806 225 885 276 944 349 C 979 392 1005 428 1039 428 C 1062 428 1080 405 1108 404 C 1150 402 1181 437 1176 480 C 1173 509 1155 529 1137 543\" fill=\"none\" stroke=\"#182E39\" stroke-width=\"66\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"602\" cy=\"367\" r=\"34\" fill=\"#182E39\"/></g><circle id=\"moon\" cx=\"1025\" cy=\"209\" r=\"89\" fill=\"#F4BE48\"/><path id=\"water\" d=\"M 323 530.7681 C 329.01389 532.75773 335.02778 534.8037 341.04167 536.88602 C 347.05556 538.96834 353.06944 541.08698 359.08333 543.22126 C 365.09722 545.35555 371.11111 547.50544 377.125 549.64995 C 383.13889 551.79446 389.15278 553.93357 395.16667 556.04638 C 401.18056 558.15919 407.19444 560.24567 413.20833 562.28546 C 419.22222 564.32525 425.23611 566.31832 431.25 568.24521 C 437.26389 570.1721 443.27778 572.03278 449.29167 573.80909 C 455.30556 575.58539 461.31944 577.2773 467.33333 578.8683 C 473.34722 580.45929 479.36111 581.94934 485.375 583.32391 C 491.38889 584.69847 497.40278 585.95753 503.41667 587.08879 C 509.43056 588.22006 515.44444 589.22351 521.45833 590.08934 C 527.47222 590.95518 533.48611 591.6834 539.5 592.26688 C 545.51389 592.85037 551.52778 593.28911 557.54167 593.57883 C 563.55556 593.86855 569.56944 594.00924 575.58333 593.99953 C 581.59722 593.98982 587.61111 593.82971 593.625 593.52076 C 599.63889 593.21181 605.65278 592.75403 611.66667 592.15188 C 617.68056 591.54973 623.69444 590.80323 629.70833 589.91965 C 635.72222 589.03608 641.73611 588.01546 647.75 586.86774 C 653.76389 585.72002 659.77778 584.44523 665.79167 583.0558 C 671.80556 581.66638 677.81944 580.16235 683.83333 578.55839 C 689.84722 576.95443 695.86111 575.25057 701.875 573.46344 C 707.88889 571.67631 713.90278 569.80594 719.91667 567.87058 C 725.93056 565.93522 731.94444 563.93491 737.95833 561.88917 C 743.97222 559.84343 749.98611 557.7523 756 555.63618 C 762.01389 553.52006 768.02778 551.37899 774.04167 549.23386 C 780.05556 547.08874 786.06944 544.9396 792.08333 542.80742 C 798.09722 540.67525 804.11111 538.56006 810.125 536.48252 C 816.13889 534.40498 822.15278 532.36511 828.16667 530.38283 C 834.18056 528.40055 840.19444 526.47588 846.20833 524.62762 C 852.22222 522.77936 858.23611 521.00753 864.25 519.32943 C 870.26389 517.65134 876.27778 516.06699 882.29167 514.59187 C 888.30556 513.11675 894.31944 511.75087 900.33333 510.50757 C 906.34722 509.26427 912.36111 508.14356 918.375 507.15639 C 924.38889 506.16922 930.40278 505.3156 936.41667 504.60386 C 942.43056 503.89213 948.44444 503.32228 954.45833 502.8999 C 960.47222 502.47752 966.48611 502.2026 972.5 502.07782 C 978.51389 501.95305 984.52778 501.97843 990.54167 502.15371 C 996.55556 502.32899 1002.56944 502.65416 1008.58333 503.12606 C 1014.59722 503.59797 1020.61111 504.21659 1026.625 504.97588 C 1032.63889 505.73518 1038.65278 506.63515 1044.66667 507.66699 C 1050.68056 508.69884 1056.69444 509.86255 1062.70833 511.14677 C 1068.72222 512.43099 1074.73611 513.8357 1080.75 515.34718 C 1086.76389 516.85866 1092.77778 518.47689 1098.79167 520.18607 C 1104.80556 521.89526 1110.81944 523.69537 1116.83333 525.56884 C 1122.84722 527.44231 1128.86111 529.3891 1134.875 531.39022 C 1140.88889 533.39134 1146.90278 535.44675 1152.91667 537.53639 C 1158.93056 539.62603 1164.94444 541.74987 1170.95833 543.88717 C 1176.97222 546.02447 1182.98611 548.1752 1189 550.31837\" stroke=\"#59B29F\" stroke-width=\"66\" stroke-linecap=\"round\" fill=\"none\"/></svg>"):document.querySelector('link[rel="icon"]').href;
+    try{
+     await Promise.all([logo.decode(),document.fonts.ready]);
+     if(item!==award)return;
+     const c=document.createElement('canvas');c.width=2400;c.height=1600;
+     const tier=item.grade?.toUpperCase();
+     paintCertificate(c,logo,{tier},name,{
+      title:challenge?w.challenge:tr('認定証','Certificate of Achievement','成就证书'),
+      grade:tier?(tier==='GOLD'?'★ ':'◆ ')+w[item.grade]:all?tr('総合','ALL','综合'):'60 s',
+      scope:all?'COMPREHENSIVE':challenge?'CHALLENGE':'TOPIC',
+      subject:all?w.graduation:challenge?w.unit:lines[0],
+      lines:all||challenge?lines:lines.slice(1),
+      stamp:stamp||tr('記録日時なし','Date unavailable','无记录时间'),
+      footer:all?tr('各単元の自己ベストのうち最新の記録日時','Most recent date among these personal bests','以上各单元最佳成绩中的最新记录时间'):w.unit,
+      note:tr('この端末の学習記録に基づく記録です。','Based on learning records on this device.','依据本设备的学习记录生成。')
+     });
+     const link=document.createElement('a');
+     link.download='balance-lab-'+(item.stamp?item.stamp.replace(/[^0-9]/g,''):'summary')+'.png';
+     link.href=c.toDataURL('image/png');link.click();
+    }catch{$('awardError').textContent=w.saveError}
   };
   selectStage(stage);
   translate();
