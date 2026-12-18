@@ -135,7 +135,7 @@ try{
   await audit.goto(url+'?stage=7&mode=quiz&teacher=1');
   for(const appearance of ['light','dark']){
    if(await audit.locator('html').getAttribute('data-appearance')!==appearance)await audit.locator('#bl-appearance').click();
-   for(const selector of ['#stage7Task h2','#stage7Task p','#shapeStatus','body>footer','body>footer a'])await contrast(selector);
+   for(const selector of ['#stageAdvanced','#stage7Task h2','#stage7Task p','#shapeStatus','body>footer','body>footer a'])await contrast(selector);
    await audit.screenshot({path:'qa-screens/stage7-'+width+'-'+appearance+'.png',fullPage:true});
   }
   await audit.locator('.br2-nav button').nth(1).click();
@@ -147,7 +147,7 @@ try{
    if(await audit.locator('html').getAttribute('data-appearance')!==appearance)await audit.locator('#bl-appearance').click();
    assert.ok(await audit.locator('.br2-explain').isVisible());
    assert.ok(await audit.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
-   for(const selector of ['.br2-step p','.br2-kicker','.br2-input-panel .br2-muted','.br2-stats summary'])await contrast(selector);
+   for(const selector of ['.br2-topic','.br2-feedback','.br2-step p','.br2-kicker','.br2-input-panel .br2-muted','.br2-stats summary'])await contrast(selector);
    assert.ok(await audit.locator('.br2-step-equation').count()>0);
    await audit.screenshot({path:'qa-screens/explanation-'+width+'-'+appearance+'.png',fullPage:true});
   }
