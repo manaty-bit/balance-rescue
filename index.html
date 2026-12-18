@@ -517,8 +517,8 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
 .br2-table{width:100%;border-collapse:collapse;font-size:.83rem;table-layout:fixed}
 .br2-table th,.br2-table td{border-bottom:1px solid var(--line);padding:8px 3px;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .br2-table th:first-child{width:53%;text-align:left;font-weight:600}
-body[data-br2-theme=simple][data-mode=drop] .board{color:var(--ink);background:#fffef8;border-color:var(--line);box-shadow:none;--rail:#3e846d;--landing:#12654f;--impact:#12654f}
-body[data-br2-theme=simple] .board::before{display:none}
+html[data-appearance=light] body[data-mode=drop] .board{color:var(--ink);background:#fffef8;border-color:var(--line);box-shadow:none;--rail:#3e846d;--landing:#12654f;--impact:#12654f}
+html[data-appearance=light] body .board::before{display:none}
 body[data-br2-theme=simple] .card,body[data-br2-theme=simple] .token{box-shadow:none}
 body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metrics>div{background:#fff}
 @media(min-width:980px){
@@ -735,6 +735,22 @@ body[data-br2-theme=simple] .free-keys button,body[data-br2-theme=simple] .br2-k
 @media(max-width:580px){.free-blank:has(.fraction-editor){min-height:82px;padding:2px}.free-blank .fraction-editor{gap:2px}.free-blank .fraction-cell{padding:3px;grid-template-columns:1fr;gap:1px;min-height:36px}.free-blank .fraction-cell[data-active=true]{padding:2px}.free-blank .fraction-label{text-align:center}.br2-answer-preview .fraction-editor{font-size:1.75rem}.br2-input-row[data-fraction=true] input{min-height:112px}}
 </style>
 <script>
+const balanceSession=(()=>{
+  const teacher=new URLSearchParams(location.search).get('teacher')==='1';
+  const memory=new Map();
+  const storage=teacher?{
+    getItem:k=>memory.get(k)??null,
+    setItem:(k,v)=>memory.set(k,String(v)),
+    removeItem:k=>memory.delete(k)
+  }:{
+    getItem:k=>window.localStorage.getItem(k),
+    setItem:(k,v)=>window.localStorage.setItem(k,v),
+    removeItem:k=>window.localStorage.removeItem(k)
+  };
+  return {teacher,storage};
+})();
+</script>
+<script>
 function editFractionInput(raw,part,key,max=18){
   const isFraction=raw.includes('/');
   if(key==='C')return {raw:'',part:0};
@@ -762,7 +778,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
   for(let i=0;i<2;i++){
     if(i===1){const bar=document.createElement('span');bar.className='fraction-bar';bar.setAttribute('aria-hidden','true');fraction.append(bar);}
     const cell=document.createElement('span');cell.className='fraction-cell';cell.dataset.active=String(!disabled&&part===i);cell.dataset.disabled=String(disabled);cell.dataset.part=String(i);
-    const label=language==='ja'?(i===0?'分子':'分母'):(i===0?'NUM':'DEN');
+    const label=language!=='en'?(i===0?'分子':'分母'):(i===0?'NUM':'DEN');
     const name=document.createElement('span');name.className='fraction-label';name.textContent=label;
     const digit=document.createElement('span');digit.className='fraction-digit';digit.textContent=values[i]?.replace(/-/g,'−')||'□';
     cell.append(name,digit);
@@ -806,17 +822,17 @@ button:not(.primary){border-color:#a1b2a8}
 #feedback:not(.good):not(.error),#dropPreview,#moveCount{color:#354d43}
 .steps li+li{border-color:#c9d7ce}
 .top-navigation .stage-buttons [data-stage="6"]:not([aria-current]){border-color:#8daed3;background:#dce9fa;color:#204a80}
-body:not([data-br2-theme=simple]) .board{--rail:#85dbbd;--landing:#b3f4de;--impact:#f5d27e;color:#f1fff8;border-color:#164b40;background:radial-gradient(ellipse at 50% 100%,#26584c,transparent 68%),linear-gradient(145deg,#123b34,#102b30);box-shadow:0 3px 0 #9bb7a7}
-body:not([data-br2-theme=simple]) .board .token{background:#ffc969;color:#432a09;border:1px solid #b97518}
-body:not([data-br2-theme=simple]) .board .token.variable{background:#8ee8c8;color:#0d382c;border-color:#4bb89a}
-body:not([data-br2-theme=simple]) .board .token.negative{background:#ffb7ce;color:#641635;border-color:#d66a91}
-body:not([data-br2-theme=simple]) .board .group-token{background:#ffc969;color:#432a09;border-color:#b97518}
-body:not([data-br2-theme=simple]) .board .pan-label{color:#f1fff8}
-body:not([data-br2-theme=simple]) .board[data-cleared=true]{border-color:#e9b94d;box-shadow:0 0 0 2px #e9b94d}
-body[data-br2-theme=simple] .board{background:#fff;color:#102e26;border-color:#8da79a;--rail:#24674f}
-body[data-br2-theme=simple] .board .token:not(.variable):not(.negative){background:#ffd58a;color:#432a09}
-body[data-br2-theme=simple] .board .token.variable:not(.negative){background:#14634f;color:#fff}
-body[data-br2-theme=simple] .board .token.negative{background:#f8c5d6;color:#641635}
+html[data-appearance=dark] body .board{--rail:#85dbbd;--landing:#b3f4de;--impact:#f5d27e;color:#f1fff8;border-color:#164b40;background:radial-gradient(ellipse at 50% 100%,#26584c,transparent 68%),linear-gradient(145deg,#123b34,#102b30);box-shadow:0 3px 0 #9bb7a7}
+html[data-appearance=dark] body .board .token{background:#ffc969;color:#432a09;border:1px solid #b97518}
+html[data-appearance=dark] body .board .token.variable{background:#8ee8c8;color:#0d382c;border-color:#4bb89a}
+html[data-appearance=dark] body .board .token.negative{background:#ffb7ce;color:#641635;border-color:#d66a91}
+html[data-appearance=dark] body .board .group-token{background:#ffc969;color:#432a09;border-color:#b97518}
+html[data-appearance=dark] body .board .pan-label{color:#f1fff8}
+html[data-appearance=dark] body .board[data-cleared=true]{border-color:#e9b94d;box-shadow:0 0 0 2px #e9b94d}
+html[data-appearance=light] body .board{background:#fff;color:#102e26;border-color:#8da79a;--rail:#24674f}
+html[data-appearance=light] body .board .token:not(.variable):not(.negative){background:#ffd58a;color:#432a09}
+html[data-appearance=light] body .board .token.variable:not(.negative){background:#14634f;color:#fff}
+html[data-appearance=light] body .board .token.negative{background:#f8c5d6;color:#641635}
 /* Grouped equations: signs belong to their own terms, never loose on the pan. */
 .board .pan[data-group=true],[data-mode=drop] .board .pan[data-group=true],[data-mode=quiz] .board .pan[data-group=true]{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-end;align-content:flex-end;gap:clamp(3px,2cqw,8px)}
 .board .pan[data-group=true] .group-token,.board .pan[data-group=true] .group-outer-token{flex:0 0 auto;min-width:0;max-width:100%;min-height:clamp(30px,14cqw,52px);padding:4px clamp(4px,2cqw,9px);font:400 clamp(1rem,5.4cqw,1.5rem)/1.2 var(--math-display);white-space:nowrap;overflow-wrap:normal;box-sizing:border-box}
@@ -824,7 +840,7 @@ body[data-br2-theme=simple] .board .token.negative{background:#f8c5d6;color:#641
 .board .pan[data-group=true] .group-outer-token{display:inline-flex;align-items:center;justify-content:center}
 .board .pan[data-group=true] .group-coefficient{display:inline-flex;align-items:center;white-space:nowrap;flex:none}
 .board .pan[data-group=true] .group-payload{padding:3px clamp(3px,1.8cqw,7px);white-space:nowrap;color:#523718}
-body:not([data-br2-theme=simple]) .board .group-token.negative{background:#ffb7ce;color:#641635;border-color:#d66a91}
+html[data-appearance=dark] body .board .group-token.negative{background:#ffb7ce;color:#641635;border-color:#d66a91}
 
 .free-operations button[data-op=add]{--op-bg:#d7efdf;--op-ink:#185635;--op-line:#6ca982}
 .free-operations button[data-op=subtract]{--op-bg:#f8dcd9;--op-ink:#832a25;--op-line:#ce8580}
@@ -938,9 +954,102 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
 #left .stage7-weight:has(mfrac),#right .stage7-weight:has(mfrac){min-width:min(100%,clamp(55px,22cqw,90px))!important;min-height:clamp(54px,20cqw,76px)!important;padding:8px 11px!important;font-size:clamp(20px,6.5cqw,27px)!important}
 @media(max-width:570px){.board .pan .stage7-pan-row{gap:4px}#left .stage7-weight,#right .stage7-weight{min-width:min(100%,35px)!important;min-height:36px!important;padding:5px 6px!important;font-size:17px!important}#left .stage7-weight:has(mfrac),#right .stage7-weight:has(mfrac){min-width:min(100%,49px)!important;min-height:49px!important;padding:6px 7px!important;font-size:19px!important}}
 </style>
-</head>
+<style>
+body>header{flex-wrap:wrap}
+#teacherMenu{position:relative;z-index:40;flex:none;font-size:.78rem}
+#teacherMenu summary{cursor:pointer;list-style:none;padding:7px 9px;border:1px solid #879ca9;border-radius:9px;white-space:nowrap}
+#teacherMenu[open] summary,#teacherMenu[data-active] summary{background:#174e68;color:white}
+#teacherMenu .teacherActions{position:absolute;top:calc(100% + 5px);right:0;background:white;color:#203444;padding:10px;width:min(240px,85vw);border:1px solid #a7bac7;border-radius:12px;box-shadow:0 6px 20px #142c4226;display:grid;gap:6px}
+#teacherMenu a,#teacherMenu button{display:block;text-align:center;padding:10px;border-radius:8px;background:#174e68;color:white;text-decoration:none;font:inherit}
+#teacherMenu [hidden]{display:none!important}
+@media(max-width:520px){#teacherMenu .teacherActions{position:fixed;top:64px;right:10px}body>header{gap:4px}#teacherMenu summary{font-size:.72rem;padding:7px 5px}}
+</style><style>
+/* Appearance and achievement feedback are independent. */
+html[data-appearance=dark],html[data-appearance=dark] body{background:#151e29;color:#f2f5fa}
+html[data-appearance=dark] body :is(.panel,.br2-panel,.br2-input-panel,.br2-work .br2-explain,.br2-metrics>div,.top-navigation,.stage-nav,.toolbar,.br2-nav,dialog){background:#243142;color:#eef4fb;border-color:#62758a;box-shadow:none}
+html[data-appearance=dark] body :is(.board,.br2-practice-board){background:#172638!important;color:#f2f5fa!important;border-color:#66809b!important;--rail:#91dbca;--landing:#a3efd7;--impact:#ffdb96}
+html[data-appearance=dark] body :is(.br2-practice-board .br2-equation,.br2-question-number,.br2-question-prompt,.br2-intro-note,.pan-label){color:#f2f5fa!important;background:transparent!important}
+html[data-appearance=dark] body :is(h1,h2,h3,.intro p,.brand,.br2-metrics strong,.br2-metrics span,.br2-header label,#stageName){color:#e9f2ff}
+html[data-appearance=dark] body :is(button,select,input):not(.primary):not([aria-pressed=true]):not([data-op]):not(.token):not(.card){background:#304155;color:#f4f8ff;border-color:#788da3}
+html[data-appearance=dark] body :is(button[aria-pressed=true]:not([data-op]),button.primary){background:#275c92;color:white;border-color:#96c4ee}
+html[data-appearance=dark] body .ml-portal-link{background:#f5f7fa;border-radius:6px}
+html[data-appearance=dark] body .board .equation{background:#eff6ff;color:#162f48}
+html[data-appearance=dark] body .board[data-cleared=true] .equation{background:#ffedb9;color:#392809}
+html[data-appearance=light] body .board .pan-label{color:#173d30}
+body[data-br2-theme=fun] .board[data-cleared=true]{box-shadow:0 0 0 3px #d9a231}
+body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
+@media(max-width:520px){body>header .bl-utilities{gap:3px;margin-left:auto}body>header .bl-utilities button{padding-inline:5px;min-height:38px}body>header{row-gap:4px}}
+</style><style>
+/* Keep the two pans aligned while fractional weights take their natural height. */
+.board .pan-row{gap:clamp(3px,1.6cqw,6px);flex-wrap:wrap}
+.board .pan-row .token:not(.group-token){width:clamp(25px,21cqw,54px);height:auto;min-height:clamp(31px,21cqw,54px);font-size:clamp(1.08rem,6cqw,1.55rem);padding:3px 2px;box-sizing:border-box;flex:0 0 auto}
+.board .pan-row .token[data-bundle]{width:auto;max-width:100%;padding-inline:5px}
+.board .pan-row .token:has(mfrac){min-height:3em;height:auto;padding-block:6px}
+.board .pan-row .token-value{line-height:1.2;font-variant-numeric:tabular-nums}
+.board .token-value math:has(mfrac),#equation math:has(mfrac){math-style:normal;vertical-align:middle}
+#cards .free-blank{min-width:0;max-width:100%;font-variant-numeric:tabular-nums;box-sizing:border-box}
+#cards .free-blank .fraction-editor{min-width:0;flex:1 1 auto;grid-template-columns:minmax(0,1fr)}
+#cards .fraction-cell{min-width:0;box-sizing:border-box}
+#cards .fraction-digit{min-width:0;max-width:100%}
+#cards .free-blank .fraction-x{flex:none}
+#cards button[data-op][data-wide=true]{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) minmax(48%,1fr);grid-template-areas:"symbol prefix blank" "symbol suffix blank";align-items:center}
+#cards button[data-wide=true]>.free-symbol{grid-area:symbol}
+#cards button[data-wide=true]>span:nth-child(2){grid-area:prefix}
+#cards button[data-wide=true]>.free-blank{grid-area:blank}
+#cards button[data-wide=true]>span:last-child{grid-area:suffix}
+#cards button[data-wide=true] .fraction-cell{min-height:40px;grid-template-columns:auto minmax(0,1fr);padding-inline:4px}
+#cards button[data-wide=true] .fraction-label{font-size:.68rem}
+#cards button[data-wide=true] .fraction-digit{font-size:1.2rem}
+#cards button[data-wide=true] .free-blank:has(.fraction-editor){min-height:94px}
+#cards button[data-op]{overflow-wrap:anywhere}
+#freeKeys button,.br2-keypad button{min-height:44px}
+@media(max-width:760px){
+ #cards button[data-op]:not([data-wide=true]){grid-template-columns:auto minmax(0,1fr) minmax(43px,40%);padding-inline:3px;gap:3px}
+ #cards .free-blank{line-height:1.25;font-size:1.13rem}
+ #cards button[data-wide=true]{min-height:52px}
+ body>header .bl-utilities{flex-wrap:wrap;max-width:100%}
+}
+@media(max-height:500px){body .board{position:relative;top:auto}}
+</style><style>
+#equation[data-stage7],.stage7-task .guide-choices button,.stage7-task .stage7-group-list button,.br2-guide-history,.br2-advanced-guide button,.br2-step,.br2-equation{min-width:0;max-width:100%;overflow-x:auto}
+/* Auto margins center short expressions and fall back to the start for long ones.
+   Preserve their natural MathML width so the entire expression can be scrolled. */
+#equation[data-stage7],.br2-equation,.stage7-task .guide-choices button:has(math),.br2-advanced-guide button:has(math){display:flex;align-items:center;justify-content:flex-start}
+#equation[data-stage7]>math,.br2-equation>math,.stage7-task .guide-choices button>math,.br2-advanced-guide button>math{margin-inline:auto;flex:none;max-width:none}
+.br2-step>math,.br2-guide-history>math{max-width:none;justify-self:start}
+#left .stage7-weight,#right .stage7-weight{overflow-x:auto;justify-content:flex-start}
+#left .stage7-weight>math,#right .stage7-weight>math{flex:none;margin-inline:auto;max-width:none!important}
+.stage7-task .guide-choices,.stage7-task .stage7-group-list,.br2-step,.br2-advanced-guide{grid-template-columns:minmax(0,1fr)}
+.br2-step math,.history-equation math{font-size:clamp(1.05rem,2vw,1.35rem)}
+@media(max-width:450px){.br2-equation:has(mfrac){font-size:1.28rem}.br2-step math{font-size:1.05rem}}
+
+/* Dark-mode readability on learning guides and practice explanations. */
+html[data-appearance=dark]{--ink:#f2f5fa;--muted:#b9c9da;--green:#9de2cb;--line:#65788c;--paper:#243142}
+html[data-appearance=dark] body :is(.stage7-task,#guidedQuiz){background:#243142;color:#f2f5fa;border-color:#7189a1}
+html[data-appearance=dark] body :is(.stage7-task .guide-message,.guide-message,.br2-guide-error){color:#ffc0be;font-weight:700}
+html[data-appearance=dark] body :is(.shape-status,.shape-arrow,.br2-step p,.br2-kicker,.br2-muted,footer,footer a,.br2-stats summary){color:#b9d9e7}
+html[data-appearance=dark] body :is(.stage7-task,.br2-advanced-guide,#guidedQuiz) button[data-wrong=true]{background:#5b2a34;color:#ffe1de;border-color:#e6989c}
+html[data-appearance=dark] body .br2-answer-preview{color:#f2f5fa}
+/* Native WebKit selects can otherwise retain a light face with dark-mode text. */
+html[data-appearance=dark] body select{
+  color-scheme:dark;-webkit-appearance:none;appearance:none;
+  background-color:#304155!important;color:#f4f8ff!important;border-color:#788da3!important;
+  background-image:linear-gradient(45deg,transparent 50%,#f4f8ff 50%),linear-gradient(135deg,#f4f8ff 50%,transparent 50%)!important;
+  background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%!important;
+  background-size:5px 5px!important;background-repeat:no-repeat!important;padding-right:26px
+}
+html[data-appearance=dark] body select option{background:#304155;color:#f4f8ff}
+html[data-appearance=dark] body .stage-buttons button[aria-current=step],html[data-appearance=dark] body #stageAdvanced[aria-current]{background:#275c92;color:#fff;border-color:#96c4ee}
+html[data-appearance=dark] body .br2-practice-board .br2-topic{background:#304155;color:#f2f5fa}
+html[data-appearance=dark] body[data-br2-theme] .br2-feedback:not(:empty){background:#254b43;color:#e0fbf0}
+html[data-appearance=dark] body[data-br2-theme] .br2-feedback:is([data-outcome=incorrect],[data-outcome=invalid]){background:#5b2a34;color:#ffe1de}
+html[data-appearance=dark] body[data-br2-theme] .br2-feedback[data-outcome=shown]{background:#4a4639;color:#fff1ca}
+html[data-appearance=dark] body .brand .brand-icon{background:#275c92;color:white}
+.br2-step-equation{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px .35em;min-width:0;max-width:100%;overflow-x:auto}
+.br2-step-equation>math{flex:none;max-width:none}
+</style></head>
 <body data-mode="drop">
-<header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><button id="language" type="button" lang="en">EN</button></header>
+<header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details><button id="languageZh" type="button" lang="zh-CN">中文</button><button id="language" type="button" lang="en">EN</button></header>
 <main>
 <div class="top-navigation">
 <div class="intro">
@@ -1061,11 +1170,11 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
  <h2 id="recordTitle" data-label="records">学習記録</h2>
  <p id="recordSummary"></p>
  <ul id="recordList"></ul>
- <label id="nameLabel" hidden><span data-label="nickname">賞状に載せる名前（任意）</span><input id="nickname" maxlength="24" autocomplete="off"></label>
+ <label id="nameLabel" hidden><span data-label="nickname">認定証に載せる名前（任意）</span><input id="nickname" maxlength="24" autocomplete="off"></label>
  <p id="awardError" role="status"></p>
  <footer>
-  <button type="button" id="saveAward" class="primary" data-label="saveAward" hidden>賞状PNGを保存</button>
-  <button type="button" id="graduation" data-label="graduation" hidden>卒業証明書</button>
+  <button type="button" id="saveAward" class="primary" data-label="saveAward" hidden>認定証PNGを保存</button>
+  <button type="button" id="graduation" data-label="graduation" hidden>総合認定証</button>
   <button type="button" id="clearRecords" data-label="clearRecords" hidden>記録を消去</button>
   <button type="button" id="closeRecords" data-label="close">閉じる</button>
  </footer>
@@ -1332,13 +1441,15 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
   }
   const $ = id => document.getElementById(id);
   const words = {
+    zh:{
+practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量，天平仍然平衡。试着在等式两边同时减去 1。',practiceDone:'进入第 1 关 →',challenge:'60 秒挑战',startChallenge:'开始',stopChallenge:'结束挑战',challengeRules:'在 60 秒内，你能解出多少道整系数方程？解可能是分数。可以使用提示，按解出的方程数计分。',clock:(t,n)=>'剩余 '+t+' 秒 · 已解 '+n+' 题',records:'学习记录',close:'关闭',nickname:'证书姓名（选填）',saveAward:'保存证书 PNG',graduation:'综合成就证书',clearRecords:'清除记录',confirmClear:'要清除此设备上的 BALANCE LAB 记录吗？',gold:'金奖',silver:'银奖',anonymous:'学习者',completion:n=>'已完成全部 '+n+' 题',score:(n,t,p)=>'符号首次答对 '+n+'/'+t+'（'+p+'%）',attempts:n=>'尝试 '+n+' 次',bestScore:n=>'60 秒最佳成绩：'+n+' 题',challengeResult:n=>'挑战结束！解出 '+n+' 题',stageProgress:(n,t)=>'已完成 '+n+'/'+t+' 关',noRecords:'完成一关后即可查看记录和证书。',saveError:'证书保存失败，请重试。',unit:'一元一次方程',title:'BALANCE LAB',intro:'利用等式的性质解方程。',leftSide:'左边',rightSide:'右边',shapeTitle:'回顾解题步骤',mission:(i,n)=>'第 '+i+' / '+n+' 题',nextStage:'下一关 →',again:'重新开始',formNames:['两边都有 x','只有左边有 x','左边只剩含 x 的项','左边只剩一个 x'],goalNames:['消去右边含 x 的项。','消去左边的常数项。','等式两边同时除以同一个非零数，使 x 的系数为 1。','把解代入原方程检验。'],reached:(n,g)=>'现在的形式：'+n+'。'+g,challengeShape:n=>n+'。下一步变成什么形式更容易求解？',puzzleScore:({seconds,moves,points})=>points+' 分 · '+seconds+' 秒 · '+moves+' 步',scoreRule:'初始 1000 分，每秒扣 10 分，每步扣 60 分。动画时间不计入。',complex:'方程仍然同解。想一想下一步怎么做。',penalty:n=>'符号错误：增加 '+n+' 步',familiar:'可以使用之前学过的方法了。',personalBest:(n,b)=>'解出！共 '+n+' 步，最佳 '+b+' 步',quizMode:'分步练习',dropMode:'天平操作',chooseCard:'选择变形方法',drop:'两边同时运算',dropIntro:'等式两边做相同的运算，观察天平的变化。',dropReady:'同一张卡片会落到两边的秤盘上。',dropSelected:l=>'两边同时'+l,dropFalling:'两边同时运算！',moves:(n,b)=>'操作 '+n+' 次'+(b?' · 最佳 '+b:''),multiply:'同时乘以同一个数',level:'关卡',stages:['1 · 加减','2 · 乘除','3 · 两边都有未知数','4 · 化去小数','5 · 去分母','6 · 括号与符号'],quizAddVariable:'加上含未知数的项',quizRemoveVariable:'减去含未知数的项',quizAdd:'两边同时加上',quizSubtract:'两边同时减去',quizMultiply:'两边同时乘以',quizDivide:'两边同时除以',increase:'加 1',decrease:'减 1',operation:'等式两边的运算',amount:'数值',apply:'两边同时运算',undo:'撤销一步',swapSides:'交换等式左右两边',hint:'提示',next:'下一题',history:'解题步骤',terms:'使用条款',initial:'原方程',add:'加上砝码',subtract:'取走砝码',remove:'取走 x 盒子',divide:'同时除以同一个非零数',stage7Operation:'先在等式两边同时乘以同一个非零整数，去掉分母。',stage7Integer:'先乘以整数去分母。',finishStructure:'先去分母，再进行下一步。',invalid:'请输入有效的整数、小数或分数。',zeroDivide:'除数不能为零。',zeroMultiply:'乘以零会改变原方程的解集。',zeroOperation:'乘以零会改变解集，除数也不能为零。请选择非零数。',toggleSign:'改变符号',addVariable:'加上 x 盒子',chooseSigns:'用分配律去括号',checkSigns:'检查展开式',open:'去括号',openDrop:s=>'在'+s+'去括号 ↓',openFirst:'先把括号内的每一项乘以括号外的数。',openDone:'已去括号！接下来用学过的方法。',signX:p=>'检查含 x 的项，注意 '+p+' 的符号。',signNumber:p=>'检查常数项，注意 '+p+' 的符号。',signLabel:['x 的系数','常数项'],opened:'去括号并合并同类项。',scalePrompt:'两边的每一项同时乘以同一个非零数，化为整系数方程。',scaleDone:'已化为整系数方程！',limit:'数值超出显示范围，请换一种运算。',unchanged:'方程没有变化，请换一种运算。',explain:{addVariable:n=>'两边同时加上 '+(n===1?'x':n+'x'),multiply:n=>'两边同时乘以 '+n,add:n=>'两边同时加上 '+n,subtract:n=>'两边同时减去 '+n,remove:n=>'两边同时减去 '+(n===1?'x':n+'x'),divide:n=>'两边同时除以 '+n},hints:{addVariable:n=>'两边同时加上 '+(n===1?'x':n+'x')+'，消去右边含 x 的项。',add:n=>'两边同时加上 '+n+'，消去左边的常数项。',multiply:n=>'两边的每一项都乘以 '+n+'，化为整系数方程。',subtract:n=>'试着在两边同时减去 '+n+'，消去左边的常数项。',remove:n=>'两边同时减去 '+(n===1?'x':n+'x')+'，消去右边含 x 的项。',divide:n=>'两边同时除以 '+n+'，使 x 的系数为 1。'},success:(n,l,r)=>'解得 x = '+n+'。代入原方程，左边为 '+l+'，右边为 '+r+'。',ready:'看看左边除了 x 还有什么。',balance:'天平'},
     ja:{
       practice:'0 · あそび方',practiceGuide:'両皿から同じ数を取っても、てんびんは釣り合うよ。まずは両辺から1を引いてみよう。',
       practiceDone:'ステージ1へ →',challenge:'60秒チャレンジ',startChallenge:'スタート',stopChallenge:'チャレンジを終える',
       challengeRules:'整数係数の方程式（分数解もあり）を60秒で何問解けるかな？ ヒントも使えます。延長・減点はなく、解けた問題数が自己ベストになります。',
       clock:(time,score)=>`残り ${time}秒 ｜ ${score}問クリア`,
-      records:'学習記録',close:'閉じる',nickname:'賞状に載せる名前（任意）',saveAward:'賞状PNGを保存',
-      graduation:'卒業証明書',clearRecords:'記録を消去',confirmClear:'この端末のBALANCE LABの記録を消去しますか？',
+      records:'学習記録',close:'閉じる',nickname:'認定証に載せる名前（任意）',saveAward:'認定証PNGを保存',
+      graduation:'総合認定証',clearRecords:'記録を消去',confirmClear:'この端末のBALANCE LABの記録を消去しますか？',
       gold:'金賞状',silver:'銀賞状',anonymous:'学習者',completion:n=>`全${n}問 修了`,score:(n,total,pct)=>`符号を初回で正解 ${n}/${total}問（${pct}％）`,
       attempts:n=>`挑戦 ${n}回`,bestScore:n=>`60秒チャレンジ自己ベスト ${n}問`,
       challengeResult:n=>`チャレンジ終了！ ${n}問クリア`,
@@ -1383,7 +1494,7 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
       challengeRules:'How many equations with integer coefficients (including fractional solutions) can you solve in 60 seconds? Hints are allowed. The clock is fixed and the score counts equations solved.',
       clock:(time,score)=>`${time}s left · ${score} cleared`,
       records:'Learning record',close:'Close',nickname:'Name for the certificate (optional)',saveAward:'Save certificate PNG',
-      graduation:'Graduation certificate',clearRecords:'Clear records',confirmClear:'Clear the BALANCE LAB records on this device?',
+      graduation:'Comprehensive certificate',clearRecords:'Clear records',confirmClear:'Clear the BALANCE LAB records on this device?',
       gold:'Gold award',silver:'Silver award',anonymous:'Learner',completion:n=>`All ${n} problems completed`,score:(n,total,pct)=>`Signs correct on first try: ${n}/${total} (${pct}%)`,
       attempts:n=>`${n} attempts`,bestScore:n=>`60-second personal best: ${n} solved`,
       challengeResult:n=>`Challenge complete! ${n} solved`,stageProgress:(n,total)=>`${n}/${total} stages complete`,
@@ -1439,8 +1550,8 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
   let challengeLevels=[],stageRound=[];
   const recentKey='balance-lab-stage-recent-v2';
   let recentStages=Array.from({length:6},()=>[]);
-  let recent7=[];try{const data=JSON.parse(localStorage.getItem('balance-lab-stage7-recent-v1'));if(Array.isArray(data))recent7=data.filter(v=>typeof v==='string').slice(-48);}catch{}
-  try{const data=JSON.parse(localStorage.getItem(recentKey));if(Array.isArray(data)&&data.length===6&&data.every(Array.isArray))recentStages=data.map(a=>a.filter(v=>typeof v==='string').slice(-48));}catch{}
+  let recent7=[];try{const data=JSON.parse(balanceSession.storage.getItem('balance-lab-stage7-recent-v1'));if(Array.isArray(data))recent7=data.filter(v=>typeof v==='string').slice(-48);}catch{}
+  try{const data=JSON.parse(balanceSession.storage.getItem(recentKey));if(Array.isArray(data)&&data.length===6&&data.every(Array.isArray))recentStages=data.map(a=>a.filter(v=>typeof v==='string').slice(-48));}catch{}
   function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function stageId(s){return s.stage7?V.textEquation(s.stage7):s.join(',');}
   function makeRound(i){
@@ -1459,24 +1570,24 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     return round;
   }
   function rememberStage(i,s){
-    if(s.stage7){const key=stageId(s);recent7=recent7.filter(v=>v!==key).concat(key).slice(-48);try{localStorage.setItem('balance-lab-stage7-recent-v1',JSON.stringify(recent7));}catch{}return;}
+    if(s.stage7){const key=stageId(s);recent7=recent7.filter(v=>v!==key).concat(key).slice(-48);try{balanceSession.storage.setItem('balance-lab-stage7-recent-v1',JSON.stringify(recent7));}catch{}return;}
     if(i===levels.length)i=levels.findIndex(pool=>pool.includes(s));
     if(i<0)return;
     const id=stageId(s);recentStages[i]=recentStages[i].filter(k=>k!==id).concat(id).slice(-48);
-    try{localStorage.setItem(recentKey,JSON.stringify(recentStages));}catch{}
+    try{balanceSession.storage.setItem(recentKey,JSON.stringify(recentStages));}catch{}
   }
   const storageKey='balance-rescue-record-v1';
   const best = new Map();
   let progress=readProgress(), stageAnswers=[], hadError=false, award=null, challengeRun=null, challengeTimer=null;
   function readProgress(){
     try{
-      const saved=JSON.parse(localStorage.getItem(storageKey));
+      const saved=JSON.parse(balanceSession.storage.getItem(storageKey));
       if(saved&&Array.isArray(saved.stages)&&Number.isInteger(saved.challengeBest))return saved;
     }catch{}
     return {stages:[],challengeBest:0};
   }
   function saveProgress(){
-    try{localStorage.setItem(storageKey,JSON.stringify(progress));}catch{}
+    try{balanceSession.storage.setItem(storageKey,JSON.stringify(progress));}catch{}
   }
   const activeLevel=()=>challengeRun?.active?challengeLevels:stage===-1?practiceLevel:stageRound;
   const key = () => stage+':'+stageId(history[0].state);
@@ -1491,12 +1602,13 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     return symbol+(pairOf(n)[0]<0?'('+raw+')':raw);
   };
   function explainOperation(op,n){
+    if(language==='zh')return op==='swap'?'交换等式左右两边。':({add:'两边同时加上 ',subtract:'两边同时减去 ',addVariable:'两边同时加上 ',remove:'两边同时减去 ',multiply:'两边同时乘以 ',divide:'两边同时除以 '}[op]||'')+operandText(op,n)+'。';
     if(op==='swap')return language==='ja'?'左辺と右辺を入れ替えた。':'Swapped the left and right sides.';
     const value=operandText(op,n);
     return (language==='ja'?{add:'両辺に '+value+' をたした。',subtract:'両辺から '+value+' をひいた。',addVariable:'両辺に '+value+' をたした。',remove:'両辺から '+value+' をひいた。',multiply:'両辺に '+value+' をかけた。',divide:'両辺を '+value+' で割った。'}:{add:'Added '+value+' to both sides.',subtract:'Subtracted '+value+' from both sides.',addVariable:'Added '+value+' to both sides.',remove:'Subtracted '+value+' from both sides.',multiply:'Multiplied both sides by '+value+'.',divide:'Divided both sides by '+value+'.'})[op];
   }
   const copy = () => words[language];
-  const stageTitleFor=i=>i===STAGE7?(language==='ja'?'7 · 分数の応用':'7 · Fraction expressions'):i===levels.length?(language==='ja'?'ランダム・全分野':'Random · All topics'):i===-1?copy().practice:copy().stages[i];
+  const stageTitleFor=i=>i===STAGE7?(language==='ja'?'7 · 分数の応用':language==='zh'?'7 · 分数综合':'7 · Fraction expressions'):i===levels.length?(language==='ja'?'ランダム・全分野':(document.documentElement.lang==='zh-CN'?'随机 · 全部题型':'Random · All topics')):i===-1?copy().practice:copy().stages[i];
   const questionTopic=()=>history[0]?.state?.stage7?STAGE7:stage===levels.length?levels.findIndex(pool=>pool.includes(history[0]?.state)):stage;
   const current = () => history.at(-1).state;
   const solved = state => !state.stage7&&form(state)===3;
@@ -1655,31 +1767,31 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
   }
   function hint(state) {
     const group=groupFor(state), ja=language==='ja', level=hintLevel||1;
-    const prefix=(ja?'ヒント ':'Hint ')+level+'/3：';
+    const prefix=(ja?'ヒント ':(document.documentElement.lang==='zh-CN'?'提示 ':'Hint '))+level+'/3：';
     if(combining){
       const s=combining.steps[combining.index];
-      if(level===1)return prefix+(ja?'同じ種類の項だけをまとめよう。符号にも注意。':'Combine only like terms. Watch their signs.');
-      if(level===2)return prefix+(ja?'符号を含めて '+String(s.a).replace('-','−')+signedTerm(s.b)+' を計算しよう。':'Calculate '+String(s.a).replace('-','−')+signedTerm(s.b)+'.');
-      return prefix+(ja?'類題：−7 + 4 = −3。絶対値の差をとり，大きい方の符号を付けるよ（異符号の場合）。':'Example: −7 + 4 = −3. For opposite signs, subtract magnitudes and keep the sign of the larger magnitude.');
+      if(level===1)return prefix+(ja?'同じ種類の項だけをまとめよう。符号にも注意。':(document.documentElement.lang==='zh-CN'?'只合并同类项，注意符号。':'Combine only like terms. Watch their signs.'));
+      if(level===2)return prefix+(ja?'符号を含めて '+String(s.a).replace('-','−')+signedTerm(s.b)+' を計算しよう。':(document.documentElement.lang==='zh-CN'?'计算 ':'Calculate ')+String(s.a).replace('-','−')+signedTerm(s.b)+'.');
+      return prefix+(ja?'類題：−7 + 4 = −3。絶対値の差をとり，大きい方の符号を付けるよ（異符号の場合）。':(document.documentElement.lang==='zh-CN'?'例如 −7 + 4 = −3。异号相加，用较大的绝对值减去较小的绝对值，取绝对值较大的数的符号。':'Example: −7 + 4 = −3. For opposite signs, subtract magnitudes and keep the sign of the larger magnitude.'));
     }
     if(group){
-      if(level===1)return prefix+(ja?'かっこの外の数が、中のどの項にかかるか考えよう。':'Which terms inside the brackets does the multiplier act on?');
+      if(level===1)return prefix+(ja?'かっこの外の数が、中のどの項にかかるか考えよう。':(document.documentElement.lang==='zh-CN'?'括号外的乘数要乘括号里的哪些项？':'Which terms inside the brackets does the multiplier act on?'));
       if(level===2)return prefix+copy().openFirst;
-      return prefix+(ja?'類題：−3(x + 2) = −3x − 6。かっこの中の両方の項に −3 をかける。':'Example: −3(x + 2) = −3x − 6. Multiply both terms inside by −3.');
+      return prefix+(ja?'類題：−3(x + 2) = −3x − 6。かっこの中の両方の項に −3 をかける。':(document.documentElement.lang==='zh-CN'?'例如 −3(x + 2) = −3x − 6。两项都要乘以 −3。':'Example: −3(x + 2) = −3x − 6. Multiply both terms inside by −3.'));
     }
     if(mode==='drop'&&state[0]===0&&state[2]!==0){
-      if(level===1)return prefix+(ja?'文字の項が右辺にあるね。等式の左右を入れ替えても成り立つよ。':'The variable is on the right. The equality also holds with the sides reversed.');
-      if(level===2)return prefix+(ja?'「左辺と右辺を入れ替える」を押そう。':'Press “Swap left and right sides”.');
-      return prefix+(ja?'類題：−4 = x → x = −4。':'Example: −4 = x → x = −4.');
+      if(level===1)return prefix+(ja?'文字の項が右辺にあるね。等式の左右を入れ替えても成り立つよ。':(document.documentElement.lang==='zh-CN'?'未知数在右边，交换左右两边，等式仍然成立。':'The variable is on the right. The equality also holds with the sides reversed.'));
+      if(level===2)return prefix+(ja?'「左辺と右辺を入れ替える」を押そう。':(document.documentElement.lang==='zh-CN'?'点击“交换等式左右两边”。':'Press “Swap left and right sides”.'));
+      return prefix+(ja?'類題：−4 = x → x = −4。':(document.documentElement.lang==='zh-CN'?'例如 −4 = x → x = −4。':'Example: −4 = x → x = −4.'));
     }
     const [operation,amount]=mode==='drop'?directMove(state):nextMove(state);
     const guidance={
-      multiply:ja?'小数や分数を整数にするには、両辺に何をかけるとよい？':'What can you multiply both sides by to clear decimals or fractions?',
-      remove:ja?'右辺の文字の項を0にするには、両辺にどんな操作をする？':'What operation cancels the variable term on the right?',
-      addVariable:ja?'右辺の負の文字の項を0にするには、両辺にどんな操作をする？':'What operation cancels the negative variable term on the right?',
-      subtract:ja?'左辺の定数項を0にするには、両辺にどんな操作をする？':'How can you cancel the constant on the left?',
-      add:ja?'左辺の負の定数項を0にするには、両辺にどんな操作をする？':'How can you cancel the negative constant on the left?',
-      divide:ja?'x の係数を1にするには、両辺を何で割る？':'What should you divide both sides by to make the coefficient of x equal to one?'
+      multiply:ja?'小数や分数を整数にするには、両辺に何をかけるとよい？':(document.documentElement.lang==='zh-CN'?'两边同时乘以几可以去分母或化去小数？':'What can you multiply both sides by to clear decimals or fractions?'),
+      remove:ja?'右辺の文字の項を0にするには、両辺にどんな操作をする？':(document.documentElement.lang==='zh-CN'?'怎样消去右边含未知数的项？':'What operation cancels the variable term on the right?'),
+      addVariable:ja?'右辺の負の文字の項を0にするには、両辺にどんな操作をする？':(document.documentElement.lang==='zh-CN'?'怎样消去右边系数为负的项？':'What operation cancels the negative variable term on the right?'),
+      subtract:ja?'左辺の定数項を0にするには、両辺にどんな操作をする？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的常数项？':'How can you cancel the constant on the left?'),
+      add:ja?'左辺の負の定数項を0にするには、両辺にどんな操作をする？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的负常数项？':'How can you cancel the negative constant on the left?'),
+      divide:ja?'x の係数を1にするには、両辺を何で割る？':(document.documentElement.lang==='zh-CN'?'两边同时除以几可以使 x 的系数为 1？':'What should you divide both sides by to make the coefficient of x equal to one?')
     };
     const example={
       multiply:'0.2x = 0.6 → 2x = 6',
@@ -1691,15 +1803,15 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     };
     if(level===1)return prefix+guidance[operation];
     const value=operandText(operation,amount);
-    const freeAction=ja?({add:'両辺に '+value+' をたしてみよう。',subtract:'両辺から '+value+' をひいてみよう。',addVariable:'両辺に '+value+' をたしてみよう。',remove:'両辺から '+value+' をひいてみよう。',multiply:'両辺に '+value+' をかけてみよう。',divide:'両辺を '+value+' で割ってみよう。'})[operation]:({add:'Try adding '+value+' to both sides.',subtract:'Try subtracting '+value+' from both sides.',addVariable:'Try adding '+value+' to both sides.',remove:'Try subtracting '+value+' from both sides.',multiply:'Try multiplying both sides by '+value+'.',divide:'Try dividing both sides by '+value+'.'})[operation];
+    const freeAction=ja?({add:'両辺に '+value+' をたしてみよう。',subtract:'両辺から '+value+' をひいてみよう。',addVariable:'両辺に '+value+' をたしてみよう。',remove:'両辺から '+value+' をひいてみよう。',multiply:'両辺に '+value+' をかけてみよう。',divide:'両辺を '+value+' で割ってみよう。'})[operation]:({add:(document.documentElement.lang==='zh-CN'?'试着加上 ':'Try adding ')+value+' to both sides.',subtract:(document.documentElement.lang==='zh-CN'?'试着减去 ':'Try subtracting ')+value+' from both sides.',addVariable:(document.documentElement.lang==='zh-CN'?'试着加上 ':'Try adding ')+value+' to both sides.',remove:(document.documentElement.lang==='zh-CN'?'试着减去 ':'Try subtracting ')+value+' from both sides.',multiply:(document.documentElement.lang==='zh-CN'?'两边同时乘以 ':'Try multiplying both sides by ')+value+'.',divide:'Try dividing both sides by '+value+'.'})[operation];
     const action=mode==='drop'?freeAction:copy().hints[operation](amount);
     if(level===2)return prefix+action;
-    return prefix+(ja?'類題：':'Example: ')+example[operation]+(ja?'。':'. ')+action;
+    return prefix+(ja?'類題：':(document.documentElement.lang==='zh-CN'?'例如 ':'Example: '))+example[operation]+(ja?'。':'. ')+action;
   }
   function renderShape(state) {
     const index=form(state), initial=form(history[0].state), w=copy();
     const symbols=['ax + b = cx + d','ax + b = d','ax = d','x = 数'];
-    if(language==='en')symbols[3]='x = number';
+    if(language==='zh')symbols[3]='x = 数值';if(language==='en')symbols[3]='x = number';
     const displayFrom=Math.max(0,Math.min(initial,index));
     const visibleTo=(index<0||stage===2&&feedback!=='hint'&&index<3)?index:3;
     const nodes=[];
@@ -1735,9 +1847,9 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     }));
     const prompt=stage===2&&index<3&&feedback!=='hint'?w.challengeShape(w.formNames[index]):w.goalNames[index];
     const status=index===-2?w.openFirst:shapeGained&&form(history.at(-2).state)===-2?w.openDone:index===-1?w.scalePrompt:shapeGained&&form(history.at(-2).state)===-1?w.scaleDone:shapeGained?w.reached(w.formNames[index],stage===2&&index<3?w.familiar:w.goalNames[index]):prompt;
-    $('shapeStatus').replaceChildren(equationContent(index===-1&&mode==='drop'?(language==='ja'?'分数があっても大丈夫。両辺に同じ操作を続けよう。':'Fractions are fine. Keep applying the same operation to both sides.'):status));
+    $('shapeStatus').replaceChildren(equationContent(index===-1&&mode==='drop'?(language==='ja'?'分数があっても大丈夫。両辺に同じ操作を続けよう。':(document.documentElement.lang==='zh-CN'?'遇到分数也可以继续在两边做相同的运算。':'Fractions are fine. Keep applying the same operation to both sides.')):status));
     const last=problem===activeLevel().length-1;
-    $('next').textContent=stage===-1?w.practiceDone:challengeRun?.active?w.next:last?(stage===levels.length?(language==='ja'?'もう一度ランダム演習 →':'Another random round →'):stage===STAGE7?w.again:w.nextStage):w.next;
+    $('next').textContent=stage===-1?w.practiceDone:challengeRun?.active?w.next:last?(stage===levels.length?(language==='ja'?'もう一度ランダム演習 →':(document.documentElement.lang==='zh-CN'?'再来一组随机练习 →':'Another random round →')):stage===STAGE7?w.again:w.nextStage):w.next;
     const board=document.querySelector('.board');
     board.dataset.cleared=String(index===3);
     board.dataset.aiming=String(Boolean(selectedCard)&&!dropping);
@@ -1759,12 +1871,13 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     const issue=selectedCard?apply(current(),...selectedCard).error:null;
     $('drop').disabled=!selectedCard||dropping||Boolean(issue);
     const invalidDenominator=/\/[+-]?0+$/.test(freeRaw);
-    const prompt=invalidDenominator?(ja?'分母を0にすることはできません。':'A fraction cannot have a zero denominator.'):(ja?'操作を選んで、□に数や文字の項を入力しよう。':'Select an operation, then enter a number or a variable term.');
-    const fractionPrompt=ja?(freePart===0?'分子を入力。分数ボタンまたは分母の枠で移動。':'分母を入力。分数ボタンまたは分子の枠で移動。'):(freePart===0?'Enter numerator. Tap Fraction or denominator to move.':'Enter denominator. Tap Fraction or numerator to move.');
+    const prompt=invalidDenominator?(ja?'分母を0にすることはできません。':language==='zh'?'分母不能为零。':'A fraction cannot have a zero denominator.'):(ja?'操作を選んで、□に数や文字の項を入力しよう。':(document.documentElement.lang==='zh-CN'?'选择运算，再输入数字或含未知数的项。':'Select an operation, then enter a number or a variable term.'));
+    const fractionPrompt=ja?(freePart===0?'分子を入力。分数ボタンまたは分母の枠で移動。':'分母を入力。分数ボタンまたは分子の枠で移動。'):(freePart===0?(document.documentElement.lang==='zh-CN'?'输入分子，点击分数键或分母框切换。':'Enter numerator. Tap Fraction or denominator to move.'):(document.documentElement.lang==='zh-CN'?'输入分母，点击分数键或分子框切换。':'Enter denominator. Tap Fraction or numerator to move.'));
     $('dropPreview').replaceChildren(equationContent(dropping?w.dropFalling:issue?w[issue]:invalidDenominator?prompt:freeRaw.includes('/')?fractionPrompt:selectedCard?w.dropSelected(cardLabel(...selectedCard)):prompt));
     for(const b of $('cards').querySelectorAll('button')){
       const active=b.dataset.op===freeOp;b.setAttribute('aria-pressed',String(active));b.disabled=dropping;
       const blank=b.querySelector('.free-blank');
+      b.dataset.wide=String(active&&(freeRaw.includes('/')||freeLabel().length>2));
       if(active&&freeRaw.includes('/')){
         blank.replaceChildren(makeFractionInput(freeRaw,freePart,dropping,language,part=>{freePart=part;updateDropSelection();}));
         if(freeVariable){const letter=document.createElement('i');letter.className='fraction-x';letter.textContent='x';blank.append(letter);}
@@ -1791,7 +1904,7 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     const bestMoves=best.get(key());$('moveCount').textContent=done&&bestMoves?copy().personalBest(played,bestMoves):copy().moves(played,bestMoves);
     if(!active||done)return;
     const ja=language==='ja';
-    const rows=ja?[['add','両辺に','をたす'],['subtract','両辺から','をひく'],['multiply','両辺に','をかける'],['divide','両辺を','で割る']]:[['add','Add','to both sides'],['subtract','Subtract','from both sides'],['multiply','Multiply both sides by',''],['divide','Divide both sides by','']];
+    const rows=language==='zh'?[['add','两边同时加上',''],['subtract','两边同时减去',''],['multiply','两边同时乘以',''],['divide','两边同时除以','']]:ja?[['add','両辺に','をたす'],['subtract','両辺から','をひく'],['multiply','両辺に','をかける'],['divide','両辺を','で割る']]:[['add',(document.documentElement.lang==='zh-CN'?'加':'Add'),'to both sides'],['subtract',(document.documentElement.lang==='zh-CN'?'减':'Subtract'),'from both sides'],['multiply',(document.documentElement.lang==='zh-CN'?'两边同时乘以':'Multiply both sides by'),''],['divide',(document.documentElement.lang==='zh-CN'?'两边同时除以':'Divide both sides by'),'']];
     $('cards').replaceChildren(...rows.map(([op,before,after])=>{
       const b=document.createElement('button');b.type='button';b.dataset.op=op;
       const prefix=document.createElement('span'),blank=document.createElement('span'),suffix=document.createElement('span'),symbol=document.createElement('span');
@@ -1800,7 +1913,7 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
       b.onclick=()=>{freeOp=op;if(['multiply','divide'].includes(op))freeVariable=false;updateDropSelection();};return b;
     }));
     $('freeKeys').replaceChildren(...['7','8','9','⌫','4','5','6','−','1','2','3','x','0','/','.','C'].map(key=>{
-      const b=document.createElement('button');b.type='button';b.dataset.key=key;b.textContent=key==='/'?(ja?'分数':'Fraction'):key;
+      const b=document.createElement('button');b.type='button';b.dataset.key=key;b.textContent=key==='/'?(ja?'分数':(document.documentElement.lang==='zh-CN'?'分数':'Fraction')):key;
       if(key==='x')b.replaceChildren(equationContent('x'));b.onclick=()=>freeKey(key);return b;
     }));updateDropSelection();
   }
@@ -1814,8 +1927,8 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     $('openGroup').textContent=mode==='drop'?w.openDrop(group.side):w.open;
     $('signQuestion').hidden=!(signs||combining);
     if(combining){renderCombination(group);return;}
-    $('signQuestion').querySelector('strong').textContent=ja?'分配法則でかっこを外そう':'Expand using the distributive law';
-    $('checkSigns').textContent=ja?'展開を確かめる':'Check expansion';
+    $('signQuestion').querySelector('strong').textContent=ja?'分配法則でかっこを外そう':(document.documentElement.lang==='zh-CN'?'利用分配律去括号':'Expand using the distributive law');
+    $('checkSigns').textContent=ja?'展開を確かめる':(document.documentElement.lang==='zh-CN'?'检查展开式':'Check expansion');
     if(!signs)return;
     const {multiplier,inside}=group;
     const expr=(multiplier<0?'−':'')+Math.abs(multiplier)+'(x'+signedTerm(inside)+')';
@@ -1825,13 +1938,13 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
       const node=document.createElementNS(math.namespaceURI,tag);node.textContent=value;mr.append(node);
     }
     math.append(mr);
-    const questionText=document.createElement('span');questionText.className='expand-prompt-text';questionText.textContent=ja?'を分配法則で展開すると？':'Expand using the distributive law.';
+    const questionText=document.createElement('span');questionText.className='expand-prompt-text';questionText.textContent=ja?'を分配法則で展開すると？':(document.documentElement.lang==='zh-CN'?'利用分配律去括号。':'Expand using the distributive law.');
     $('expandedPreview').replaceChildren(math,questionText);
-    const guide=document.createElement('p');guide.className='expand-guide';guide.textContent=ja?'かっこの外の数を，かっこの中の両方の項にかけよう。符号も入力しよう。':'Multiply both terms inside by the number outside. Include the signs.';
+    const guide=document.createElement('p');guide.className='expand-guide';guide.textContent=ja?'かっこの外の数を，かっこの中の両方の項にかけよう。符号も入力しよう。':(document.documentElement.lang==='zh-CN'?'括号中两项都要乘以括号外的数，注意符号。':'Multiply both terms inside by the number outside. Include the signs.');
     const fields=document.createElement('div');fields.className='expand-fields';
     fields.classList.add('expand-fields-split');
     const inputs=[];
-    const labels=ja?['文字の係数','演算符号','定数の大きさ']:['Coefficient','Operation','Constant magnitude'];
+    const labels=ja?['文字の係数','演算符号','定数の大きさ']:[(document.documentElement.lang==='zh-CN'?'系数':'Coefficient'),(document.documentElement.lang==='zh-CN'?'运算':'Operation'),(document.documentElement.lang==='zh-CN'?'常数项的绝对值':'Constant magnitude')];
     const valid=()=>/^[-+]?\d+$/.test(signs[0])&&/^[+-]$/.test(signs[1])&&/^\d+$/.test(signs[2]);
     const sync=()=>{
       inputs.forEach((el,i)=>{const v=signs[i].replace('-','−');if(el.value!==v)el.value=v;el.classList.toggle('active-slot',i===expansionSlot);});
@@ -1854,7 +1967,7 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
       label.append(slot);fields.append(label);
     }
     const keys=document.createElement('div');keys.className='expand-keys';
-    for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','+','0','C',ja?'次の枠':'Next field']){
+    for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','+','0','C',ja?'次の枠':(document.documentElement.lang==='zh-CN'?'下一个输入框':'Next field')]){
       const b=document.createElement('button');b.type='button';b.textContent=key;b.dataset.key=key;
       b.onclick=()=>{
         let v=signs[expansionSlot];
@@ -1864,7 +1977,7 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
           else {signs[1]=sign;sync();selectSlot(2);}
           return;
         }
-        if(key==='次の枠'||key==='Next field'){selectSlot((expansionSlot+1)%3);return;}
+        if(key==='次の枠'||key===(document.documentElement.lang==='zh-CN'?'下一个输入框':'Next field')){selectSlot((expansionSlot+1)%3);return;}
         if(key==='⌫')v=v.slice(0,-1);else if(key==='C')v='';
         else if(expansionSlot!==1&&v.length<5)v+=key;
         signs[expansionSlot]=v;sync();inputs[expansionSlot].focus({preventScroll:true});
@@ -1875,14 +1988,14 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
   }
   function renderCombination(group){
     const ja=language==='ja',s=combining.steps[combining.index],isX=s.kind==='x';
-    $('signQuestion').querySelector('strong').textContent=ja?(isX?'文字の項をまとめよう':'数の項をまとめよう'):(isX?'Combine the variable terms':'Combine the constant terms');
-    $('checkSigns').textContent=ja?'計算を確かめる':'Check calculation';
+    $('signQuestion').querySelector('strong').textContent=ja?(isX?'文字の項をまとめよう':'数の項をまとめよう'):(isX?(document.documentElement.lang==='zh-CN'?'合并含未知数的项':'Combine the variable terms'):(document.documentElement.lang==='zh-CN'?'合并常数项':'Combine the constant terms'));
+    $('checkSigns').textContent=ja?'計算を確かめる':(document.documentElement.lang==='zh-CN'?'检查计算':'Check calculation');
     const first=isX?xTerm(s.a,1):String(s.a).replace('-','−');
     const second=isX?(s.b<0?' − ':' + ')+xTerm(Math.abs(s.b),1):signedTerm(s.b);
     $('expandedPreview').replaceChildren(equationContent(first+second+' ='));
     const fields=document.createElement('div');fields.className='expand-fields';
     const slot=document.createElement('span');slot.className='expand-value';
-    const input=document.createElement('input');input.id='combineInput';input.type='text';input.inputMode='none';input.autocomplete='off';input.maxLength=5;input.placeholder='□';input.setAttribute('aria-label',ja?(isX?'まとめた文字の項の係数':'計算結果'):'Calculation result');
+    const input=document.createElement('input');input.id='combineInput';input.type='text';input.inputMode='none';input.autocomplete='off';input.maxLength=5;input.placeholder='□';input.setAttribute('aria-label',ja?(isX?'まとめた文字の項の係数':'計算結果'):(document.documentElement.lang==='zh-CN'?'计算结果':'Calculation result'));
     const sync=()=>{const v=combining.raw.replace('-','−');if(input.value!==v)input.value=v;$('checkSigns').disabled=!/^[-+]?\d+$/.test(combining.raw);};
     input.classList.add('active-slot');
     input.addEventListener('input',()=>{combining.raw=input.value.replace(/−/g,'-').replace(/[^0-9+\-]/g,'').replace(/(?!^)[+\-]/g,'').slice(0,5);sync();});
@@ -1893,7 +2006,7 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
       const b=document.createElement('button');b.type='button';b.textContent=key;b.dataset.key=key;
       b.onclick=()=>{let v=combining.raw;if(key==='−'||key==='+')v=(key==='−'?'-':'+')+v.replace(/^[-+]/,'');else if(key==='⌫')v=v.slice(0,-1);else if(key==='C')v='';else if(v.length<5)v+=key;combining.raw=v;sync();input.focus({preventScroll:true});};keys.append(b);
     }
-    const note=document.createElement('p');note.className='expand-guide';note.textContent=ja?'てんびんの光っているおもりをまとめよう。':'Combine the highlighted weights.';
+    const note=document.createElement('p');note.className='expand-guide';note.textContent=ja?'てんびんの光っているおもりをまとめよう。':(document.documentElement.lang==='zh-CN'?'合并高亮的砝码。':'Combine the highlighted weights.');
     $('signChoices').replaceChildren(fields,keys,note);sync();
   }
   function syncQuestionClock(){
@@ -1942,7 +2055,7 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
   function stage7ActionText(action,amount){
     const ja=language==='ja';
     if(action==='multiply')return explainOperation('multiply',amount);
-    return (ja?{swap:'左右を入れ替えた。',expand:'分配法則でかっこを外した。',combine:'同類項をまとめた。'}:{swap:'Swapped both sides.',expand:'Expanded a grouped weight.',combine:'Combined like terms.'})[action]||copy().familiar;
+    return (ja?{swap:'左右を入れ替えた。',expand:'分配法則でかっこを外した。',combine:'同類項をまとめた。'}:{swap:(document.documentElement.lang==='zh-CN'?'交换了左右两边。':'Swapped both sides.'),expand:(document.documentElement.lang==='zh-CN'?'展开了一组砝码。':'Expanded a grouped weight.'),combine:(document.documentElement.lang==='zh-CN'?'合并了同类项。':'Combined like terms.')})[action]||copy().familiar;
   }
   function renderHistory(){
     const w=copy();
@@ -1954,7 +2067,7 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
         const before=expanded||(operation&&sameOperation(history[i-1].state,operation,amount));
         expression.append(equationContent((before?before+' → ':'')+equation(state)));
       }
-      const label=operation==='stage7'?stage7ActionText(stage7Action,amount):operation==='open'?w.opened:operation?explainOperation(operation,amount)+(operation!=='swap'&&groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':' Expanded brackets and simplified.'):''):w.initial;
+      const label=operation==='stage7'?stage7ActionText(stage7Action,amount):operation==='open'?w.opened:operation?explainOperation(operation,amount)+(operation!=='swap'&&groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':(language==='zh'?' 已去括号并化简。':' Expanded brackets and simplified.')):''):w.initial;
       li.append(expression,' · ',equationContent(label||w.initial));return li;
     }));
     if(combining){for(const text of combining.log){const li=document.createElement('li');li.append(equationContent(text));$('history').append(li);}}
@@ -1985,7 +2098,7 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
   }
   function stage7Hint(){
     const s=current().stage7,phase=stage7Pending?'checkClear':M.phase(s),ja=language==='ja';
-    const messages=ja?{denominator:'すべての分母の公倍数を考えよう。最小公倍数なら小さな式になるよ。',checkClear:'分子全体にかける数がかかるよう、かっこでまとめよう。',expand:'かっこの外の数を、中の文字の項と定数項の両方にかけよう。',combine:'文字の項と数の項を分け、符号も含めて計算しよう。'}:{denominator:'Find a common multiple of every denominator. The least one keeps the numbers small.',checkClear:'Keep each numerator grouped, so the multiplier applies to every term.',expand:'Multiply both terms inside the brackets by the outside number.',combine:'Add like terms, including their signs.'};
+    const messages=ja?{denominator:'すべての分母の公倍数を考えよう。最小公倍数なら小さな式になるよ。',checkClear:'分子全体にかける数がかかるよう、かっこでまとめよう。',expand:'かっこの外の数を、中の文字の項と定数項の両方にかけよう。',combine:'文字の項と数の項を分け、符号も含めて計算しよう。'}:{denominator:(document.documentElement.lang==='zh-CN'?'求所有分母的公倍数。用最小公倍数计算更简便。':'Find a common multiple of every denominator. The least one keeps the numbers small.'),checkClear:(document.documentElement.lang==='zh-CN'?'把分子作为整体，乘数要乘以每一项。':'Keep each numerator grouped, so the multiplier applies to every term.'),expand:(document.documentElement.lang==='zh-CN'?'括号内两项都乘以括号外的数。':'Multiply both terms inside the brackets by the outside number.'),combine:(document.documentElement.lang==='zh-CN'?'带着符号合并同类项。':'Add like terms, including their signs.')};
     $('feedback').className='';$('feedback').textContent=messages[phase];
   }
   function renderStage7(state){
@@ -1998,10 +2111,10 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     $('mission').textContent=w.mission(problem+1,total)+(stage===levels.length?' · '+stageTitleFor(STAGE7):'');
     $('missionDots').hidden=false;
     $('missionDots').replaceChildren(...Array.from({length:total},(_,i)=>{const dot=document.createElement('span');if(i===problem)dot.dataset.current='';if(i<problem)dot.dataset.complete='';return dot;}));
-    const labels=ja?['分母払い','かっこを外す','同類項をまとめる','等式の性質']:['Clear denominators','Expand','Combine like terms','Solve'];
+    const labels=ja?['分母払い','かっこを外す','同類項をまとめる','等式の性質']:[(document.documentElement.lang==='zh-CN'?'去分母':'Clear denominators'),(document.documentElement.lang==='zh-CN'?'去括号':'Expand'),(document.documentElement.lang==='zh-CN'?'合并同类项':'Combine like terms'),(document.documentElement.lang==='zh-CN'?'求解':'Solve')];
     const activeIndex=phase==='denominator'?0:phase==='expand'?1:2;
     $('shapes').replaceChildren(...labels.flatMap((label,i)=>{const chip=document.createElement('span');chip.className='shape';chip.textContent=label;if(i===activeIndex)chip.setAttribute('aria-current','step');if(!i)return [chip];const arrow=document.createElement('span');arrow.className='shape-arrow';arrow.textContent='→';return [arrow,chip];}));
-    $('shapeStatus').textContent=stage7Pending?(ja?'分母を払った直後の式を確かめよう。':'Check the expression immediately after clearing denominators.'):phase==='denominator'?(ja?'両辺のすべての項に、同じ整数をかけよう。':'Multiply every term on both sides by the same integer.'):phase==='expand'?(ja?'括弧のおもりを１つずつ開こう。':'Open grouped weights one at a time.'):(ja?'同じ種類のおもりだけをまとめよう。':'Combine only weights of the same kind.');
+    $('shapeStatus').textContent=stage7Pending?(ja?'分母を払った直後の式を確かめよう。':(document.documentElement.lang==='zh-CN'?'检查刚去分母后的式子。':'Check the expression immediately after clearing denominators.')):phase==='denominator'?(ja?'両辺のすべての項に、同じ整数をかけよう。':(document.documentElement.lang==='zh-CN'?'两边每一项都要乘以同一个非零整数。':'Multiply every term on both sides by the same integer.')):phase==='expand'?(ja?'括弧のおもりを１つずつ開こう。':(document.documentElement.lang==='zh-CN'?'逐组展开砝码。':'Open grouped weights one at a time.')):(ja?'同じ種類のおもりだけをまとめよう。':(document.documentElement.lang==='zh-CN'?'只合并同类砝码。':'Combine only weights of the same kind.'));
     $('signControls').hidden=true;$('guidedQuiz').hidden=true;
     for(const a of document.querySelectorAll('.quiz-action'))a.hidden=true;
     const free=mode==='drop'&&phase==='denominator'&&!stage7Pending;
@@ -2029,7 +2142,7 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     $('swapSides').hidden=!free;$('swapSides').disabled=dropping||Boolean(stage7Pending);
     $('moveCount').hidden=mode!=='drop';$('moveCount').textContent=w.moves(played);
     $('signPenalty').hidden=signPenalty===0;$('signPenalty').textContent=w.penalty(signPenalty);
-    const notice=feedback==='step'&&stage7Notice==='multiply'&&phase==='denominator'?(ja?'等式は成り立っているよ。まだ分母が残っているね。':'The equality is preserved. Some denominators remain.'):feedback==='step'&&stage7Notice?stage7ActionText(stage7Notice,history.at(-1).amount):feedback!=='ready'&&feedback!=='step'&&typeof w[feedback]==='string'?w[feedback]:'';
+    const notice=feedback==='step'&&stage7Notice==='multiply'&&phase==='denominator'?(ja?'等式は成り立っているよ。まだ分母が残っているね。':(document.documentElement.lang==='zh-CN'?'等式仍然成立，还有分母未消去。':'The equality is preserved. Some denominators remain.')):feedback==='step'&&stage7Notice?stage7ActionText(stage7Notice,history.at(-1).amount):feedback!=='ready'&&feedback!=='step'&&typeof w[feedback]==='string'?w[feedback]:'';
     $('feedback').className=feedback!=='ready'&&feedback!=='step'?'error':'';$('feedback').textContent=notice;
     $('appliedEquation').hidden=true;renderHistory();
   }
@@ -2095,8 +2208,8 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     const [pa,pb,pc,pd,originalScale=1]=history[0].state;
     const latest=history.at(-1);
     const signError=group&&(feedback==='signX'||feedback==='signNumber');
-    const feedbackText=signError?w[feedback](signProduct(group,feedback)):done?w.success(number(d,scale,true),verifyValue(pa,pb,d,scale,originalScale),verifyValue(pc,pd,d,scale,originalScale)):feedback==='hint'?hint(state):feedback==='step'?(history.at(-1).operation==='stage7'?w.familiar:history.at(-1).operation==='open'?w.opened:explainOperation(history.at(-1).operation,history.at(-1).amount)+(language==='ja'?' 等式は成り立っています。':' The equation remains equivalent.')):w[feedback];
-    $('feedback').replaceChildren(equationContent(combining&&feedback!=='hint'?(feedback==='combineError'?(language==='ja'?'もう一度，符号と計算を確かめよう。':'Check the signs and calculation again.'):(language==='ja'?'展開できたね。同じ種類の項をまとめよう。':'Expansion complete. Combine like terms.')):feedbackText));
+    const feedbackText=signError?w[feedback](signProduct(group,feedback)):done?w.success(number(d,scale,true),verifyValue(pa,pb,d,scale,originalScale),verifyValue(pc,pd,d,scale,originalScale)):feedback==='hint'?hint(state):feedback==='step'?(history.at(-1).operation==='stage7'?w.familiar:history.at(-1).operation==='open'?w.opened:explainOperation(history.at(-1).operation,history.at(-1).amount)+(language==='ja'?' 等式は成り立っています。':(language==='zh'?' 方程仍然同解。':' The equation remains equivalent.'))):w[feedback];
+    $('feedback').replaceChildren(equationContent(combining&&feedback!=='hint'?(feedback==='combineError'?(language==='ja'?'もう一度，符号と計算を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查符号和计算。':'Check the signs and calculation again.')):(language==='ja'?'展開できたね。同じ種類の項をまとめよう。':(document.documentElement.lang==='zh-CN'?'已去括号，请合并同类项。':'Expansion complete. Combine like terms.'))):feedbackText));
     const applied=latest.operation&&latest.operation!=='open'&&latest.operation!=='stage7'
       ?(latest.operation==='swap'?equation(history.at(-2).state)+' → '+equation(state):sameOperation(history.at(-2).state,latest.operation,latest.amount)):'';
     $('appliedEquation').hidden=!applied;
@@ -2123,7 +2236,8 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     render();
   }
   function translate() {
-    document.documentElement.lang=language;
+    document.documentElement.lang=language==='zh'?'zh-CN':language;
+    $('languageZh').setAttribute('aria-pressed',String(language==='zh'));
     document.querySelectorAll('[data-label]').forEach(el=>el.replaceChildren(equationContent(copy()[el.dataset.label])));
     document.querySelector('.board').setAttribute('aria-label',copy().balance);
     $('language').textContent=language==='ja'?'EN':'日本語';
@@ -2143,11 +2257,11 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
       button.title=stageTitle;
       const no=document.createElement('span'),short=document.createElement('span');
       no.className='stage-no';no.textContent=index===levels.length?'MIX':'STAGE '+(index===STAGE7?7:index+1);
-      short.className='stage-short';short.textContent=index===STAGE7?(language==='ja'?'分数の応用':'Fraction expressions'):(language==='ja'?['操作の基本','加減','乗除','両辺に文字','小数','分数','かっこ','ランダム']:['Basics','Add / subtract','Multiply / divide','Variables','Decimals','Fractions','Brackets','Random'])[index+1];
+      short.className='stage-short';short.textContent=index===STAGE7?(language==='ja'?'分数の応用':(document.documentElement.lang==='zh-CN'?'分数综合':'Fraction expressions')):(language==='ja'?['操作の基本','加減','乗除','両辺に文字','小数','分数','かっこ','ランダム']:[(document.documentElement.lang==='zh-CN'?'操作基础':'Basics'),(document.documentElement.lang==='zh-CN'?'加减':'Add / subtract'),(document.documentElement.lang==='zh-CN'?'乘除':'Multiply / divide'),(document.documentElement.lang==='zh-CN'?'未知数':'Variables'),(document.documentElement.lang==='zh-CN'?'小数':'Decimals'),(document.documentElement.lang==='zh-CN'?'分数':'Fractions'),(document.documentElement.lang==='zh-CN'?'括号':'Brackets'),(document.documentElement.lang==='zh-CN'?'随机':'Random')])[index+1];
       button.replaceChildren(no,short);
     }
-    $('stageAdvanced').setAttribute('aria-label',language==='ja'?'ステージ７ 分数の応用':'Stage 7 Fraction expressions');
-    $('stageAdvanced').querySelector('.stage-short').textContent=language==='ja'?'分数の応用':'Fraction expressions';
+    $('stageAdvanced').setAttribute('aria-label',language==='ja'?'ステージ７ 分数の応用':(document.documentElement.lang==='zh-CN'?'第 7 关 分数综合':'Stage 7 Fraction expressions'));
+    $('stageAdvanced').querySelector('.stage-short').textContent=language==='ja'?'分数の応用':(document.documentElement.lang==='zh-CN'?'分数综合':'Fraction expressions');
     render();
   }
   function quizPlan(state){
@@ -2174,22 +2288,22 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     if(panel.hidden)return;
     const ja=language==='ja';
     if(guideState!==state||!guideOptions){guideState=state;guideStep=0;guideMessage='';guideOptions=quizPlan(state);}
-    if(!guideOptions){panel.textContent=ja?'式が大きくなりすぎました。1手戻してから再挑戦してください。':'The equation is too large. Undo a step and try again.';return;}
+    if(!guideOptions){panel.textContent=ja?'式が大きくなりすぎました。1手戻してから再挑戦してください。':(document.documentElement.lang==='zh-CN'?'方程超出显示范围。撤销一步再试。':'The equation is too large. Undo a step and try again.');return;}
     const {op,n,correct,operations,results}=guideOptions;
     const p=document.createElement('p');p.className='guide-kicker';p.textContent=(ja?'STEP ':'STEP ')+(guideStep+1)+' / 2';
     const title=document.createElement('h2');
-    const target={multiply:ja?'分母（または小数の桁）をそろえるために、両辺に何をかける？':'Which multiplication clears the current common denominator?',remove:ja?'右辺の文字の項を0にする操作は？':'Which operation cancels the variable on the right?',addVariable:ja?'右辺の文字の項を0にする操作は？':'Which operation cancels the variable on the right?',subtract:ja?'左辺の定数項を0にする操作は？':'Which operation cancels the constant on the left?',add:ja?'左辺の定数項を0にする操作は？':'Which operation cancels the constant on the left?',divide:ja?'x の係数を1にする操作は？':'Which operation makes the coefficient of x equal to one?'};
-    title.textContent=guideStep===0?target[op]:(ja?'計算すると、どの式になる？':'Which equation results from this operation?');
+    const target={multiply:ja?'分母（または小数の桁）をそろえるために、両辺に何をかける？':(document.documentElement.lang==='zh-CN'?'乘以几可以消去公分母？':'Which multiplication clears the current common denominator?'),remove:ja?'右辺の文字の項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去右边含未知数的项？':'Which operation cancels the variable on the right?'),addVariable:ja?'右辺の文字の項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去右边含未知数的项？':'Which operation cancels the variable on the right?'),subtract:ja?'左辺の定数項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的常数项？':'Which operation cancels the constant on the left?'),add:ja?'左辺の定数項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的常数项？':'Which operation cancels the constant on the left?'),divide:ja?'x の係数を1にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样使 x 的系数为 1？':'Which operation makes the coefficient of x equal to one?')};
+    title.textContent=guideStep===0?target[op]:(ja?'計算すると、どの式になる？':(document.documentElement.lang==='zh-CN'?'运算后得到哪个方程？':'Which equation results from this operation?'));
     const expr=document.createElement('div');expr.className='guide-current';expr.append(equationContent(guideStep===0?equation(state):sameOperation(state,op,n,true)));
     const choices=document.createElement('div');choices.className='guide-choices';
-    const msg=document.createElement('p');msg.className='guide-message';msg.setAttribute('role','status');msg.textContent=guideMessage?(ja?'もう一度、両辺の操作を確かめよう。':'Check the operation on both sides again.'):'';
+    const msg=document.createElement('p');msg.className='guide-message';msg.setAttribute('role','status');msg.textContent=guideMessage?(ja?'もう一度、両辺の操作を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查等式两边的运算。':'Check the operation on both sides again.')):'';
     const list=guideStep===0?operations:results;
     for(const item of list){
       const b=document.createElement('button');b.type='button';
       b.append(equationContent(guideStep===0?cardLabel(...item):equation(item)));
       b.onclick=()=>{
         const ok=guideStep===0?item[0]===op&&item[1]===n:item===correct;
-        if(!ok){hadError=true;guideMessage='wrong';msg.textContent=ja?'もう一度、両辺の操作を確かめよう。':'Check the operation on both sides again.';b.dataset.wrong='true';return;}
+        if(!ok){hadError=true;guideMessage='wrong';msg.textContent=ja?'もう一度、両辺の操作を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查等式两边的运算。':'Check the operation on both sides again.');b.dataset.wrong='true';return;}
         guideMessage='';
         if(guideStep===0){guideStep=1;renderGuidedQuiz(state,false,null);panel.querySelector('button')?.focus({preventScroll:true});}
         else{guideState=null;perform(op,n);if(!solved(current()))panel.querySelector('button')?.focus({preventScroll:true});}
@@ -2466,6 +2580,7 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     start();
     focusOperation();
   };
+  $('languageZh').onclick=()=>{language='zh';translate();document.dispatchEvent(new Event('balance-language'));};
   $('language').onclick=()=>{language=language==='ja'?'en':'ja';translate();};
   function updateClock(){
     if(!challengeRun?.active)return;
@@ -2527,7 +2642,7 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     if(item.graduation)return progress.stages.slice(0,levels.length).map(record=>stageTitleFor(record.best.stage)+' · '+w[record.best.grade]);
     if(Object.hasOwn(item,'challenge'))return [w.challengeResult(item.challenge),w.bestScore(progress.challengeBest)];
     const lines=[stageTitleFor(item.stage),w.completion(item.total),w.attempts(item.attempt)];
-    if(item.stage===STAGE7)lines.splice(2,0,(language==='ja'?'初回で正解 ':'Correct on first try: ')+item.correct+'/'+item.total+' ('+item.accuracy+'%)');
+    if(item.stage===STAGE7)lines.splice(2,0,(language==='ja'?'初回で正解 ':(document.documentElement.lang==='zh-CN'?'首次答对 ':'Correct on first try: '))+item.correct+'/'+item.total+' ('+item.accuracy+'%)');
     else if(levels[item.stage]?.some(groupFor))lines.splice(2,0,w.score(item.correct,item.total,item.accuracy));
     return lines;
   }
@@ -2536,13 +2651,13 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     award=item;
     $('awardError').textContent='';
     $('nickname').value='';
-    $('nameLabel').hidden=!item;
-    $('saveAward').hidden=!item;
+    $('saveAward').hidden=!item||balanceSession.teacher;
+    $('nameLabel').hidden=!item||balanceSession.teacher;
     const earned=progress.stages.slice(0,levels.length).filter(record=>record?.best).length;
     $('graduation').hidden=earned!==levels.length||Boolean(item?.graduation);
     $('clearRecords').hidden=!progress.stages.some(Boolean)&&!progress.challengeBest;
     $('recordTitle').textContent=item?awardTitle(item):w.records;
-    $('recordSummary').textContent=item?'':earned||progress.stages[STAGE7]?.best||progress.stages[levels.length]?.best||progress.challengeBest?w.stageProgress(earned,levels.length)+(progress.stages[STAGE7]?.best?(language==='ja'?' · ステージ7 修了':' · Stage 7 complete'):'')+' · '+w.bestScore(progress.challengeBest):w.noRecords;
+    $('recordSummary').textContent=item?'':earned||progress.stages[STAGE7]?.best||progress.stages[levels.length]?.best||progress.challengeBest?w.stageProgress(earned,levels.length)+(progress.stages[STAGE7]?.best?(language==='ja'?' · ステージ7 修了':(language==='zh'?' · 第 7 关已完成':' · Stage 7 complete')):'')+' · '+w.bestScore(progress.challengeBest):w.noRecords;
     const entries=item?awardLines(item).map(text=>({text})):progress.stages.filter(record=>record?.best).map(({best,attempts})=>({
       text:stageTitleFor(best.stage)+' · '+w.attempts(attempts),result:best
     }));
@@ -2564,56 +2679,169 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
   $('records').onclick=()=>showRecords();
   $('closeRecords').onclick=()=>$('recordDialog').close();
   $('recordDialog').addEventListener('close',()=>{$('nickname').value='';award=null;syncQuestionClock();});
-  $('graduation').onclick=()=>showRecords({graduation:true,stamp:new Date().toISOString()});
+  $('graduation').onclick=()=>{
+    const times=progress.stages.slice(0,levels.length).map(x=>Date.parse(x?.best?.stamp));
+    const stamp=times.length===levels.length&&times.every(Number.isFinite)?new Date(Math.max(...times)).toISOString():null;
+    showRecords({graduation:true,stamp});
+  };
   $('clearRecords').onclick=()=>{
     if(!confirm(copy().confirmClear))return;
     progress={stages:[],challengeBest:0};
-    recentStages=Array.from({length:6},()=>[]);try{localStorage.removeItem(recentKey);}catch{}
+    recentStages=Array.from({length:6},()=>[]);try{balanceSession.storage.removeItem(recentKey);}catch{}
     best.clear();
     saveProgress();
     selectStage(-1);
     showRecords();
   };
-  $('saveAward').onclick=()=>{
-    if(!award)return;
-    const w=copy(), item=award;
-    const name=$('nickname').value.trim()||w.anonymous;
-    const canvas=document.createElement('canvas');
-    canvas.width=1200;
-    canvas.height=840;
-    const ctx=canvas.getContext('2d');
-    if(!ctx){$('awardError').textContent=w.saveError;return;}
-    const gold=item.grade==='gold';
-    ctx.fillStyle=gold?'#fff5da':'#edf7f1';
-    ctx.fillRect(0,0,1200,840);
-    ctx.strokeStyle=gold?'#936312':'#2e6e62';
-    ctx.lineWidth=5;
-    ctx.strokeRect(32,32,1136,776);
-    ctx.textAlign='center';
-    ctx.fillStyle='#163630';
-    function line(text,y,size,bold=false){
-      ctx.font=`${bold?'700':'400'} ${size}px system-ui,sans-serif`;
-      ctx.fillText(text,600,y,1040);
-    }
-    line('MANATY LAB',108,24,true);
-    line(awardTitle(item),193,68,true);
-    line(w.title+' ｜ '+w.unit,255,28);
-    line(name,364,54,true);
-    awardLines(item).forEach((text,i)=>line(text,440+i*46,30));
-    const date=new Date(item.stamp);
-    const dateLabel=new Intl.DateTimeFormat(language,{
-      year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',
-      fractionalSecondDigits:3,timeZoneName:'short'
-    }).format(date);
-    line(dateLabel,770,24);
-    canvas.toBlob(blob=>{
-      if(!blob){$('awardError').textContent=w.saveError;return;}
-      const link=document.createElement('a');
-      link.href=URL.createObjectURL(blob);
-      link.download='balance-lab-'+item.stamp.replace(/[^0-9]/g,'')+'.png';
-      link.click();
-      setTimeout(()=>URL.revokeObjectURL(link.href),2000);
-    },'image/png');
+// MANATY LAB certificate v1. Render only from the captured record and the optional display name.
+ function paintCertificate(c,logo,r,name,details){
+ const heading=()=>details.title,grade=()=>details.grade,gold2='#e6be70';
+ const id=r.challengeId,isGold=r.tier==='GOLD',english=document.documentElement.lang==='en';
+ const g=c.getContext('2d'),app="BALANCE LAB",N="#17447c",G=isGold?'#90601d':'#435d76',P=isGold?'#fcf6e9':'#f6f9fc';
+ const S=document.documentElement.lang==='zh-CN'?'"Noto Serif CJK SC","Songti SC",serif':'"Noto Serif CJK JP","Yu Mincho",serif',E='"Cormorant Garamond","Times New Roman",serif',J=document.documentElement.lang==='zh-CN'?'"Noto Sans CJK SC","PingFang SC",sans-serif':'"Noto Sans CJK JP","Hiragino Sans",sans-serif',T=2*Math.PI;
+ function gradient(x,y,u,v,...cs){let b=g.createLinearGradient(x,y,u,v);cs.forEach((s,i)=>b.addColorStop(i/(cs.length-1),s));return b}
+const gold=gradient(0,0,2400,650,(isGold?'#ad7e35':'#778596'),(isGold?'#ffe4a1':'#d7e5f6'),(isGold?'#b88430':'#7d8b9c'),(isGold?'#ffdfa1':'#d4e2f3'),(isGold?'#b57c28':'#778596'))
+function rect(x,y,w,h,f){g.fillStyle=f;g.fillRect(x,y,w,h)}
+function path(ps,f,w=0){g.beginPath();ps.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));if(w){g.strokeStyle=f;g.lineWidth=w;g.stroke()}else{g.fillStyle=f;g.fill()}}
+function line(x,y,u,v,f,w=2){path([[x,y],[u,v]],f,w)}
+function circ(x,y,r,f,w=0){g.beginPath();g.arc(x,y,r,0,T);if(w){g.strokeStyle=f;g.lineWidth=w;g.stroke()}else{g.fillStyle=f;g.fill()}}
+function txt(s,x,y,z,f=N,font=S,space=0,weight=700,max=1960){
+ g.textAlign='center';g.fillStyle=f;
+ const tracking='letterSpacing' in g;
+ if(tracking)g.letterSpacing=space+'px';
+ for(let size=z;size>=Math.min(z,22);size--){
+  g.font=weight+' '+size+'px '+font;
+  if(g.measureText(s).width<=max){
+   g.fillText(s,x+(tracking?space/2:0),y);
+   if(tracking)g.letterSpacing='0px';
+   return;
+  }
+ }
+ throw Error('width');
+}
+function star(x,y,r,f,n=4,k=.32){path(Array.from({length:n*2},(_,i)=>[x+Math.sin(i*Math.PI/n)*r*(i%2?k:1),y-Math.cos(i*Math.PI/n)*r*(i%2?k:1)]),f)}
+rect(0,0,2400,1600,N)
+for(let i=0;i<2;i++){g.save();if(i){g.translate(2400,1600);g.rotate(Math.PI)}
+for(let j=0;j<22;j++){let a=Array.from({length:1201},(_,m)=>[2*m,56+23*Math.sin(m/12+j*.21)+9*Math.sin(m/6-j*.13)]);path(a,(isGold?'#d4ad624d':'#a3b1c24d'),1);path(a.map(([x,y])=>[y,x]),(isGold?'#d4ad624d':'#a3b1c24d'),1)}
+g.restore()}
+for(let d of [22,91,100]){g.strokeStyle=gold;g.lineWidth=d===91?6:2;g.strokeRect(d,d,2400-2*d,1600-2*d)}
+rect(105,105,2190,1390,P)
+g.save();g.beginPath();g.rect(105,105,2190,1389);g.clip()
+for(let side of [0,1]){g.save();if(side){g.translate(2400,0);g.scale(-1,1)}
+for(let i=0;i<25;i++){let a=[];for(let x=105;x<546;x+=3)a.push([x,1290-118*Math.sin((x-100)/175)-i*7]);path(a,gradient(105,0,550,0,N+'66',N+'44',N+'00'),1.6)}
+g.restore()}
+g.restore()
+rect(105,1280,2190,215,N);rect(105,1276,2190,6,gold)
+for(let i=0;i<4;i++){g.save();g.translate(i%2?2400:0,i>1?1600:0);g.scale(i%2?-1:1,i>1?-1:1)
+path([[23,23],[226,23],[23,226]],N);path([[24,225],[225,24]],gold,4);star(83,83,47,gold);star(83,83,27,N);star(83,83,14,gold);g.restore()}
+g.drawImage(logo,201,154,148,148)
+txt('MANATY LAB',570,249,49,N,E,4,700,408)
+txt(app,1960,249,app.length>12?44:51,N,E,3,700,530)
+for(let side of [-1,1]){g.save();g.translate(1200,0);g.scale(side,1);
+line(222,233,332,233,(isGold?'#bb954b':'#8b99aa'));star(347,233,11,G)
+path([[8,230],[104,185],[182,395],[112,378],[77,433]],N);line(104,219,166,390,(isGold?'#dab260':'#a8b6c7'),4);line(41,284,82,419,(isGold?'#dab260':'#a8b6c7'),4)
+g.restore()}
+const foil=gradient(1055,85,1330,321,(isGold?'#8c5921':'#556374'),(isGold?'#f6ce70':'#c3d1e2'),(isGold?'#fff1b2':'#e1efff'),(isGold?'#c1882d':'#8290a1'),(isGold?'#f9d581':'#c9d7e8'),(isGold?'#84501a':'#4c5a6b'))
+g.save();g.shadowColor=(isGold?'#41250044':'#1c2a3b44');g.shadowBlur=18;g.shadowOffsetY=10;star(1200,225,168,foil,56,.954);g.restore()
+circ(1200,225,151,foil);circ(1200,225,143,(isGold?'#976222':'#5e6c7d'),3);circ(1200,225,126,N);circ(1200,225,116,(isGold?'#e5bf73':'#b5c3d4'),2)
+for(let i=0;i<80;i++)circ(1200+134*Math.sin(i*T/80),225+134*Math.cos(i*T/80),2.5,(isGold?'#986521':'#5f6d7e'))
+if(!r.tier)star(1200,170,27,foil);else if(isGold)star(1200,170,34,foil,5,.46);else path([[1200,138],[1230,170],[1200,202],[1170,170]],foil);for(let d of [-1,1])star(1200+d*58,185,12,foil)
+txt(!r.tier?'LAB':isGold?'GOLD':'SILVER',1200,254,54,(isGold?'#ffe1a0':'#d6e4f5'),E,2,700,199);txt(details.shortGrade,1200,302,33,(isGold?'#ffdd95':'#d2e0f1'),S,0,700,150)
+txt(heading(id),1200,555,english?82:128,N,english?E:S,english?1:32,700,1300)
+txt(english?app+'   ·   '+details.scope:'CERTIFICATE OF ACHIEVEMENT',1200,641,38,G,E,7,700,1020)
+for(let d of [-1,1]){g.save();g.translate(1200,0);g.scale(d,1)
+line(40,880,519,880,(isGold?'#ba904b':'#8896a7'),2)
+for(let i=0;i<3;i++)star(552+i*86,429-i*36,i===1?18:9,(isGold?'#c19440':'#8b99aa'))
+g.restore()}
+function emblem(side){
+g.save();g.translate(1200+side*760,726);g.lineJoin='round';g.lineCap='round'
+const L=(x,y,u,v,col=N,w=7)=>line(x,y,u,v,col,w),dot=(x,y,r=11)=>{circ(x,y,r+4,P);circ(x,y,r,G)},arc=(x,y,r,a,b,col,w)=>{g.beginPath();g.arc(x,y,r,a,b);g.strokeStyle=col;g.lineWidth=w;g.stroke()},curve=(a,b,f,col=N,w=8)=>path(Array.from({length:201},(_,i)=>{let t=a+(b-a)*i/200;return f(t)}),col,w)
+circ(0,0,225,N+'0a');circ(0,0,226,G,2);circ(0,0,215,N+'60',2)
+for(let i=0;i<72;i++){let t=i*T/72;L(226*Math.cos(t),226*Math.sin(t),(i%3?232:241)*Math.cos(t),(i%3?232:241)*Math.sin(t),G,2)}
+for(let d of [-1,1]){star(0,d*228,18,G);star(d*228,0,13,G)}
+const grid=(cx,cy)=>{for(let m=-160;m<=160;m+=40){let y=Math.sqrt(177**2-m*m);L(m,-y,m,y,N+'20',2);L(-y,m,y,m,N+'20',2)}
+let v=Math.sqrt(185**2-cy*cy),u=Math.sqrt(185**2-cx*cx);L(-v,cy,v,cy,N+'96',3);L(cx,-u,cx,u,N+'96',3);path([[v+6,cy],[v-13,cy-8],[v-13,cy+8]],N);path([[cx,-u-6],[cx-8,-u+13],[cx+8,-u+13]],N)}
+
+ if(side<0){
+ L(0,-126,0,119,N,17);L(-134,-78,134,-78,N,12);L(-67,127,67,127,N,16);L(-41,111,41,111,G,9);circ(0,-78,25,N);circ(0,-78,14,gold2);star(0,-139,20,G)
+ for(let d of [-1,1]){let x=d*112;L(x,-77,x-60,49,G,5);L(x,-77,x+60,49,G,5);circ(x,-78,10,G)
+ g.beginPath();g.moveTo(x-64,49);g.bezierCurveTo(x-49,109,x+49,109,x+64,49);g.fillStyle=N;g.fill();L(x-64,49,x+64,49,G,6)}
+ }else{
+ txt('2x + 4 = 10',0,-60,54,N,S,0);txt('2x = 6',0,22,52,N,S);L(-101,53,101,53,G,3);txt('x = 3',0,121,64,G,S)
+ }
+g.restore()}
+
+emblem(-1);emblem(1)
+star(1200,880,19,G)
+
+  function updateName(name){
+ rect(700,660,1000,204,P);
+ // Keep all name-dependent pixels in a fixed band, including on reissue.
+ if(name){
+  g.save();try{g.beginPath();g.rect(700,660,1000,204);g.clip();
+  g.font='700 60px '+S;
+  if(g.measureText(name).width>946){
+   const chars=typeof Intl.Segmenter==='function'?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(name),x=>x.segment):Array.from(name);
+   const mid=Math.ceil(chars.length/2);
+   txt(chars.slice(0,mid).join(''),1200,745,78,N,S,0,700,940);
+   txt(chars.slice(mid).join(''),1200,834,78,N,S,0,700,940);
+  }else txt(name,1200,810,116,N,S,5,700,940);
+  }finally{g.restore()}
+ }else{
+  for(const d of [-1,1])line(1200+d*50,764,1200+d*224,764,G,2);
+  star(1200,764,24,G);
+ }
+
+ };
+ 
+ updateName(name);
+ const {subject,lines,footer,stamp}=details;
+ txt(subject,1200,961,53,G,S,1,700,1080);
+ const rows=Math.ceil(lines.length/2);
+ lines.forEach((v,i)=>{
+  if(lines.length<=3)txt(v,1200,1040+i*83,43,N,S,0,700,1350);
+  else txt(v,i<rows?790:1610,1038+i%rows*64,37,N,J,0,600,775);
+ });
+ txt(stamp,1200,1364,44,'#fffaf2',J,0,700,1880);
+ txt(footer,1200,1440,32,'#fffaf2',J,0,400,1970);
+ rect(185,1502,2030,72,N);
+ txt(details.note,1200,1547,26,'#fffaf2',J,0,400,1980);
+ }
+
+    const awardLogo=new Image();
+    awardLogo.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent("<svg width=\"256\" height=\"256\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"245 -145 1046 1046\" role=\"img\" aria-label=\"MANATY LAB\"><title>MANATY LAB</title><rect x=\"245\" y=\"-145\" width=\"1046\" height=\"1046\" fill=\"#FCF6E9\"/><defs><clipPath id=\"above-water\" clipPathUnits=\"userSpaceOnUse\"><path d=\"M 323 530.7681 C 329.01389 532.75773 335.02778 534.8037 341.04167 536.88602 C 347.05556 538.96834 353.06944 541.08698 359.08333 543.22126 C 365.09722 545.35555 371.11111 547.50544 377.125 549.64995 C 383.13889 551.79446 389.15278 553.93357 395.16667 556.04638 C 401.18056 558.15919 407.19444 560.24567 413.20833 562.28546 C 419.22222 564.32525 425.23611 566.31832 431.25 568.24521 C 437.26389 570.1721 443.27778 572.03278 449.29167 573.80909 C 455.30556 575.58539 461.31944 577.2773 467.33333 578.8683 C 473.34722 580.45929 479.36111 581.94934 485.375 583.32391 C 491.38889 584.69847 497.40278 585.95753 503.41667 587.08879 C 509.43056 588.22006 515.44444 589.22351 521.45833 590.08934 C 527.47222 590.95518 533.48611 591.6834 539.5 592.26688 C 545.51389 592.85037 551.52778 593.28911 557.54167 593.57883 C 563.55556 593.86855 569.56944 594.00924 575.58333 593.99953 C 581.59722 593.98982 587.61111 593.82971 593.625 593.52076 C 599.63889 593.21181 605.65278 592.75403 611.66667 592.15188 C 617.68056 591.54973 623.69444 590.80323 629.70833 589.91965 C 635.72222 589.03608 641.73611 588.01546 647.75 586.86774 C 653.76389 585.72002 659.77778 584.44523 665.79167 583.0558 C 671.80556 581.66638 677.81944 580.16235 683.83333 578.55839 C 689.84722 576.95443 695.86111 575.25057 701.875 573.46344 C 707.88889 571.67631 713.90278 569.80594 719.91667 567.87058 C 725.93056 565.93522 731.94444 563.93491 737.95833 561.88917 C 743.97222 559.84343 749.98611 557.7523 756 555.63618 C 762.01389 553.52006 768.02778 551.37899 774.04167 549.23386 C 780.05556 547.08874 786.06944 544.9396 792.08333 542.80742 C 798.09722 540.67525 804.11111 538.56006 810.125 536.48252 C 816.13889 534.40498 822.15278 532.36511 828.16667 530.38283 C 834.18056 528.40055 840.19444 526.47588 846.20833 524.62762 C 852.22222 522.77936 858.23611 521.00753 864.25 519.32943 C 870.26389 517.65134 876.27778 516.06699 882.29167 514.59187 C 888.30556 513.11675 894.31944 511.75087 900.33333 510.50757 C 906.34722 509.26427 912.36111 508.14356 918.375 507.15639 C 924.38889 506.16922 930.40278 505.3156 936.41667 504.60386 C 942.43056 503.89213 948.44444 503.32228 954.45833 502.8999 C 960.47222 502.47752 966.48611 502.2026 972.5 502.07782 C 978.51389 501.95305 984.52778 501.97843 990.54167 502.15371 C 996.55556 502.32899 1002.56944 502.65416 1008.58333 503.12606 C 1014.59722 503.59797 1020.61111 504.21659 1026.625 504.97588 C 1032.63889 505.73518 1038.65278 506.63515 1044.66667 507.66699 C 1050.68056 508.69884 1056.69444 509.86255 1062.70833 511.14677 C 1068.72222 512.43099 1074.73611 513.8357 1080.75 515.34718 C 1086.76389 516.85866 1092.77778 518.47689 1098.79167 520.18607 C 1104.80556 521.89526 1110.81944 523.69537 1116.83333 525.56884 C 1122.84722 527.44231 1128.86111 529.3891 1134.875 531.39022 C 1140.88889 533.39134 1146.90278 535.44675 1152.91667 537.53639 C 1158.93056 539.62603 1164.94444 541.74987 1170.95833 543.88717 C 1176.97222 546.02447 1182.98611 548.1752 1189 550.31837 L 1400 550.31837 L 1400 0 L 100 0 L 100 530.76810 Z\"/></clipPath></defs><g id=\"manatee\" clip-path=\"url(#above-water)\"><path d=\"M 548 466 C 518 512 459 517 422 481 C 391 451 388 408 411 371 C 429 344 459 332 489 324 C 497 322 502 319 508 312 C 569 241 637 225 705 225 C 806 225 885 276 944 349 C 979 392 1005 428 1039 428 C 1062 428 1080 405 1108 404 C 1150 402 1181 437 1176 480 C 1173 509 1155 529 1137 543\" fill=\"none\" stroke=\"#182E39\" stroke-width=\"66\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"602\" cy=\"367\" r=\"34\" fill=\"#182E39\"/></g><circle id=\"moon\" cx=\"1025\" cy=\"209\" r=\"89\" fill=\"#F4BE48\"/><path id=\"water\" d=\"M 323 530.7681 C 329.01389 532.75773 335.02778 534.8037 341.04167 536.88602 C 347.05556 538.96834 353.06944 541.08698 359.08333 543.22126 C 365.09722 545.35555 371.11111 547.50544 377.125 549.64995 C 383.13889 551.79446 389.15278 553.93357 395.16667 556.04638 C 401.18056 558.15919 407.19444 560.24567 413.20833 562.28546 C 419.22222 564.32525 425.23611 566.31832 431.25 568.24521 C 437.26389 570.1721 443.27778 572.03278 449.29167 573.80909 C 455.30556 575.58539 461.31944 577.2773 467.33333 578.8683 C 473.34722 580.45929 479.36111 581.94934 485.375 583.32391 C 491.38889 584.69847 497.40278 585.95753 503.41667 587.08879 C 509.43056 588.22006 515.44444 589.22351 521.45833 590.08934 C 527.47222 590.95518 533.48611 591.6834 539.5 592.26688 C 545.51389 592.85037 551.52778 593.28911 557.54167 593.57883 C 563.55556 593.86855 569.56944 594.00924 575.58333 593.99953 C 581.59722 593.98982 587.61111 593.82971 593.625 593.52076 C 599.63889 593.21181 605.65278 592.75403 611.66667 592.15188 C 617.68056 591.54973 623.69444 590.80323 629.70833 589.91965 C 635.72222 589.03608 641.73611 588.01546 647.75 586.86774 C 653.76389 585.72002 659.77778 584.44523 665.79167 583.0558 C 671.80556 581.66638 677.81944 580.16235 683.83333 578.55839 C 689.84722 576.95443 695.86111 575.25057 701.875 573.46344 C 707.88889 571.67631 713.90278 569.80594 719.91667 567.87058 C 725.93056 565.93522 731.94444 563.93491 737.95833 561.88917 C 743.97222 559.84343 749.98611 557.7523 756 555.63618 C 762.01389 553.52006 768.02778 551.37899 774.04167 549.23386 C 780.05556 547.08874 786.06944 544.9396 792.08333 542.80742 C 798.09722 540.67525 804.11111 538.56006 810.125 536.48252 C 816.13889 534.40498 822.15278 532.36511 828.16667 530.38283 C 834.18056 528.40055 840.19444 526.47588 846.20833 524.62762 C 852.22222 522.77936 858.23611 521.00753 864.25 519.32943 C 870.26389 517.65134 876.27778 516.06699 882.29167 514.59187 C 888.30556 513.11675 894.31944 511.75087 900.33333 510.50757 C 906.34722 509.26427 912.36111 508.14356 918.375 507.15639 C 924.38889 506.16922 930.40278 505.3156 936.41667 504.60386 C 942.43056 503.89213 948.44444 503.32228 954.45833 502.8999 C 960.47222 502.47752 966.48611 502.2026 972.5 502.07782 C 978.51389 501.95305 984.52778 501.97843 990.54167 502.15371 C 996.55556 502.32899 1002.56944 502.65416 1008.58333 503.12606 C 1014.59722 503.59797 1020.61111 504.21659 1026.625 504.97588 C 1032.63889 505.73518 1038.65278 506.63515 1044.66667 507.66699 C 1050.68056 508.69884 1056.69444 509.86255 1062.70833 511.14677 C 1068.72222 512.43099 1074.73611 513.8357 1080.75 515.34718 C 1086.76389 516.85866 1092.77778 518.47689 1098.79167 520.18607 C 1104.80556 521.89526 1110.81944 523.69537 1116.83333 525.56884 C 1122.84722 527.44231 1128.86111 529.3891 1134.875 531.39022 C 1140.88889 533.39134 1146.90278 535.44675 1152.91667 537.53639 C 1158.93056 539.62603 1164.94444 541.74987 1170.95833 543.88717 C 1176.97222 546.02447 1182.98611 548.1752 1189 550.31837\" stroke=\"#59B29F\" stroke-width=\"66\" stroke-linecap=\"round\" fill=\"none\"/></svg>");
+  $('saveAward').onclick=async()=>{
+    if(!award||balanceSession.teacher)return;
+    const w=copy(),item=award,lines=awardLines(item),name=$('nickname').value.trim();
+    const tr=(ja,en,zh)=>language==='ja'?ja:language==='zh'?zh:en;
+    const challenge=Object.hasOwn(item,'challenge'),all=item.graduation;
+    const stamp=item.stamp&&Number.isFinite(Date.parse(item.stamp))?new Date(Date.parse(item.stamp)+32400000).toISOString().replace('T',' ').replace('Z',' JST'):null;
+    const logo=awardLogo;
+    try{
+     if(!logo.complete)await logo.decode();await document.fonts.ready;
+     if(item!==award)return;
+     const c=document.createElement('canvas');c.width=2400;c.height=1600;
+     const tier=item.grade?.toUpperCase();
+     paintCertificate(c,logo,{tier},name,{
+      title:challenge?w.challenge:tr('認定証','Certificate of Achievement','成就证书'),
+      shortGrade:tier?(tier==='GOLD'?tr('★ 金','★','★ 金奖'):tr('◆ 銀','◆','◆ 银奖')):all?tr('総合','ALL','综合'):'60 s',
+      scope:all?'COMPREHENSIVE':challenge?'CHALLENGE':'TOPIC',
+      subject:all?w.graduation:challenge?w.unit:lines[0],
+      lines:all||challenge?lines:lines.slice(1),
+      stamp:stamp||tr('記録日時なし','Date unavailable','无记录时间'),
+      footer:tier?(tier==='GOLD'?'★ ':'◆ ')+w[item.grade]:all?tr('各単元の自己ベストのうち最新の記録日時','Most recent date among these personal bests','以上各单元最佳成绩中的最新记录时间'):w.unit,
+      note:tr('この端末の学習記録に基づく記録です。','Based on learning records on this device.','依据本设备的学习记录生成。')
+     });
+     const link=document.createElement('a');
+     link.download='balance-lab-'+(item.stamp?item.stamp.replace(/[^0-9]/g,''):'summary')+'.png';
+     const png=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+     c.width=c.height=1;
+     if(!png)throw Error('PNG');
+     if(item!==award)return;
+     link.href=URL.createObjectURL(png);
+     link.click();
+     setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+    }catch(error){$('awardError').textContent=w.saveError;console.warn('Certificate render failed',error.name,error.message==='width'?'width':'canvas')}
   };
   selectStage(stage);
   translate();
@@ -2624,5 +2852,29 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
 <script id="ml-brand-nav-js">(()=>{const el=document.querySelector('[data-ml-app-home]');if(!el)return;if(el.tagName!=='BUTTON')el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}});})();</script>
 <script src="./practice-session-v1.js"></script>
 <script src="./practice-v2.js"></script>
-</body>
+<script>
+(()=>{
+ const byId=id=>document.getElementById(id),menu=byId('teacherMenu'),teacher=balanceSession.teacher;
+ const ja=()=>document.documentElement.lang==='ja';
+ function paint(){
+  const labels=ja()?['先生モード','授業中 ▾','授業用の記録はこのタブだけで使い、再読み込みで消えます。','別タブで授業を開始','授業を最初から','授業を終了']:[(document.documentElement.lang==='zh-CN'?'教师模式':'Teacher mode'),(document.documentElement.lang==='zh-CN'?'授课中 ▾':'Teaching ▾'),(document.documentElement.lang==='zh-CN'?'课堂记录仅在此标签页有效，刷新后会清除。':'Class records stay in this tab and disappear on reload.'),(document.documentElement.lang==='zh-CN'?'在新标签页开始授课':'Start class in a new tab'),(document.documentElement.lang==='zh-CN'?'重新开始授课':'Restart class'),(document.documentElement.lang==='zh-CN'?'结束授课':'End class')];
+  byId('teacherBadge').textContent=labels[teacher?1:0];
+  ['teacherInfo','teacherStart','teacherReset','teacherEnd'].forEach((id,i)=>byId(id).textContent=labels[i+2]);
+ }
+ menu.toggleAttribute('data-active',teacher);
+ byId('teacherStart').hidden=teacher;
+ byId('teacherReset').hidden=byId('teacherEnd').hidden=!teacher;
+ byId('teacherStart').onclick=()=>{menu.open=false};
+ byId('teacherReset').onclick=()=>{if(teacher&&confirm(ja()?'授業用の記録を消して最初から始めますか？':(document.documentElement.lang==='zh-CN'?'清除课堂记录并重新开始吗？':'Clear class records and restart?')))location.reload()};
+ byId('teacherEnd').onclick=()=>{
+  if(!teacher||!confirm(ja()?'授業用の記録を消して終了しますか？':(document.documentElement.lang==='zh-CN'?'清除课堂记录并结束授课吗？':'Discard class records and end class?')))return;
+  window.close();
+  const url=new URL(location.href);url.searchParams.delete('teacher');location.replace(url.href);
+ };
+ document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;byId('teacherBadge').focus()}});
+ new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ paint();
+})();
+</script></body>
 </html>

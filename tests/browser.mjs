@@ -3,8 +3,109 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
+await import('./teacher-session.cjs');
 const browser=await chromium.launch({headless:true});
 try{
+ const mobile=await browser.newPage();
+ const mobileErrors=[];mobile.on('pageerror',e=>mobileErrors.push(e.message));
+ await mobile.goto(pathToFileURL(resolve('index.html')).href+'?teacher=1&stage=1');
+ const press=key=>mobile.locator('#freeKeys [data-key="'+key+'"]').click({timeout:4500});
+ const field=mobile.locator('#cards [data-op=subtract] .free-blank');
+ for(const [width,height] of [[320,568],[375,667],[390,844],[844,390],[768,1024],[1024,768],[1366,768],[1920,1080]]){
+  await mobile.setViewportSize({width,height});
+  await mobile.evaluate(()=>document.fonts.ready);
+  await mobile.locator('#cards [data-op=subtract]').click();
+  await press('C');await press('−');await press('4');
+  assert.equal(await field.textContent(),'−4');
+  const fits=()=>mobile.evaluate(()=>{
+   const problems=[];
+   for(const e of document.querySelectorAll('#cards [aria-pressed=true] .free-blank,#cards .fraction-digit,.board .pan-row .token-value')){
+    const box=e.getBoundingClientRect();if(!box.width)continue;
+    const parent=e.closest('.token,.fraction-cell,button').getBoundingClientRect();
+    const range=document.createRange();range.selectNodeContents(e);
+    const ink=range.getBoundingClientRect();
+    if(ink.left<parent.left-1||ink.right>parent.right+1||ink.top<parent.top-1||ink.bottom>parent.bottom+1||box.left<0||box.right>innerWidth+1)problems.push([e.className,e.textContent,ink.toJSON(),parent.toJSON()]);
+   }
+   if(document.documentElement.scrollWidth>innerWidth+2)problems.push('page overflow');
+   return problems;
+  });
+  assert.deepEqual(await fits(),[],'signed input '+width);
+  await press('/');await press('7');
+  const digits=field.locator('.fraction-digit');
+  assert.deepEqual(await digits.allTextContents(),['−4','7']);
+  const bar=await field.locator('.fraction-bar').boundingBox();
+  const num=await digits.first().boundingBox(),den=await digits.last().boundingBox();
+  assert.ok(num.y+num.height<=bar.y+1&&den.y>=bar.y+bar.height-1,'fraction order '+width);
+  const equation=await mobile.locator('#equation').textContent();
+  await mobile.locator('#bl-appearance').click();
+  await mobile.locator('.bl-theme').click();
+  assert.equal(await mobile.locator('#equation').textContent(),equation);
+  assert.deepEqual(await digits.allTextContents(),['−4','7']);
+  assert.deepEqual(await fits(),[],'signed fraction '+width);
+  await press('C');
+  console.log('Balance signed input and fraction layout PASS',width,height);
+ }
+ await mobile.locator('#languageZh').click();
+ await press('4');await press('/');await press('0');
+ assert.match(await mobile.locator('#dropPreview').textContent(),/分母不能为零/);
+ assert.equal(await mobile.locator('#drop').isDisabled(),true);
+ assert.deepEqual(mobileErrors,[]);await mobile.close();
+ const classroom=await browser.newContext({viewport:{width:390,height:844}});
+ const normal=await classroom.newPage();
+ await normal.goto(pathToFileURL(resolve('index.html')).href);
+ const snapshot=()=>normal.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()));
+ await normal.locator('#language').click();
+ await normal.locator('#teacherBadge').click();
+ const before=await snapshot();
+ const opening=classroom.waitForEvent('page');
+ await normal.locator('#teacherStart').click();
+ const demo=await opening;
+ await demo.locator('#teacherMenu[data-active]').waitFor();
+ assert.equal(await demo.locator('html').getAttribute('lang'),'ja');
+ assert.equal(await demo.locator('body').getAttribute('data-br2-theme'),'simple');
+ await demo.locator('#bl-appearance').click();
+ assert.equal(await demo.locator('html').getAttribute('data-appearance'),'dark');
+ await demo.locator('.bl-theme').click();
+ assert.equal(await demo.locator('html').getAttribute('data-appearance'),'dark');
+ await demo.locator('#language').click();
+ assert.equal(await demo.locator('#teacherBadge').innerText(),'Teaching ▾');
+ assert.equal(await snapshot(),before);
+ demo.on('dialog',dialog=>dialog.accept());
+ await demo.locator('#teacherBadge').click();
+ await Promise.all([demo.waitForEvent('load'),demo.locator('#teacherReset').click()]);
+ assert.equal(await demo.locator('html').getAttribute('lang'),'ja');
+ assert.equal(await demo.locator('body').getAttribute('data-br2-theme'),'simple');
+ await demo.locator('#teacherBadge').click();
+ await Promise.all([demo.waitForEvent('close'),demo.locator('#teacherEnd').click()]);
+ assert.equal(await normal.locator('html').getAttribute('lang'),'en');
+ assert.equal(await snapshot(),before);
+ for(const width of [320,375,390,844,768,1024,1366,1920]){
+  await normal.setViewportSize({width,height:width===844?390:768});
+  const state=()=>normal.evaluate(()=>JSON.stringify([document.querySelector('.board').textContent,...Object.entries(localStorage).filter(([k])=>!['balance-rescue-appearance-v1','balance-rescue-theme-v2'].includes(k)).sort()]));
+  const initial=await state();
+  for(const selector of ['#bl-appearance','.bl-theme','#bl-appearance','.bl-theme']){
+   await normal.locator(selector).click();
+   assert.equal(await state(),initial);
+   assert.ok(await normal.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'width '+width);
+   const visual=await normal.evaluate(()=>[document.documentElement.dataset.appearance,document.body.dataset.mode,getComputedStyle(document.querySelector('.board')).backgroundColor]);
+   assert.equal(visual[2],visual[0]==='dark'?'rgb(23, 38, 56)':visual[1]==='drop'?'rgb(255, 254, 248)':'rgb(255, 255, 255)');
+  }
+ }
+ await normal.locator('#bl-appearance').click();
+ await normal.reload();
+ assert.equal(await normal.locator('html').getAttribute('data-appearance'),'dark');
+ assert.equal(await normal.locator('body').getAttribute('data-br2-theme'),'simple');
+ await normal.locator('#languageZh').click();
+ assert.equal(await normal.locator('html').getAttribute('lang'),'zh-CN');
+ assert.match(await normal.locator('.br2-nav').innerText(),/随机练习/);
+ await normal.locator('#stageAdvanced').click();
+ assert.match(await normal.locator('#stageName').innerText(),/分数综合/);
+ await normal.locator('.br2-nav button').nth(1).click();
+ assert.match(await normal.locator('.br2-panel').innerText(),/解下列方程/);
+ await normal.locator('#language').click();
+ assert.equal(await normal.locator('html').getAttribute('lang'),'ja');
+ await classroom.close();
+ console.log('BALANCE classroom popup, theme, reset, exit and normal storage PASS');
  const page=await browser.newPage({acceptDownloads:true});
  const errors=[];
  const remote=[];
@@ -138,6 +239,9 @@ try{
   await choice(String(g.L));
   await choice(g.wrongClear[0]);
   assert.match(await page.locator('.br2-guide-error').innerText(),/分子/);
+  await page.locator('#languageZh').click();
+  assert.match(await page.locator('.br2-guide-error').innerText(),/分子作为整体/);
+  await page.locator('#language').click();
   await choice(g.cleared);
   await choice(g.wrongExpand[0]);
   assert.match(await page.locator('.br2-guide-error').innerText(),/符号/);
@@ -193,6 +297,69 @@ try{
   assert.equal(await page.locator('#stageAdvanced').isVisible(),true);
   assert.match(await page.locator('#stageName').innerText(),/7.*分数の応用/);
  }
+ // Stage 7: preserve the current problem and translate an existing mistake.
+ for(const [width,height] of [[320,568],[390,844],[1366,768]]){
+  await page.setViewportSize({width,height});
+  await page.goto(pathToFileURL(resolve('index.html')).href+'?stage=7&mode=quiz');
+  const eq=await page.locator('#equation math').textContent();
+  const choices=page.locator('[data-stage7-multiplier]');
+  const values=(await choices.evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.stage7Multiplier)))).sort((a,b)=>a-b);
+  await page.locator('[data-stage7-multiplier="'+values.at(-1)+'"]').click();
+  assert.match(await page.locator('#stage7Task .guide-message').innerText(),/最小/);
+  await page.locator('#languageZh').click();
+  assert.match(await page.locator('#stage7Task .guide-message').innerText(),/最小公倍数/);
+  assert.equal(await page.locator('#equation math').textContent(),eq);
+  assert.deepEqual(await choices.evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.stage7Multiplier)).sort((a,b)=>a-b)),values);
+  await page.locator('#bl-appearance').click();
+  assert.equal(await page.locator('#equation math').textContent(),eq);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'stage7 page overflow '+width);
+  const fractions=await page.locator('#equation mfrac').evaluateAll(nodes=>nodes.map(n=>{const a=n.children[0].getBoundingClientRect(),b=n.children[1].getBoundingClientRect();return a.width>0&&b.width>0&&a.bottom<=b.top+1;}));
+  assert.ok(fractions.length&&fractions.every(Boolean),'stage7 numerator/denominator '+width);
+  await page.locator('#language').click();
+  assert.match(await page.locator('#stage7Task .guide-message').innerText(),/最小/);
+  await page.locator('#language').click();
+  assert.match(await page.locator('#stage7Task .guide-message').innerText(),/least positive common multiple/);
+  await page.locator('#language').click();
+ }
+ // Legacy gold and Stage 7 silver: actual PNG, local names, fixed records, three languages.
+ const awards=await browser.newPage({acceptDownloads:true,viewport:{width:390,height:844}});
+ await awards.addInitScript(()=>{
+  const stamp='2026-12-13T01:02:03.456Z',stages=[];
+  stages[0]={attempts:1,best:{grade:'gold',stage:0,total:3,correct:3,accuracy:100,attempt:1,stamp}};
+  stages[7]={attempts:2,best:{grade:'silver',stage:7,total:4,correct:3,accuracy:75,attempt:2,stamp}};
+  localStorage.setItem('balance-rescue-record-v1',JSON.stringify({stages,challengeBest:0}));
+  window.drawn=[];
+  const draw=CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText=function(text,...args){window.drawn.push(String(text));return draw.call(this,text,...args);};
+ });
+ await awards.goto(pathToFileURL(resolve('index.html')).href);
+ const {readFile}=await import('node:fs/promises');
+ const saved=await awards.evaluate(()=>localStorage.getItem('balance-rescue-record-v1'));
+ for(const [selector,lang,gold,silver,stageName] of [[null,'ja','金賞状','銀賞状','分数の応用'],['#language','en','Gold award','Silver award','Fraction expressions'],['#languageZh','zh-CN','金奖','银奖','分数综合']]){
+  if(selector)await awards.locator(selector).click();
+  assert.equal(await awards.locator('html').getAttribute('lang'),lang);
+  for(const [i,title] of [[0,gold],[1,silver]]){
+   await awards.locator('#records').click();
+   await awards.locator('#recordList button').nth(i).click();
+   assert.equal(await awards.locator('#recordTitle').textContent(),title);
+   await awards.locator('#nickname').fill('テスト 学习者 Learning Test 123');
+   await awards.evaluate(()=>window.drawn=[]);
+   const pending=awards.waitForEvent('download');
+   await awards.locator('#saveAward').click();
+   const download=await pending;
+   const png=await readFile(await download.path());
+   assert.equal(png.readUInt32BE(16),2400);assert.equal(png.readUInt32BE(20),1600);
+   assert.match(download.suggestedFilename(),/20261213010203456/);
+   const drawn=await awards.evaluate(()=>window.drawn);
+   assert.ok(drawn.includes((i?'◆ ':'★ ')+title));
+   assert.ok(drawn.some(x=>x.includes('学习者')));
+   if(i)assert.ok(drawn.some(x=>x.includes(stageName)));
+   assert.equal(await awards.evaluate(()=>localStorage.getItem('balance-rescue-record-v1')),saved);
+   await awards.locator('#closeRecords').click();
+  }
+ }
+ await awards.close();
+ console.log('Stage 7 localized feedback, fraction bounds and six localized certificate PNGs PASS');
  await page.setViewportSize({width:1366,height:768});
  await page.goto(pathToFileURL(resolve('index.html')).href+'?stage=7');
  assert.match(await page.locator('#stageName').innerText(),/7.*分数の応用/);
