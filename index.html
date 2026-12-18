@@ -1834,7 +1834,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     const issue=selectedCard?apply(current(),...selectedCard).error:null;
     $('drop').disabled=!selectedCard||dropping||Boolean(issue);
     const invalidDenominator=/\/[+-]?0+$/.test(freeRaw);
-    const prompt=invalidDenominator?(ja?'分母を0にすることはできません。':'A fraction cannot have a zero denominator.'):(ja?'操作を選んで、□に数や文字の項を入力しよう。':(document.documentElement.lang==='zh-CN'?'选择运算，再输入数字或含未知数的项。':'Select an operation, then enter a number or a variable term.'));
+    const prompt=invalidDenominator?(ja?'分母を0にすることはできません。':language==='zh'?'分母不能为零。':'A fraction cannot have a zero denominator.'):(ja?'操作を選んで、□に数や文字の項を入力しよう。':(document.documentElement.lang==='zh-CN'?'选择运算，再输入数字或含未知数的项。':'Select an operation, then enter a number or a variable term.'));
     const fractionPrompt=ja?(freePart===0?'分子を入力。分数ボタンまたは分母の枠で移動。':'分母を入力。分数ボタンまたは分子の枠で移動。'):(freePart===0?(document.documentElement.lang==='zh-CN'?'输入分子，点击分数键或分母框切换。':'Enter numerator. Tap Fraction or denominator to move.'):(document.documentElement.lang==='zh-CN'?'输入分母，点击分数键或分子框切换。':'Enter denominator. Tap Fraction or numerator to move.'));
     $('dropPreview').replaceChildren(equationContent(dropping?w.dropFalling:issue?w[issue]:invalidDenominator?prompt:freeRaw.includes('/')?fractionPrompt:selectedCard?w.dropSelected(cardLabel(...selectedCard)):prompt));
     for(const b of $('cards').querySelectorAll('button')){
