@@ -1022,6 +1022,16 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
 .stage7-task .guide-choices,.stage7-task .stage7-group-list,.br2-step,.br2-advanced-guide{grid-template-columns:minmax(0,1fr)}
 .br2-step math,.history-equation math{font-size:clamp(1.05rem,2vw,1.35rem)}
 @media(max-width:450px){.br2-equation:has(mfrac){font-size:1.28rem}.br2-step math{font-size:1.05rem}}
+
+/* Dark-mode readability on learning guides and practice explanations. */
+html[data-appearance=dark]{--ink:#f2f5fa;--muted:#b9c9da;--green:#9de2cb;--line:#65788c;--paper:#243142}
+html[data-appearance=dark] body :is(.stage7-task,#guidedQuiz){background:#243142;color:#f2f5fa;border-color:#7189a1}
+html[data-appearance=dark] body :is(.stage7-task .guide-message,.guide-message,.br2-guide-error){color:#ffc0be;font-weight:700}
+html[data-appearance=dark] body :is(.shape-status,.shape-arrow,.br2-step p,.br2-kicker,.br2-muted,footer,footer a,.br2-stats summary){color:#b9d9e7}
+html[data-appearance=dark] body :is(.stage7-task,.br2-advanced-guide,#guidedQuiz) button[data-wrong=true]{background:#5b2a34;color:#ffe1de;border-color:#e6989c}
+html[data-appearance=dark] body .br2-answer-preview{color:#f2f5fa}
+.br2-step-equation{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px .35em;min-width:0;max-width:100%;overflow-x:auto}
+.br2-step-equation>math{flex:none;max-width:none}
 </style></head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details><button id="languageZh" type="button" lang="zh-CN">中文</button><button id="language" type="button" lang="en">EN</button></header>
