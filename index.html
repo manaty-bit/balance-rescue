@@ -1047,7 +1047,21 @@ html[data-appearance=dark] body[data-br2-theme] .br2-feedback[data-outcome=shown
 html[data-appearance=dark] body .brand .brand-icon{background:#275c92;color:white}
 .br2-step-equation{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px .35em;min-width:0;max-width:100%;overflow-x:auto}
 .br2-step-equation>math{flex:none;max-width:none}
-</style></head>
+</style><style>
+html[data-appearance=dark] body[data-br2-theme] #swapSides,
+html[data-appearance=dark] .free-operations .free-blank {color:#f3f8ff;background:#24354b;border-color:#90b5da}
+html[data-appearance=dark] #feedback:not(.good):not(.error),
+html[data-appearance=dark] :is(#dropPreview,#moveCount){color:#d4e6fa}
+html[data-appearance=dark] #feedback.good{color:#9defcd}
+html[data-appearance=dark] #feedback.error{color:#ffbfc2}
+</style>
+<style>
+html[data-appearance=dark] body>header .ml-brand-symbol{content:url("./assets/brand/v0.9/manaty-symbol-dark.svg");background:transparent}
+html[data-appearance=dark] body>header .brand{color:#9adcc3}
+html[data-appearance=dark] body h1[data-ml-app-home]{color:#fcf6e9}
+html[data-appearance=dark] body p[data-label="intro"]{color:#cedfee}
+</style>
+</head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details><button id="languageZh" type="button" lang="zh-CN">中文</button><button id="language" type="button" lang="en">EN</button></header>
 <main>
