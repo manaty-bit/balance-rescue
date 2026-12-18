@@ -1010,6 +1010,12 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
  body>header .bl-utilities{flex-wrap:wrap;max-width:100%}
 }
 @media(max-height:500px){body .board{position:relative;top:auto}}
+</style><style>
+#equation[data-stage7],.stage7-task .guide-choices button,.stage7-task .stage7-group-list button,.br2-guide-history,.br2-advanced-guide button,.br2-step,.br2-equation{min-width:0;max-width:100%;overflow-x:auto}
+#equation[data-stage7],.br2-equation,.stage7-task .guide-choices button,.br2-advanced-guide button{text-align:safe center}
+.stage7-task .guide-choices,.stage7-task .stage7-group-list,.br2-step,.br2-advanced-guide{grid-template-columns:minmax(0,1fr)}
+.br2-step math,.history-equation math{font-size:clamp(1.05rem,2vw,1.35rem)}
+@media(max-width:450px){.br2-equation:has(mfrac){font-size:1.28rem}.br2-step math{font-size:1.05rem}}
 </style></head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details><button id="languageZh" type="button" lang="zh-CN">中文</button><button id="language" type="button" lang="en">EN</button></header>
@@ -2652,38 +2658,41 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     selectStage(-1);
     showRecords();
   };
-  $('saveAward').onclick=()=>{
+  $('saveAward').onclick=async()=>{
     if(!award)return;
     const w=copy(), item=award;
     const name=$('nickname').value.trim()||w.anonymous;
+    const title=awardTitle(item),lines=awardLines(item),locale=language==='zh'?'zh-CN':language;
+    await document.fonts.ready;
     const canvas=document.createElement('canvas');
-    canvas.width=1200;
-    canvas.height=840;
+    canvas.width=2400;
+    canvas.height=1600;
     const ctx=canvas.getContext('2d');
     if(!ctx){$('awardError').textContent=w.saveError;return;}
+    ctx.scale(2,2);
     const gold=item.grade==='gold';
     ctx.fillStyle=gold?'#fff5da':'#edf7f1';
-    ctx.fillRect(0,0,1200,840);
+    ctx.fillRect(0,0,1200,800);
     ctx.strokeStyle=gold?'#936312':'#2e6e62';
     ctx.lineWidth=5;
-    ctx.strokeRect(32,32,1136,776);
+    ctx.strokeRect(32,32,1136,736);
     ctx.textAlign='center';
     ctx.fillStyle='#163630';
     function line(text,y,size,bold=false){
-      ctx.font=`${bold?'700':'400'} ${size}px system-ui,sans-serif`;
+      ctx.font=`${bold?'700':'400'} ${size}px system-ui, 'Noto Sans CJK JP', 'Noto Sans CJK SC', sans-serif`;
       ctx.fillText(text,600,y,1040);
     }
     line('MANATY LAB',108,24,true);
-    line(awardTitle(item),193,68,true);
+    line((item.grade==='gold'?'★ ':item.grade==='silver'?'◆ ':'')+title,193,68,true);
     line(w.title+' ｜ '+w.unit,255,28);
     line(name,364,54,true);
-    awardLines(item).forEach((text,i)=>line(text,440+i*46,30));
+    lines.forEach((text,i)=>line(text,440+i*46,30));
     const date=new Date(item.stamp);
-    const dateLabel=new Intl.DateTimeFormat(language,{
+    const dateLabel=new Intl.DateTimeFormat(locale,{
       year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',
-      fractionalSecondDigits:3,timeZoneName:'short'
+      fractionalSecondDigits:3,timeZone:'Asia/Tokyo',timeZoneName:'short'
     }).format(date);
-    line(dateLabel,770,24);
+    line(dateLabel,742,24);
     canvas.toBlob(blob=>{
       if(!blob){$('awardError').textContent=w.saveError;return;}
       const link=document.createElement('a');
