@@ -6,6 +6,46 @@ import { resolve } from 'node:path';
 await import('./teacher-session.cjs');
 const browser=await chromium.launch({headless:true});
 try{
+ const mobile=await browser.newPage();
+ const mobileErrors=[];mobile.on('pageerror',e=>mobileErrors.push(e.message));
+ await mobile.goto(pathToFileURL(resolve('index.html')).href+'?teacher=1&stage=1');
+ const press=key=>mobile.locator('#freeKeys [data-key="'+key+'"]').click({timeout:4500});
+ const field=mobile.locator('#cards [data-op=subtract] .free-blank');
+ for(const [width,height] of [[320,568],[375,667],[390,844],[844,390],[768,1024],[1024,768],[1366,768],[1920,1080]]){
+  await mobile.setViewportSize({width,height});
+  await mobile.evaluate(()=>document.fonts.ready);
+  await mobile.locator('#cards [data-op=subtract]').click();
+  await press('C');await press('−');await press('4');
+  assert.equal(await field.textContent(),'−4');
+  const fits=()=>mobile.evaluate(()=>{
+   const problems=[];
+   for(const e of document.querySelectorAll('#cards [aria-pressed=true] .free-blank,#cards .fraction-digit,.board .pan-row .token-value')){
+    const box=e.getBoundingClientRect();if(!box.width)continue;
+    const parent=e.closest('.token,.fraction-cell,button').getBoundingClientRect();
+    const range=document.createRange();range.selectNodeContents(e);
+    const ink=range.getBoundingClientRect();
+    if(ink.left<parent.left-1||ink.right>parent.right+1||ink.top<parent.top-1||ink.bottom>parent.bottom+1||box.left<0||box.right>innerWidth+1)problems.push([e.className,e.textContent,ink.toJSON(),parent.toJSON()]);
+   }
+   if(document.documentElement.scrollWidth>innerWidth+2)problems.push('page overflow');
+   return problems;
+  });
+  assert.deepEqual(await fits(),[],'signed input '+width);
+  await press('/');await press('7');
+  const digits=field.locator('.fraction-digit');
+  assert.deepEqual(await digits.allTextContents(),['−4','7']);
+  const bar=await field.locator('.fraction-bar').boundingBox();
+  const num=await digits.first().boundingBox(),den=await digits.last().boundingBox();
+  assert.ok(num.y+num.height<=bar.y+1&&den.y>=bar.y+bar.height-1,'fraction order '+width);
+  const equation=await mobile.locator('#equation').textContent();
+  await mobile.locator('#bl-appearance').click();
+  await mobile.locator('.bl-theme').click();
+  assert.equal(await mobile.locator('#equation').textContent(),equation);
+  assert.deepEqual(await digits.allTextContents(),['−4','7']);
+  assert.deepEqual(await fits(),[],'signed fraction '+width);
+  await press('C');
+  console.log('Balance signed input and fraction layout PASS',width,height);
+ }
+ assert.deepEqual(mobileErrors,[]);await mobile.close();
  const classroom=await browser.newContext({viewport:{width:390,height:844}});
  const normal=await classroom.newPage();
  await normal.goto(pathToFileURL(resolve('index.html')).href);
