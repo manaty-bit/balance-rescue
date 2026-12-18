@@ -18,3 +18,10 @@ jobs:
       - run: node tests/stage7-view.mjs
       - run: node tests/stage7-balance.mjs
       - run: node tests/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: balance-phase6-visual-qa
+          path: qa-screens/*.png
+          if-no-files-found: ignore
+          retention-days: 7
