@@ -84,6 +84,7 @@ try{
  await page.close();
  const awards=await browser.newPage({acceptDownloads:true,viewport:{width:390,height:844}});
  observe(awards);
+ awards.on('console',msg=>{if(msg.text().startsWith('Certificate render failed'))console.log(msg.text())});
  await awards.addInitScript(()=>{
   const stamp='2026-12-13T01:02:03.456Z',stages=[];
   stages[0]={attempts:1,best:{grade:'gold',stage:0,total:3,correct:3,accuracy:100,attempt:1,stamp}};
@@ -100,6 +101,7 @@ try{
    await awards.locator('#recordList button').nth(i).click();
    assert.equal(await awards.locator('#recordTitle').textContent(),title);
    await awards.locator('#nickname').fill('架空名 Test 学习者');
+   console.log('PNG check',lang,i);
    const pending=awards.waitForEvent('download');
    await awards.locator('#saveAward').click();
    const download=await pending;
