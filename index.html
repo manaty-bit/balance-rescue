@@ -1053,6 +1053,24 @@ html[data-appearance="dark"] body>header .ml-portal-link{background:transparent}
 html[data-appearance="dark"] body>header .ml-brand-symbol{content:url("./assets/brand/v0.9/manaty-symbol-dark.svg");background:transparent}
 html[data-appearance="dark"] body>header .brand,html[data-appearance="dark"] body .intro h1{color:#f2f7ff!important}
 </style>
+<style id="bl-dark-input-contrast">
+/* DARK: preserve semantic operation colors and white input math in both SIMPLE/FUN. */
+:root[data-appearance="dark"] #cards button[data-op=add]{--op-bg:#233e35;--op-ink:#b7efd1;--op-line:#78c69d;--op-selected:#315747}
+:root[data-appearance="dark"] #cards button[data-op=subtract]{--op-bg:#432e36;--op-ink:#ffc4c1;--op-line:#e49b98;--op-selected:#603b42}
+:root[data-appearance="dark"] #cards button[data-op=multiply]{--op-bg:#293d55;--op-ink:#c4dfff;--op-line:#91b6e5;--op-selected:#34577a}
+:root[data-appearance="dark"] #cards button[data-op=divide]{--op-bg:#443821;--op-ink:#ffe2a6;--op-line:#d8b474;--op-selected:#5c4b2c}
+:root[data-appearance="dark"] body #cards button[data-op]{background:var(--op-bg);color:var(--op-ink);border-color:var(--op-line)}
+:root[data-appearance="dark"] body #cards button[data-op][aria-pressed=true]{background:var(--op-selected);color:var(--op-ink);border-color:var(--op-ink);box-shadow:0 0 0 1px var(--op-line)}
+:root[data-appearance="dark"] body #cards .free-blank{background:#172638;color:#f4f8ff;border-color:var(--op-line)}
+:root[data-appearance="dark"] body .fraction-editor .fraction-cell{background:#172638;color:#f4f8ff;border-color:#788da3}
+:root[data-appearance="dark"] body .fraction-editor .fraction-cell[data-active=true]{background:#304963;color:#f4f8ff;border-color:#a8d1ff;box-shadow:0 0 0 1px #a8d1ff}
+:root[data-appearance="dark"] body .fraction-editor .fraction-label{color:#c8d9ea}
+:root[data-appearance="dark"] body #swapSides{background:#304155;color:#f4f8ff;border-color:#788da3}
+:root[data-appearance="dark"] body #swapSides:hover:not(:disabled){background:#405872;border-color:#a8d1ff}
+:root[data-appearance="dark"] body .br2-input-panel .br2-input-row input{background:#172638;color:transparent;caret-color:transparent;border-color:#788da3}
+:root[data-appearance="dark"] body .br2-input-panel .br2-input-row[data-outcome=correct] input{background:#254b43;border-color:#8de0b5}
+:root[data-appearance="dark"] body .br2-input-panel .br2-input-row:is([data-outcome=incorrect],[data-outcome=shown]) input{background:#5b2a34;border-color:#e6989c}
+</style>
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details><button id="languageZh" type="button" lang="zh-CN">中文</button><button id="language" type="button" lang="en">EN</button></header>

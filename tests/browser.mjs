@@ -11,12 +11,29 @@ try{
  await mobile.goto(pathToFileURL(resolve('index.html')).href+'?teacher=1&stage=1');
  const press=key=>mobile.locator('#freeKeys [data-key="'+key+'"]').click({timeout:4500});
  const field=mobile.locator('#cards [data-op=subtract] .free-blank');
+ const darkInputContrast=async()=>{
+  if(await mobile.locator('html').getAttribute('data-appearance')!=='dark')return;
+  const bad=await mobile.evaluate(()=>{
+   const rgb=s=>s.match(/[\d.]+/g).slice(0,3).map(Number);
+   const luminance=c=>rgb(c).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+   return [...document.querySelectorAll('#cards button[data-op],#cards .free-blank,#cards .fraction-cell,#cards .fraction-label,#cards .fraction-digit,#swapSides')].filter(e=>e.getBoundingClientRect().width>0&&!e.disabled).flatMap(e=>{
+    const style=getComputedStyle(e);let surface=e;
+    while(surface&&getComputedStyle(surface).backgroundColor==='rgba(0, 0, 0, 0)')surface=surface.parentElement;
+    const bg=getComputedStyle(surface).backgroundColor,a=luminance(style.color),b=luminance(bg);
+    const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+    return ratio<4.5?[[e.className||e.id,style.color,bg,ratio]]:[];
+   });
+  });
+  assert.deepEqual(bad,[],'DARK visible operation/input contrast');
+ };
+
  for(const [width,height] of [[320,568],[375,667],[390,844],[844,390],[768,1024],[1024,768],[1366,768],[1920,1080]]){
   await mobile.setViewportSize({width,height});
   await mobile.evaluate(()=>document.fonts.ready);
   await mobile.locator('#cards [data-op=subtract]').click();
   await press('C');await press('−');await press('4');
   assert.equal(await field.textContent(),'−4');
+  await darkInputContrast();
   const fits=()=>mobile.evaluate(()=>{
    const problems=[];
    for(const e of document.querySelectorAll('#cards [aria-pressed=true] .free-blank,#cards .fraction-digit,.board .pan-row .token-value')){
@@ -38,7 +55,9 @@ try{
   assert.ok(num.y+num.height<=bar.y+1&&den.y>=bar.y+bar.height-1,'fraction order '+width);
   const equation=await mobile.locator('#equation').textContent();
   await mobile.locator('#bl-appearance').click();
+  await darkInputContrast();
   await mobile.locator('.bl-theme').click();
+  await darkInputContrast();
   assert.equal(await mobile.locator('#equation').textContent(),equation);
   assert.deepEqual(await digits.allTextContents(),['−4','7']);
   assert.deepEqual(await fits(),[],'signed fraction '+width);
