@@ -517,8 +517,8 @@ body>header .brand-mark{width:26px;height:26px;flex-shrink:0}
 .br2-table{width:100%;border-collapse:collapse;font-size:.83rem;table-layout:fixed}
 .br2-table th,.br2-table td{border-bottom:1px solid var(--line);padding:8px 3px;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .br2-table th:first-child{width:53%;text-align:left;font-weight:600}
-body[data-br2-theme=simple][data-mode=drop] .board{color:var(--ink);background:#fffef8;border-color:var(--line);box-shadow:none;--rail:#3e846d;--landing:#12654f;--impact:#12654f}
-body[data-br2-theme=simple] .board::before{display:none}
+html[data-appearance=light] body[data-mode=drop] .board{color:var(--ink);background:#fffef8;border-color:var(--line);box-shadow:none;--rail:#3e846d;--landing:#12654f;--impact:#12654f}
+html[data-appearance=light] body .board::before{display:none}
 body[data-br2-theme=simple] .card,body[data-br2-theme=simple] .token{box-shadow:none}
 body[data-br2-theme=simple] .br2-equation,body[data-br2-theme=simple] .br2-metrics>div{background:#fff}
 @media(min-width:980px){
@@ -822,17 +822,17 @@ button:not(.primary){border-color:#a1b2a8}
 #feedback:not(.good):not(.error),#dropPreview,#moveCount{color:#354d43}
 .steps li+li{border-color:#c9d7ce}
 .top-navigation .stage-buttons [data-stage="6"]:not([aria-current]){border-color:#8daed3;background:#dce9fa;color:#204a80}
-body:not([data-br2-theme=simple]) .board{--rail:#85dbbd;--landing:#b3f4de;--impact:#f5d27e;color:#f1fff8;border-color:#164b40;background:radial-gradient(ellipse at 50% 100%,#26584c,transparent 68%),linear-gradient(145deg,#123b34,#102b30);box-shadow:0 3px 0 #9bb7a7}
-body:not([data-br2-theme=simple]) .board .token{background:#ffc969;color:#432a09;border:1px solid #b97518}
-body:not([data-br2-theme=simple]) .board .token.variable{background:#8ee8c8;color:#0d382c;border-color:#4bb89a}
-body:not([data-br2-theme=simple]) .board .token.negative{background:#ffb7ce;color:#641635;border-color:#d66a91}
-body:not([data-br2-theme=simple]) .board .group-token{background:#ffc969;color:#432a09;border-color:#b97518}
-body:not([data-br2-theme=simple]) .board .pan-label{color:#f1fff8}
-body:not([data-br2-theme=simple]) .board[data-cleared=true]{border-color:#e9b94d;box-shadow:0 0 0 2px #e9b94d}
-body[data-br2-theme=simple] .board{background:#fff;color:#102e26;border-color:#8da79a;--rail:#24674f}
-body[data-br2-theme=simple] .board .token:not(.variable):not(.negative){background:#ffd58a;color:#432a09}
-body[data-br2-theme=simple] .board .token.variable:not(.negative){background:#14634f;color:#fff}
-body[data-br2-theme=simple] .board .token.negative{background:#f8c5d6;color:#641635}
+html[data-appearance=dark] body .board{--rail:#85dbbd;--landing:#b3f4de;--impact:#f5d27e;color:#f1fff8;border-color:#164b40;background:radial-gradient(ellipse at 50% 100%,#26584c,transparent 68%),linear-gradient(145deg,#123b34,#102b30);box-shadow:0 3px 0 #9bb7a7}
+html[data-appearance=dark] body .board .token{background:#ffc969;color:#432a09;border:1px solid #b97518}
+html[data-appearance=dark] body .board .token.variable{background:#8ee8c8;color:#0d382c;border-color:#4bb89a}
+html[data-appearance=dark] body .board .token.negative{background:#ffb7ce;color:#641635;border-color:#d66a91}
+html[data-appearance=dark] body .board .group-token{background:#ffc969;color:#432a09;border-color:#b97518}
+html[data-appearance=dark] body .board .pan-label{color:#f1fff8}
+html[data-appearance=dark] body .board[data-cleared=true]{border-color:#e9b94d;box-shadow:0 0 0 2px #e9b94d}
+html[data-appearance=light] body .board{background:#fff;color:#102e26;border-color:#8da79a;--rail:#24674f}
+html[data-appearance=light] body .board .token:not(.variable):not(.negative){background:#ffd58a;color:#432a09}
+html[data-appearance=light] body .board .token.variable:not(.negative){background:#14634f;color:#fff}
+html[data-appearance=light] body .board .token.negative{background:#f8c5d6;color:#641635}
 /* Grouped equations: signs belong to their own terms, never loose on the pan. */
 .board .pan[data-group=true],[data-mode=drop] .board .pan[data-group=true],[data-mode=quiz] .board .pan[data-group=true]{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:flex-end;align-content:flex-end;gap:clamp(3px,2cqw,8px)}
 .board .pan[data-group=true] .group-token,.board .pan[data-group=true] .group-outer-token{flex:0 0 auto;min-width:0;max-width:100%;min-height:clamp(30px,14cqw,52px);padding:4px clamp(4px,2cqw,9px);font:400 clamp(1rem,5.4cqw,1.5rem)/1.2 var(--math-display);white-space:nowrap;overflow-wrap:normal;box-sizing:border-box}
@@ -840,7 +840,7 @@ body[data-br2-theme=simple] .board .token.negative{background:#f8c5d6;color:#641
 .board .pan[data-group=true] .group-outer-token{display:inline-flex;align-items:center;justify-content:center}
 .board .pan[data-group=true] .group-coefficient{display:inline-flex;align-items:center;white-space:nowrap;flex:none}
 .board .pan[data-group=true] .group-payload{padding:3px clamp(3px,1.8cqw,7px);white-space:nowrap;color:#523718}
-body:not([data-br2-theme=simple]) .board .group-token.negative{background:#ffb7ce;color:#641635;border-color:#d66a91}
+html[data-appearance=dark] body .board .group-token.negative{background:#ffb7ce;color:#641635;border-color:#d66a91}
 
 .free-operations button[data-op=add]{--op-bg:#d7efdf;--op-ink:#185635;--op-line:#6ca982}
 .free-operations button[data-op=subtract]{--op-bg:#f8dcd9;--op-ink:#832a25;--op-line:#ce8580}
@@ -963,6 +963,22 @@ body>header{flex-wrap:wrap}
 #teacherMenu a,#teacherMenu button{display:block;text-align:center;padding:10px;border-radius:8px;background:#174e68;color:white;text-decoration:none;font:inherit}
 #teacherMenu [hidden]{display:none!important}
 @media(max-width:520px){#teacherMenu .teacherActions{position:fixed;top:64px;right:10px}body>header{gap:4px}#teacherMenu summary{font-size:.72rem;padding:7px 5px}}
+</style><style>
+/* Appearance and achievement feedback are independent. */
+html[data-appearance=dark],html[data-appearance=dark] body{background:#151e29;color:#f2f5fa}
+html[data-appearance=dark] body :is(.panel,.br2-panel,.br2-input-panel,.br2-work .br2-explain,.br2-metrics>div,.top-navigation,.stage-nav,.toolbar,.br2-nav,dialog){background:#243142;color:#eef4fb;border-color:#62758a;box-shadow:none}
+html[data-appearance=dark] body :is(.board,.br2-practice-board){background:#172638!important;color:#f2f5fa!important;border-color:#66809b!important;--rail:#91dbca;--landing:#a3efd7;--impact:#ffdb96}
+html[data-appearance=dark] body :is(.br2-practice-board .br2-equation,.br2-question-number,.br2-question-prompt,.br2-intro-note,.pan-label){color:#f2f5fa!important;background:transparent!important}
+html[data-appearance=dark] body :is(h1,h2,h3,.intro p,.brand,.br2-metrics strong,.br2-metrics span,.br2-header label,#stageName){color:#e9f2ff}
+html[data-appearance=dark] body :is(button,select,input):not(.primary):not([aria-pressed=true]):not([data-op]):not(.token):not(.card){background:#304155;color:#f4f8ff;border-color:#788da3}
+html[data-appearance=dark] body :is(button[aria-pressed=true]:not([data-op]),button.primary){background:#275c92;color:white;border-color:#96c4ee}
+html[data-appearance=dark] body .ml-portal-link{background:#f5f7fa;border-radius:6px}
+html[data-appearance=dark] body .board .equation{background:#eff6ff;color:#162f48}
+html[data-appearance=dark] body .board[data-cleared=true] .equation{background:#ffedb9;color:#392809}
+html[data-appearance=light] body .board .pan-label{color:#173d30}
+body[data-br2-theme=fun] .board[data-cleared=true]{box-shadow:0 0 0 3px #d9a231}
+body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
+@media(max-width:520px){body>header .bl-utilities{gap:3px;margin-left:auto}body>header .bl-utilities button{padding-inline:5px;min-height:38px}body>header{row-gap:4px}}
 </style></head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details><button id="language" type="button" lang="en">EN</button></header>
