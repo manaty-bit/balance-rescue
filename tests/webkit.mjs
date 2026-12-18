@@ -69,6 +69,12 @@ try{
  await page.locator('.br2-nav button').nth(1).click();
  await page.locator('#br2-topic').selectOption('6');
  await page.locator('#br2-advanced-level').selectOption('5');
+ for(const id of ['#br2-topic','#br2-advanced-level']){
+  const style=await page.locator(id).evaluate(e=>{const s=getComputedStyle(e);return [s.color,s.backgroundColor,s.appearance||s.webkitAppearance,s.backgroundImage]});
+  assert.equal(style[0],'rgb(244, 248, 255)');assert.equal(style[1],'rgb(48, 65, 85)');
+  assert.equal(style[2],'none');assert.match(style[3],/linear-gradient/);
+ }
+
  await page.locator('.br2-advanced-controls input[type=checkbox]').uncheck();
  await page.getByRole('button',{name:'查看解答',exact:true}).click();
  assert.ok(await page.locator('.br2-step-equation').count()>0);
