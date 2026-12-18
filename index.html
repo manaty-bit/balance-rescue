@@ -735,6 +735,22 @@ body[data-br2-theme=simple] .free-keys button,body[data-br2-theme=simple] .br2-k
 @media(max-width:580px){.free-blank:has(.fraction-editor){min-height:82px;padding:2px}.free-blank .fraction-editor{gap:2px}.free-blank .fraction-cell{padding:3px;grid-template-columns:1fr;gap:1px;min-height:36px}.free-blank .fraction-cell[data-active=true]{padding:2px}.free-blank .fraction-label{text-align:center}.br2-answer-preview .fraction-editor{font-size:1.75rem}.br2-input-row[data-fraction=true] input{min-height:112px}}
 </style>
 <script>
+const balanceSession=(()=>{
+  const teacher=new URLSearchParams(location.search).get('teacher')==='1';
+  const memory=new Map();
+  const storage=teacher?{
+    getItem:k=>memory.get(k)??null,
+    setItem:(k,v)=>memory.set(k,String(v)),
+    removeItem:k=>memory.delete(k)
+  }:{
+    getItem:k=>window.localStorage.getItem(k),
+    setItem:(k,v)=>window.localStorage.setItem(k,v),
+    removeItem:k=>window.localStorage.removeItem(k)
+  };
+  return {teacher,storage};
+})();
+</script>
+<script>
 function editFractionInput(raw,part,key,max=18){
   const isFraction=raw.includes('/');
   if(key==='C')return {raw:'',part:0};
@@ -938,9 +954,18 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
 #left .stage7-weight:has(mfrac),#right .stage7-weight:has(mfrac){min-width:min(100%,clamp(55px,22cqw,90px))!important;min-height:clamp(54px,20cqw,76px)!important;padding:8px 11px!important;font-size:clamp(20px,6.5cqw,27px)!important}
 @media(max-width:570px){.board .pan .stage7-pan-row{gap:4px}#left .stage7-weight,#right .stage7-weight{min-width:min(100%,35px)!important;min-height:36px!important;padding:5px 6px!important;font-size:17px!important}#left .stage7-weight:has(mfrac),#right .stage7-weight:has(mfrac){min-width:min(100%,49px)!important;min-height:49px!important;padding:6px 7px!important;font-size:19px!important}}
 </style>
-</head>
+<style>
+body>header{flex-wrap:wrap}
+#teacherMenu{position:relative;z-index:40;flex:none;font-size:.78rem}
+#teacherMenu summary{cursor:pointer;list-style:none;padding:7px 9px;border:1px solid #879ca9;border-radius:9px;white-space:nowrap}
+#teacherMenu[open] summary,#teacherMenu[data-active] summary{background:#174e68;color:white}
+#teacherMenu .teacherActions{position:absolute;top:calc(100% + 5px);right:0;background:white;color:#203444;padding:10px;width:min(240px,85vw);border:1px solid #a7bac7;border-radius:12px;box-shadow:0 6px 20px #142c4226;display:grid;gap:6px}
+#teacherMenu a,#teacherMenu button{display:block;text-align:center;padding:10px;border-radius:8px;background:#174e68;color:white;text-decoration:none;font:inherit}
+#teacherMenu [hidden]{display:none!important}
+@media(max-width:520px){#teacherMenu .teacherActions{position:fixed;top:64px;right:10px}body>header{gap:4px}#teacherMenu summary{font-size:.72rem;padding:7px 5px}}
+</style></head>
 <body data-mode="drop">
-<header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><button id="language" type="button" lang="en">EN</button></header>
+<header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details><button id="language" type="button" lang="en">EN</button></header>
 <main>
 <div class="top-navigation">
 <div class="intro">
@@ -1439,8 +1464,8 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
   let challengeLevels=[],stageRound=[];
   const recentKey='balance-lab-stage-recent-v2';
   let recentStages=Array.from({length:6},()=>[]);
-  let recent7=[];try{const data=JSON.parse(localStorage.getItem('balance-lab-stage7-recent-v1'));if(Array.isArray(data))recent7=data.filter(v=>typeof v==='string').slice(-48);}catch{}
-  try{const data=JSON.parse(localStorage.getItem(recentKey));if(Array.isArray(data)&&data.length===6&&data.every(Array.isArray))recentStages=data.map(a=>a.filter(v=>typeof v==='string').slice(-48));}catch{}
+  let recent7=[];try{const data=JSON.parse(balanceSession.storage.getItem('balance-lab-stage7-recent-v1'));if(Array.isArray(data))recent7=data.filter(v=>typeof v==='string').slice(-48);}catch{}
+  try{const data=JSON.parse(balanceSession.storage.getItem(recentKey));if(Array.isArray(data)&&data.length===6&&data.every(Array.isArray))recentStages=data.map(a=>a.filter(v=>typeof v==='string').slice(-48));}catch{}
   function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
   function stageId(s){return s.stage7?V.textEquation(s.stage7):s.join(',');}
   function makeRound(i){
@@ -1459,24 +1484,24 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
     return round;
   }
   function rememberStage(i,s){
-    if(s.stage7){const key=stageId(s);recent7=recent7.filter(v=>v!==key).concat(key).slice(-48);try{localStorage.setItem('balance-lab-stage7-recent-v1',JSON.stringify(recent7));}catch{}return;}
+    if(s.stage7){const key=stageId(s);recent7=recent7.filter(v=>v!==key).concat(key).slice(-48);try{balanceSession.storage.setItem('balance-lab-stage7-recent-v1',JSON.stringify(recent7));}catch{}return;}
     if(i===levels.length)i=levels.findIndex(pool=>pool.includes(s));
     if(i<0)return;
     const id=stageId(s);recentStages[i]=recentStages[i].filter(k=>k!==id).concat(id).slice(-48);
-    try{localStorage.setItem(recentKey,JSON.stringify(recentStages));}catch{}
+    try{balanceSession.storage.setItem(recentKey,JSON.stringify(recentStages));}catch{}
   }
   const storageKey='balance-rescue-record-v1';
   const best = new Map();
   let progress=readProgress(), stageAnswers=[], hadError=false, award=null, challengeRun=null, challengeTimer=null;
   function readProgress(){
     try{
-      const saved=JSON.parse(localStorage.getItem(storageKey));
+      const saved=JSON.parse(balanceSession.storage.getItem(storageKey));
       if(saved&&Array.isArray(saved.stages)&&Number.isInteger(saved.challengeBest))return saved;
     }catch{}
     return {stages:[],challengeBest:0};
   }
   function saveProgress(){
-    try{localStorage.setItem(storageKey,JSON.stringify(progress));}catch{}
+    try{balanceSession.storage.setItem(storageKey,JSON.stringify(progress));}catch{}
   }
   const activeLevel=()=>challengeRun?.active?challengeLevels:stage===-1?practiceLevel:stageRound;
   const key = () => stage+':'+stageId(history[0].state);
@@ -2568,7 +2593,7 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
   $('clearRecords').onclick=()=>{
     if(!confirm(copy().confirmClear))return;
     progress={stages:[],challengeBest:0};
-    recentStages=Array.from({length:6},()=>[]);try{localStorage.removeItem(recentKey);}catch{}
+    recentStages=Array.from({length:6},()=>[]);try{balanceSession.storage.removeItem(recentKey);}catch{}
     best.clear();
     saveProgress();
     selectStage(-1);
@@ -2624,5 +2649,29 @@ body[data-br2-theme=simple] .br2-practice-board .br2-equation{background:transpa
 <script id="ml-brand-nav-js">(()=>{const el=document.querySelector('[data-ml-app-home]');if(!el)return;if(el.tagName!=='BUTTON')el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}});})();</script>
 <script src="./practice-session-v1.js"></script>
 <script src="./practice-v2.js"></script>
-</body>
+<script>
+(()=>{
+ const byId=id=>document.getElementById(id),menu=byId('teacherMenu'),teacher=balanceSession.teacher;
+ const ja=()=>document.documentElement.lang==='ja';
+ function paint(){
+  const labels=ja()?['先生モード','授業中 ▾','授業用の記録はこのタブだけで使い、再読み込みで消えます。','別タブで授業を開始','授業を最初から','授業を終了']:['Teacher mode','Teaching ▾','Class records stay in this tab and disappear on reload.','Start class in a new tab','Restart class','End class'];
+  byId('teacherBadge').textContent=labels[teacher?1:0];
+  ['teacherInfo','teacherStart','teacherReset','teacherEnd'].forEach((id,i)=>byId(id).textContent=labels[i+2]);
+ }
+ menu.toggleAttribute('data-active',teacher);
+ byId('teacherStart').hidden=teacher;
+ byId('teacherReset').hidden=byId('teacherEnd').hidden=!teacher;
+ byId('teacherStart').onclick=()=>{menu.open=false};
+ byId('teacherReset').onclick=()=>{if(teacher&&confirm(ja()?'授業用の記録を消して最初から始めますか？':'Clear class records and restart?'))location.reload()};
+ byId('teacherEnd').onclick=()=>{
+  if(!teacher||!confirm(ja()?'授業用の記録を消して終了しますか？':'Discard class records and end class?'))return;
+  window.close();
+  const url=new URL(location.href);url.searchParams.delete('teacher');location.replace(url.href);
+ };
+ document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;byId('teacherBadge').focus()}});
+ new MutationObserver(paint).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ paint();
+})();
+</script></body>
 </html>
