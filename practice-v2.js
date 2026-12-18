@@ -243,7 +243,11 @@ const nav=el('div',undefined,'br2-nav');nav.setAttribute('role','group');
 const learnBtn=el('button'),practiceBtn=el('button'),themeBtn=el('button');
 for(const btn of [learnBtn,practiceBtn,themeBtn])btn.type='button';
 nav.append(learnBtn,practiceBtn);document.querySelector('.intro').after(nav);
-const utilities=el('div',undefined,'bl-utilities');const languageBtn=$('language');languageBtn.before(utilities);utilities.append(themeBtn,$('languageZh'),languageBtn);themeBtn.classList.add('bl-theme');
+const makeSettingsGroup=(id)=>{const group=el('div',undefined,'settings-group'),label=el('span'),options=el('div',undefined,'settings-options');group.id=id;group.setAttribute('role','group');label.id=id+'Label';group.setAttribute('aria-labelledby',label.id);group.append(label,options);$('teacherMenu').before(group);return {label,options};};
+const toneGroup=makeSettingsGroup('toneGroup'),effectsGroup=makeSettingsGroup('effectsGroup');
+const simpleBtn=el('button','SIMPLE'),lightBtn=el('button');simpleBtn.type=lightBtn.type='button';
+themeBtn.classList.add('bl-theme');themeBtn.id='bl-fun';simpleBtn.id='bl-simple';lightBtn.id='bl-light';
+effectsGroup.options.append(simpleBtn,themeBtn);
 const panel=el('section',undefined,'br2-panel');panel.hidden=true;document.querySelector('.play-layout').after(panel);
 const header=el('div',undefined,'br2-header'),selectLabel=el('label'),select=el('select');select.id='br2-topic';selectLabel.htmlFor=select.id;header.append(selectLabel,select);
 const intro=el('p',undefined,'br2-intro-note'),layout=el('div',undefined,'br2-layout'),work=el('section',undefined,'panel br2-work'),inputPanel=el('section',undefined,'panel br2-input-panel'),stats=el('details',undefined,'panel br2-stats');
@@ -392,23 +396,23 @@ const appearanceKey='balance-rescue-appearance-v1';
 try{if(balanceSession.storage.getItem('balance-rescue-theme-v2')==='fun')theme='fun';}catch{}
 try{if(balanceSession.storage.getItem(appearanceKey)==='dark')appearance='dark';}catch{}
 const appearanceBtn=el('button');appearanceBtn.type='button';appearanceBtn.id='bl-appearance';
-utilities.prepend(appearanceBtn);
+toneGroup.options.append(lightBtn,appearanceBtn);
 function updateTheme(){
  document.body.dataset.br2Theme=theme;
  document.documentElement.dataset.appearance=appearance;
- const ja=lang()==='ja';
- for(const [btn,value,label,pressed] of [[themeBtn,theme,ja?'演出':(document.documentElement.lang==='zh-CN'?'反馈':'Feedback'),theme==='fun'],[appearanceBtn,appearance,ja?'外観':(document.documentElement.lang==='zh-CN'?'外观':'Appearance'),appearance==='dark']]){
-  btn.textContent=value.toUpperCase();
-  btn.setAttribute('aria-label',label+' '+btn.textContent+(ja?'（切り替え）':' (toggle)'));
-  btn.setAttribute('aria-pressed',String(pressed));
+ const ja=lang()==='ja',zh=document.documentElement.lang==='zh-CN';
+ toneGroup.label.textContent=ja?'外観':zh?'外观':'Appearance';
+ effectsGroup.label.textContent=ja?'演出':zh?'反馈':'Effects';
+ for(const [btn,value,label,pressed] of [[simpleBtn,'simple','SIMPLE',theme==='simple'],[themeBtn,'fun','FUN',theme==='fun'],[lightBtn,'light',ja?'ライト':zh?'浅色':'Light',appearance==='light'],[appearanceBtn,'dark',ja?'ダーク':zh?'深色':'Dark',appearance==='dark']]){
+  btn.textContent=label;btn.setAttribute('aria-pressed',String(pressed));
  }
 }
-appearanceBtn.onclick=()=>{
- appearance=appearance==='dark'?'light':'dark';
- try{balanceSession.storage.setItem(appearanceKey,appearance);}catch{}
- updateTheme();
-};
-themeBtn.onclick=()=>{theme=theme==='fun'?'simple':'fun';try{balanceSession.storage.setItem('balance-rescue-theme-v2',theme);}catch{}updateTheme();};
+function chooseAppearance(value){appearance=value;try{balanceSession.storage.setItem(appearanceKey,appearance);}catch{}updateTheme();}
+function chooseTheme(value){theme=value;try{balanceSession.storage.setItem('balance-rescue-theme-v2',theme);}catch{}updateTheme();}
+appearanceBtn.onclick=()=>chooseAppearance('dark');
+lightBtn.onclick=()=>chooseAppearance('light');
+themeBtn.onclick=()=>chooseTheme('fun');
+simpleBtn.onclick=()=>chooseTheme('simple');
 function toggle(nextMode){
  if(nextMode&&($('dropMode').disabled||$('quizMode').disabled))return;
  active=nextMode;document.body.classList.toggle('br2-practice',active);panel.hidden=!active;

@@ -5,6 +5,15 @@ import {pathToFileURL} from 'node:url';
 import M from '../stage7-engine.js';
 
 const url=pathToFileURL(resolve('index.html')).href;
+async function chooseSetting(page,selector){
+ const menu=page.locator('#appSettings');
+ if(await menu.getAttribute('open')===null)await page.locator('#appSettingsLabel').click();
+ assert.ok(await menu.locator('.app-settings-menu').isVisible());
+ await page.locator(selector).click();
+ assert.equal(await page.locator(selector).getAttribute('aria-pressed'),'true');
+ await page.locator('#appSettingsLabel').click();
+ assert.ok(!await menu.locator('.app-settings-menu').isVisible());
+}
 const browser=await chromium.launch({headless:true});
 const examples=[
  {left:[[1,2,3,5]],right:[[1,0,7,1]]},
@@ -180,9 +189,9 @@ try{
  await page.locator('#stage7Task [data-stage7-multiplier="5"]').click();
  assert.equal(await page.locator('#stage7Task').isVisible(),false);
  assert.equal(await page.locator('#guidedQuiz').isVisible(),true);
- await page.locator('#language').click();
+ await chooseSetting(page,'#language');
  assert.match(await page.locator('#stageName').innerText(),/Fraction expressions/);
- await page.locator('#language').click();
+ await chooseSetting(page,'#languageJa');
  await page.locator('.br2-nav button').nth(1).click();
  assert.equal(await page.locator('#br2-topic').isVisible(),true);
  await page.locator('.br2-nav button').first().click();

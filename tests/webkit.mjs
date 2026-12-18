@@ -1,6 +1,15 @@
 import { webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
+async function chooseSetting(page,selector){
+ const menu=page.locator('#appSettings');
+ if(await menu.getAttribute('open')===null)await page.locator('#appSettingsLabel').click();
+ assert.ok(await menu.locator('.app-settings-menu').isVisible());
+ await page.locator(selector).click();
+ assert.equal(await page.locator(selector).getAttribute('aria-pressed'),'true');
+ await page.locator('#appSettingsLabel').click();
+ assert.ok(!await menu.locator('.app-settings-menu').isVisible());
+}
 const browser=await webkit.launch({headless:true});
 const url='http://127.0.0.1:8767/index.html';
 const errors=[],remote=[];
@@ -18,15 +27,11 @@ try{
   await page.setViewportSize({width,height});
   for(const lang of ['ja','en','zh-CN']){
    if(await page.locator('html').getAttribute('lang')!==lang){
-    if(lang==='zh-CN')await page.locator('#languageZh').click();
-    else{
-     if(await page.locator('html').getAttribute('lang')==='zh-CN')await page.locator('#language').click();
-     if(await page.locator('html').getAttribute('lang')!==lang)await page.locator('#language').click();
-    }
+    await chooseSetting(page,lang==='zh-CN'?'#languageZh':lang==='ja'?'#languageJa':'#language');
    }
    assert.equal(await page.locator('html').getAttribute('lang'),lang);
    for(const appearance of ['light','dark']){
-    if(await page.locator('html').getAttribute('data-appearance')!==appearance)await page.locator('#bl-appearance').click();
+    if(await page.locator('html').getAttribute('data-appearance')!==appearance)await chooseSetting(page,appearance==='dark'?'#bl-appearance':'#bl-light');
     for(const stage of [-1,0,1,2,3,4,5,7,6]){
      await page.locator('#stage [data-stage="'+stage+'"]').click();
      const equation=await page.locator('#equation').textContent();
@@ -62,9 +67,9 @@ try{
  const [num,den]=await Promise.all([field.locator('.fraction-digit').first().boundingBox(),field.locator('.fraction-digit').last().boundingBox()]);
  const bar=await field.locator('.fraction-bar').boundingBox();
  assert.ok(num.y+num.height<=bar.y+1&&den.y>=bar.y+bar.height-1);
- await page.locator('#languageZh').click();
+ await chooseSetting(page,'#languageZh');
  assert.deepEqual(await field.locator('.fraction-digit').allTextContents(),['−4','7']);
- await page.locator('#bl-appearance').click();
+ await chooseSetting(page,'#bl-appearance');
  assert.deepEqual(await field.locator('.fraction-digit').allTextContents(),['−4','7']);
  await page.locator('.br2-nav button').nth(1).click();
  await page.locator('#br2-topic').selectOption('6');
@@ -94,7 +99,7 @@ try{
  await awards.goto(url);
  const original=await awards.evaluate(()=>localStorage.getItem('balance-rescue-record-v1'));
  for(const [selector,lang,gold,silver] of [[null,'ja','金賞状','銀賞状'],['#language','en','Gold award','Silver award'],['#languageZh','zh-CN','金奖','银奖']]){
-  if(selector)await awards.locator(selector).click();
+  if(selector)await chooseSetting(awards,selector);
   assert.equal(await awards.locator('html').getAttribute('lang'),lang);
   for(const [i,title] of [[0,gold],[1,silver]]){
    await awards.locator('#records').click();

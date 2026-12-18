@@ -5,6 +5,25 @@ import { resolve } from 'node:path';
 
 await import('./teacher-session.cjs');
 const browser=await chromium.launch({headless:true});
+const openSettings=async page=>{
+ const root=page.locator('#appSettings');
+ if(await root.getAttribute('open')===null)await page.locator('#appSettingsLabel').click();
+ assert.ok(await root.locator('.app-settings-menu').isVisible());
+ const rect=await root.locator('.app-settings-menu').boundingBox();
+ assert.ok(rect&&rect.x>=0&&rect.x+rect.width<=(await page.evaluate(()=>innerWidth))+1,'settings menu fits');
+};
+const selectSetting=async(page,selector)=>{
+ await openSettings(page);
+ // Existing test steps toggled the old two-state controls. Exercise the
+ // equivalent explicit options in the new menu, without changing expectations.
+ if(selector==='#bl-appearance')selector=(await page.locator('html').getAttribute('data-appearance'))==='dark'?'#bl-light':'#bl-appearance';
+ if(selector==='.bl-theme')selector=(await page.locator('body').getAttribute('data-br2-theme'))==='fun'?'#bl-simple':'#bl-fun';
+ if(selector==='#language')selector=(await page.locator('html').getAttribute('lang'))==='ja'?'#language':'#languageJa';
+ await page.locator(selector).click();
+ assert.equal(await page.locator(selector).getAttribute('aria-pressed'),'true');
+ await page.locator('#appSettingsLabel').click();
+ assert.ok(!(await page.locator('#appSettings .app-settings-menu').isVisible()));
+};
 try{
  const mobile=await browser.newPage();
  const mobileErrors=[];mobile.on('pageerror',e=>mobileErrors.push(e.message));
@@ -54,9 +73,9 @@ try{
   const num=await digits.first().boundingBox(),den=await digits.last().boundingBox();
   assert.ok(num.y+num.height<=bar.y+1&&den.y>=bar.y+bar.height-1,'fraction order '+width);
   const equation=await mobile.locator('#equation').textContent();
-  await mobile.locator('#bl-appearance').click();
+  await selectSetting(mobile,'#bl-appearance');
   await darkInputContrast();
-  await mobile.locator('.bl-theme').click();
+  await selectSetting(mobile,'.bl-theme');
   await darkInputContrast();
   assert.equal(await mobile.locator('#equation').textContent(),equation);
   assert.deepEqual(await digits.allTextContents(),['−4','7']);
@@ -64,7 +83,7 @@ try{
   await press('C');
   console.log('Balance signed input and fraction layout PASS',width,height);
  }
- await mobile.locator('#languageZh').click();
+ await selectSetting(mobile,'#languageZh');
  await press('4');await press('/');await press('0');
  assert.match(await mobile.locator('#dropPreview').textContent(),/分母不能为零/);
  assert.equal(await mobile.locator('#drop').isDisabled(),true);
@@ -73,28 +92,30 @@ try{
  const normal=await classroom.newPage();
  await normal.goto(pathToFileURL(resolve('index.html')).href);
  const snapshot=()=>normal.evaluate(()=>JSON.stringify(Object.entries(localStorage).sort()));
- await normal.locator('#language').click();
- await normal.locator('#teacherBadge').click();
+ await selectSetting(normal,'#language');
+ await openSettings(normal);await normal.locator('#teacherBadge').click();
  const before=await snapshot();
  const opening=classroom.waitForEvent('page');
  await normal.locator('#teacherStart').click();
  const demo=await opening;
+ await demo.locator('#appSettings[data-teacher]').waitFor();
+ await openSettings(demo);
  await demo.locator('#teacherMenu[data-active]').waitFor();
  assert.equal(await demo.locator('html').getAttribute('lang'),'ja');
  assert.equal(await demo.locator('body').getAttribute('data-br2-theme'),'simple');
- await demo.locator('#bl-appearance').click();
+ await selectSetting(demo,'#bl-appearance');
  assert.equal(await demo.locator('html').getAttribute('data-appearance'),'dark');
- await demo.locator('.bl-theme').click();
+ await selectSetting(demo,'.bl-theme');
  assert.equal(await demo.locator('html').getAttribute('data-appearance'),'dark');
- await demo.locator('#language').click();
- assert.equal(await demo.locator('#teacherBadge').innerText(),'Teaching ▾');
+ await selectSetting(demo,'#language');
+ assert.equal(await demo.locator('#teacherBadge').textContent(),'Teaching ▾');
  assert.equal(await snapshot(),before);
  demo.on('dialog',dialog=>dialog.accept());
- await demo.locator('#teacherBadge').click();
+ await openSettings(demo);await demo.locator('#teacherBadge').click();
  await Promise.all([demo.waitForEvent('load'),demo.locator('#teacherReset').click()]);
  assert.equal(await demo.locator('html').getAttribute('lang'),'ja');
  assert.equal(await demo.locator('body').getAttribute('data-br2-theme'),'simple');
- await demo.locator('#teacherBadge').click();
+ await openSettings(demo);await demo.locator('#teacherBadge').click();
  await Promise.all([demo.waitForEvent('close'),demo.locator('#teacherEnd').click()]);
  assert.equal(await normal.locator('html').getAttribute('lang'),'en');
  assert.equal(await snapshot(),before);
@@ -103,25 +124,25 @@ try{
   const state=()=>normal.evaluate(()=>JSON.stringify([document.querySelector('.board').textContent,...Object.entries(localStorage).filter(([k])=>!['balance-rescue-appearance-v1','balance-rescue-theme-v2'].includes(k)).sort()]));
   const initial=await state();
   for(const selector of ['#bl-appearance','.bl-theme','#bl-appearance','.bl-theme']){
-   await normal.locator(selector).click();
+   await selectSetting(normal,selector);
    assert.equal(await state(),initial);
    assert.ok(await normal.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'width '+width);
    const visual=await normal.evaluate(()=>[document.documentElement.dataset.appearance,document.body.dataset.mode,getComputedStyle(document.querySelector('.board')).backgroundColor]);
    assert.equal(visual[2],visual[0]==='dark'?'rgb(23, 38, 56)':visual[1]==='drop'?'rgb(255, 254, 248)':'rgb(255, 255, 255)');
   }
  }
- await normal.locator('#bl-appearance').click();
+ await selectSetting(normal,'#bl-appearance');
  await normal.reload();
  assert.equal(await normal.locator('html').getAttribute('data-appearance'),'dark');
  assert.equal(await normal.locator('body').getAttribute('data-br2-theme'),'simple');
- await normal.locator('#languageZh').click();
+ await selectSetting(normal,'#languageZh');
  assert.equal(await normal.locator('html').getAttribute('lang'),'zh-CN');
  assert.match(await normal.locator('.br2-nav').innerText(),/随机练习/);
  await normal.locator('#stageAdvanced').click();
  assert.match(await normal.locator('#stageName').innerText(),/分数综合/);
  await normal.locator('.br2-nav button').nth(1).click();
  assert.match(await normal.locator('.br2-panel').innerText(),/解下列方程/);
- await normal.locator('#language').click();
+ await selectSetting(normal,'#language');
  assert.equal(await normal.locator('html').getAttribute('lang'),'ja');
  await classroom.close();
  console.log('BALANCE classroom popup, theme, reset, exit and normal storage PASS');
@@ -216,11 +237,11 @@ try{
   assert.match((await png).suggestedFilename(),/\.png$/);
   await page.getByRole('button',{name:'もう一度練習する',exact:true}).click();
   assert.equal(await page.locator('[data-metric=score] strong').textContent(),'0 / 0');
-  await page.locator('#language').click();
+  await selectSetting(page,'#language');
   assert.match(await page.locator('.br2-nav').innerText(),/Random practice/);
-  await page.locator('.bl-theme').click();
-  await page.locator('#language').click();
-  await page.locator('.bl-theme').click();
+  await selectSetting(page,'.bl-theme');
+  await selectSetting(page,'#language');
+  await selectSetting(page,'.bl-theme');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   const old=await page.evaluate(()=>JSON.parse(localStorage.getItem('balance-rescue-record-v1')));
   assert.equal(old.challengeBest,27);
@@ -258,9 +279,9 @@ try{
   await choice(String(g.L));
   await choice(g.wrongClear[0]);
   assert.match(await page.locator('.br2-guide-error').innerText(),/分子/);
-  await page.locator('#languageZh').click();
+  await selectSetting(page,'#languageZh');
   assert.match(await page.locator('.br2-guide-error').innerText(),/分子作为整体/);
-  await page.locator('#language').click();
+  await selectSetting(page,'#language');
   await choice(g.cleared);
   await choice(g.wrongExpand[0]);
   assert.match(await page.locator('.br2-guide-error').innerText(),/符号/);
@@ -273,9 +294,9 @@ try{
   await page.getByRole('button',{name:/次の問題/}).click();
   await page.locator('.br2-advanced-controls input[type=checkbox]').uncheck();
   assert.equal(await page.locator('.br2-input-row').isVisible(),true);
-  await page.locator('#language').click();
+  await selectSetting(page,'#language');
   assert.match(await page.locator('.br2-advanced-controls').innerText(),/Check intermediate steps/);
-  await page.locator('#language').click();
+  await selectSetting(page,'#language');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
  }
  // Stage 6: explicitly separate binary operation from the constant magnitude.
@@ -305,9 +326,9 @@ try{
   assert.equal(await page.locator('.play-layout').isVisible(),true);
   assert.equal(await page.locator('#stage7Task').isVisible(),true);
   assert.ok(await page.locator('#equation mfrac').count()>0);
-  await page.locator('#language').click();
+  await selectSetting(page,'#language');
   assert.match(await page.locator('#stageName').innerText(),/Fraction expressions/);
-  await page.locator('#language').click();
+  await selectSetting(page,'#language');
   await page.locator('.br2-nav button').nth(1).click();
   assert.equal(await page.locator('#br2-topic').isVisible(),true);
   assert.match(await page.locator('.br2-kicker').innerText(),/RANDOM PRACTICE/);
@@ -325,20 +346,20 @@ try{
   const values=(await choices.evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.stage7Multiplier)))).sort((a,b)=>a-b);
   await page.locator('[data-stage7-multiplier="'+values.at(-1)+'"]').click();
   assert.match(await page.locator('#stage7Task .guide-message').innerText(),/最小/);
-  await page.locator('#languageZh').click();
+  await selectSetting(page,'#languageZh');
   assert.match(await page.locator('#stage7Task .guide-message').innerText(),/最小公倍数/);
   assert.equal(await page.locator('#equation math').textContent(),eq);
   assert.deepEqual(await choices.evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.stage7Multiplier)).sort((a,b)=>a-b)),values);
-  await page.locator('#bl-appearance').click();
+  await selectSetting(page,'#bl-appearance');
   assert.equal(await page.locator('#equation math').textContent(),eq);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'stage7 page overflow '+width);
   const fractions=await page.locator('#equation mfrac').evaluateAll(nodes=>nodes.map(n=>{const a=n.children[0].getBoundingClientRect(),b=n.children[1].getBoundingClientRect();return a.width>0&&b.width>0&&a.bottom<=b.top+1;}));
   assert.ok(fractions.length&&fractions.every(Boolean),'stage7 numerator/denominator '+width);
-  await page.locator('#language').click();
+  await selectSetting(page,'#language');
   assert.match(await page.locator('#stage7Task .guide-message').innerText(),/最小/);
-  await page.locator('#language').click();
+  await selectSetting(page,'#language');
   assert.match(await page.locator('#stage7Task .guide-message').innerText(),/least positive common multiple/);
-  await page.locator('#language').click();
+  await selectSetting(page,'#language');
  }
  // Legacy gold and Stage 7 silver: actual PNG, local names, fixed records, three languages.
  const awards=await browser.newPage({acceptDownloads:true,viewport:{width:390,height:844}});
@@ -355,7 +376,7 @@ try{
  const {readFile}=await import('node:fs/promises');
  const saved=await awards.evaluate(()=>localStorage.getItem('balance-rescue-record-v1'));
  for(const [selector,lang,gold,silver,stageName] of [[null,'ja','金賞状','銀賞状','分数の応用'],['#language','en','Gold award','Silver award','Fraction expressions'],['#languageZh','zh-CN','金奖','银奖','分数综合']]){
-  if(selector)await awards.locator(selector).click();
+  if(selector)await selectSetting(awards,selector);
   assert.equal(await awards.locator('html').getAttribute('lang'),lang);
   for(const [i,title] of [[0,gold],[1,silver]]){
    await awards.locator('#records').click();

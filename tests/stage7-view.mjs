@@ -3,6 +3,15 @@ import {chromium} from 'playwright';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
+async function chooseSetting(page,selector){
+ const menu=page.locator('#appSettings');
+ if(await menu.getAttribute('open')===null)await page.locator('#appSettingsLabel').click();
+ assert.ok(await menu.locator('.app-settings-menu').isVisible());
+ await page.locator(selector).click();
+ assert.equal(await page.locator(selector).getAttribute('aria-pressed'),'true');
+ await page.locator('#appSettingsLabel').click();
+ assert.ok(!await menu.locator('.app-settings-menu').isVisible());
+}
 const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage();
@@ -134,7 +143,7 @@ try{
   await audit.setViewportSize({width,height});
   await audit.goto(url+'?stage=7&mode=quiz&teacher=1');
   for(const appearance of ['light','dark']){
-   if(await audit.locator('html').getAttribute('data-appearance')!==appearance)await audit.locator('#bl-appearance').click();
+   if(await audit.locator('html').getAttribute('data-appearance')!==appearance)await chooseSetting(audit,appearance==='dark'?'#bl-appearance':'#bl-light');
    for(const selector of ['#stageAdvanced','#stage7Task h2','#stage7Task p','#shapeStatus','body>footer','body>footer a'])await contrast(selector);
    await audit.screenshot({path:'qa-screens/stage7-'+width+'-'+appearance+'.png',fullPage:true});
   }
@@ -144,7 +153,7 @@ try{
   await audit.locator('.br2-advanced-controls input[type=checkbox]').uncheck();
   await audit.getByRole('button',{name:/解答・解説を見る/}).click();
   for(const appearance of ['light','dark']){
-   if(await audit.locator('html').getAttribute('data-appearance')!==appearance)await audit.locator('#bl-appearance').click();
+   if(await audit.locator('html').getAttribute('data-appearance')!==appearance)await chooseSetting(audit,appearance==='dark'?'#bl-appearance':'#bl-light');
    assert.ok(await audit.locator('.br2-explain').isVisible());
    assert.ok(await audit.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
    for(const selector of ['.br2-topic','.br2-feedback','.br2-step p','.br2-kicker','.br2-input-panel .br2-muted','.br2-stats summary'])await contrast(selector);
