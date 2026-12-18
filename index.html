@@ -981,7 +981,7 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
 @media(max-width:520px){body>header .bl-utilities{gap:3px;margin-left:auto}body>header .bl-utilities button{padding-inline:5px;min-height:38px}body>header{row-gap:4px}}
 </style></head>
 <body data-mode="drop">
-<header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details><button id="language" type="button" lang="en">EN</button></header>
+<header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details><button id="languageZh" type="button" lang="zh-CN">中文</button><button id="language" type="button" lang="en">EN</button></header>
 <main>
 <div class="top-navigation">
 <div class="intro">
@@ -1373,6 +1373,8 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
   }
   const $ = id => document.getElementById(id);
   const words = {
+    zh:{
+practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量，天平仍然平衡。试着在等式两边同时减去 1。',practiceDone:'进入第 1 关 →',challenge:'60 秒挑战',startChallenge:'开始',stopChallenge:'结束挑战',challengeRules:'在 60 秒内，你能解出多少道整系数方程？解可能是分数。可以使用提示，按解出的方程数计分。',clock:(t,n)=>'剩余 '+t+' 秒 · 已解 '+n+' 题',records:'学习记录',close:'关闭',nickname:'证书姓名（选填）',saveAward:'保存证书 PNG',graduation:'结业证书',clearRecords:'清除记录',confirmClear:'要清除此设备上的 BALANCE LAB 记录吗？',gold:'金奖',silver:'银奖',anonymous:'学习者',completion:n=>'已完成全部 '+n+' 题',score:(n,t,p)=>'符号首次答对 '+n+'/'+t+'（'+p+'%）',attempts:n=>'尝试 '+n+' 次',bestScore:n=>'60 秒最佳成绩：'+n+' 题',challengeResult:n=>'挑战结束！解出 '+n+' 题',stageProgress:(n,t)=>'已完成 '+n+'/'+t+' 关',noRecords:'完成一关后即可查看记录和证书。',saveError:'证书保存失败，请重试。',unit:'一元一次方程',title:'BALANCE LAB',intro:'利用等式的性质解方程。',leftSide:'左边',rightSide:'右边',shapeTitle:'回顾解题步骤',mission:(i,n)=>'第 '+i+' / '+n+' 题',nextStage:'下一关 →',again:'重新开始',formNames:['两边都有 x','只有左边有 x','左边只剩含 x 的项','左边只剩一个 x'],goalNames:['消去右边含 x 的项。','消去左边的常数项。','等式两边同时除以同一个非零数，使 x 的系数为 1。','把解代入原方程检验。'],reached:(n,g)=>'现在的形式：'+n+'。'+g,challengeShape:n=>n+'。下一步变成什么形式更容易求解？',puzzleScore:({seconds,moves,points})=>points+' 分 · '+seconds+' 秒 · '+moves+' 步',scoreRule:'初始 1000 分，每秒扣 10 分，每步扣 60 分。动画时间不计入。',complex:'方程仍然同解。想一想下一步怎么做。',penalty:n=>'符号错误：增加 '+n+' 步',familiar:'可以使用之前学过的方法了。',personalBest:(n,b)=>'解出！共 '+n+' 步，最佳 '+b+' 步',quizMode:'分步练习',dropMode:'天平操作',chooseCard:'选择变形方法',drop:'两边同时运算',dropIntro:'等式两边做相同的运算，观察天平的变化。',dropReady:'同一张卡片会落到两边的秤盘上。',dropSelected:l=>'两边同时'+l,dropFalling:'两边同时运算！',moves:(n,b)=>'操作 '+n+' 次'+(b?' · 最佳 '+b:''),multiply:'同时乘以同一个数',level:'关卡',stages:['1 · 加减','2 · 乘除','3 · 两边都有未知数','4 · 化去小数','5 · 去分母','6 · 括号与符号'],quizAddVariable:'加上含未知数的项',quizRemoveVariable:'减去含未知数的项',quizAdd:'两边同时加上',quizSubtract:'两边同时减去',quizMultiply:'两边同时乘以',quizDivide:'两边同时除以',increase:'加 1',decrease:'减 1',operation:'等式两边的运算',amount:'数值',apply:'两边同时运算',undo:'撤销一步',swapSides:'交换等式左右两边',hint:'提示',next:'下一题',history:'解题步骤',terms:'使用条款',initial:'原方程',add:'加上砝码',subtract:'取走砝码',remove:'取走 x 盒子',divide:'同时除以同一个非零数',stage7Operation:'先在等式两边同时乘以同一个非零整数，去掉分母。',stage7Integer:'先乘以整数去分母。',finishStructure:'先去分母，再进行下一步。',invalid:'请输入有效的整数、小数或分数。',zeroDivide:'除数不能为零。',zeroMultiply:'乘以零会改变原方程的解集。',zeroOperation:'乘以零会改变解集，除数也不能为零。请选择非零数。',toggleSign:'改变符号',addVariable:'加上 x 盒子',chooseSigns:'用分配律去括号',checkSigns:'检查展开式',open:'去括号',openDrop:s=>'在'+s+'去括号 ↓',openFirst:'先把括号内的每一项乘以括号外的数。',openDone:'已去括号！接下来用学过的方法。',signX:p=>'检查含 x 的项，注意 '+p+' 的符号。',signNumber:p=>'检查常数项，注意 '+p+' 的符号。',signLabel:['x 的系数','常数项'],opened:'去括号并合并同类项。',scalePrompt:'两边的每一项同时乘以同一个非零数，化为整系数方程。',scaleDone:'已化为整系数方程！',limit:'数值超出显示范围，请换一种运算。',unchanged:'方程没有变化，请换一种运算。',explain:{addVariable:n=>'两边同时加上 '+(n===1?'x':n+'x'),multiply:n=>'两边同时乘以 '+n,add:n=>'两边同时加上 '+n,subtract:n=>'两边同时减去 '+n,remove:n=>'两边同时减去 '+(n===1?'x':n+'x'),divide:n=>'两边同时除以 '+n},hints:{addVariable:n=>'两边同时加上 '+(n===1?'x':n+'x')+'，消去右边含 x 的项。',add:n=>'两边同时加上 '+n+'，消去左边的常数项。',multiply:n=>'两边的每一项都乘以 '+n+'，化为整系数方程。',subtract:n=>'试着在两边同时减去 '+n+'，消去左边的常数项。',remove:n=>'两边同时减去 '+(n===1?'x':n+'x')+'，消去右边含 x 的项。',divide:n=>'两边同时除以 '+n+'，使 x 的系数为 1。'},success:(n,l,r)=>'解得 x = '+n+'。代入原方程，左边为 '+l+'，右边为 '+r+'。',ready:'看看左边除了 x 还有什么。',balance:'天平'},
     ja:{
       practice:'0 · あそび方',practiceGuide:'両皿から同じ数を取っても、てんびんは釣り合うよ。まずは両辺から1を引いてみよう。',
       practiceDone:'ステージ1へ →',challenge:'60秒チャレンジ',startChallenge:'スタート',stopChallenge:'チャレンジを終える',
@@ -1532,12 +1534,13 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
     return symbol+(pairOf(n)[0]<0?'('+raw+')':raw);
   };
   function explainOperation(op,n){
+    if(language==='zh')return op==='swap'?'交换等式左右两边。':({add:'两边同时加上 ',subtract:'两边同时减去 ',addVariable:'两边同时加上 ',remove:'两边同时减去 ',multiply:'两边同时乘以 ',divide:'两边同时除以 '}[op]||'')+operandText(op,n)+'。';
     if(op==='swap')return language==='ja'?'左辺と右辺を入れ替えた。':'Swapped the left and right sides.';
     const value=operandText(op,n);
     return (language==='ja'?{add:'両辺に '+value+' をたした。',subtract:'両辺から '+value+' をひいた。',addVariable:'両辺に '+value+' をたした。',remove:'両辺から '+value+' をひいた。',multiply:'両辺に '+value+' をかけた。',divide:'両辺を '+value+' で割った。'}:{add:'Added '+value+' to both sides.',subtract:'Subtracted '+value+' from both sides.',addVariable:'Added '+value+' to both sides.',remove:'Subtracted '+value+' from both sides.',multiply:'Multiplied both sides by '+value+'.',divide:'Divided both sides by '+value+'.'})[op];
   }
   const copy = () => words[language];
-  const stageTitleFor=i=>i===STAGE7?(language==='ja'?'7 · 分数の応用':'7 · Fraction expressions'):i===levels.length?(language==='ja'?'ランダム・全分野':'Random · All topics'):i===-1?copy().practice:copy().stages[i];
+  const stageTitleFor=i=>i===STAGE7?(language==='ja'?'7 · 分数の応用':'7 · Fraction expressions'):i===levels.length?(language==='ja'?'ランダム・全分野':(document.documentElement.lang==='zh-CN'?'随机 · 全部题型':'Random · All topics')):i===-1?copy().practice:copy().stages[i];
   const questionTopic=()=>history[0]?.state?.stage7?STAGE7:stage===levels.length?levels.findIndex(pool=>pool.includes(history[0]?.state)):stage;
   const current = () => history.at(-1).state;
   const solved = state => !state.stage7&&form(state)===3;
@@ -1696,31 +1699,31 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
   }
   function hint(state) {
     const group=groupFor(state), ja=language==='ja', level=hintLevel||1;
-    const prefix=(ja?'ヒント ':'Hint ')+level+'/3：';
+    const prefix=(ja?'ヒント ':(document.documentElement.lang==='zh-CN'?'提示 ':'Hint '))+level+'/3：';
     if(combining){
       const s=combining.steps[combining.index];
-      if(level===1)return prefix+(ja?'同じ種類の項だけをまとめよう。符号にも注意。':'Combine only like terms. Watch their signs.');
-      if(level===2)return prefix+(ja?'符号を含めて '+String(s.a).replace('-','−')+signedTerm(s.b)+' を計算しよう。':'Calculate '+String(s.a).replace('-','−')+signedTerm(s.b)+'.');
-      return prefix+(ja?'類題：−7 + 4 = −3。絶対値の差をとり，大きい方の符号を付けるよ（異符号の場合）。':'Example: −7 + 4 = −3. For opposite signs, subtract magnitudes and keep the sign of the larger magnitude.');
+      if(level===1)return prefix+(ja?'同じ種類の項だけをまとめよう。符号にも注意。':(document.documentElement.lang==='zh-CN'?'只合并同类项，注意符号。':'Combine only like terms. Watch their signs.'));
+      if(level===2)return prefix+(ja?'符号を含めて '+String(s.a).replace('-','−')+signedTerm(s.b)+' を計算しよう。':(document.documentElement.lang==='zh-CN'?'计算 ':'Calculate ')+String(s.a).replace('-','−')+signedTerm(s.b)+'.');
+      return prefix+(ja?'類題：−7 + 4 = −3。絶対値の差をとり，大きい方の符号を付けるよ（異符号の場合）。':(document.documentElement.lang==='zh-CN'?'例如 −7 + 4 = −3。异号相加，用较大的绝对值减去较小的绝对值，取绝对值较大的数的符号。':'Example: −7 + 4 = −3. For opposite signs, subtract magnitudes and keep the sign of the larger magnitude.'));
     }
     if(group){
-      if(level===1)return prefix+(ja?'かっこの外の数が、中のどの項にかかるか考えよう。':'Which terms inside the brackets does the multiplier act on?');
+      if(level===1)return prefix+(ja?'かっこの外の数が、中のどの項にかかるか考えよう。':(document.documentElement.lang==='zh-CN'?'括号外的乘数要乘括号里的哪些项？':'Which terms inside the brackets does the multiplier act on?'));
       if(level===2)return prefix+copy().openFirst;
-      return prefix+(ja?'類題：−3(x + 2) = −3x − 6。かっこの中の両方の項に −3 をかける。':'Example: −3(x + 2) = −3x − 6. Multiply both terms inside by −3.');
+      return prefix+(ja?'類題：−3(x + 2) = −3x − 6。かっこの中の両方の項に −3 をかける。':(document.documentElement.lang==='zh-CN'?'例如 −3(x + 2) = −3x − 6。两项都要乘以 −3。':'Example: −3(x + 2) = −3x − 6. Multiply both terms inside by −3.'));
     }
     if(mode==='drop'&&state[0]===0&&state[2]!==0){
-      if(level===1)return prefix+(ja?'文字の項が右辺にあるね。等式の左右を入れ替えても成り立つよ。':'The variable is on the right. The equality also holds with the sides reversed.');
-      if(level===2)return prefix+(ja?'「左辺と右辺を入れ替える」を押そう。':'Press “Swap left and right sides”.');
-      return prefix+(ja?'類題：−4 = x → x = −4。':'Example: −4 = x → x = −4.');
+      if(level===1)return prefix+(ja?'文字の項が右辺にあるね。等式の左右を入れ替えても成り立つよ。':(document.documentElement.lang==='zh-CN'?'未知数在右边，交换左右两边，等式仍然成立。':'The variable is on the right. The equality also holds with the sides reversed.'));
+      if(level===2)return prefix+(ja?'「左辺と右辺を入れ替える」を押そう。':(document.documentElement.lang==='zh-CN'?'点击“交换等式左右两边”。':'Press “Swap left and right sides”.'));
+      return prefix+(ja?'類題：−4 = x → x = −4。':(document.documentElement.lang==='zh-CN'?'例如 −4 = x → x = −4。':'Example: −4 = x → x = −4.'));
     }
     const [operation,amount]=mode==='drop'?directMove(state):nextMove(state);
     const guidance={
-      multiply:ja?'小数や分数を整数にするには、両辺に何をかけるとよい？':'What can you multiply both sides by to clear decimals or fractions?',
-      remove:ja?'右辺の文字の項を0にするには、両辺にどんな操作をする？':'What operation cancels the variable term on the right?',
-      addVariable:ja?'右辺の負の文字の項を0にするには、両辺にどんな操作をする？':'What operation cancels the negative variable term on the right?',
-      subtract:ja?'左辺の定数項を0にするには、両辺にどんな操作をする？':'How can you cancel the constant on the left?',
-      add:ja?'左辺の負の定数項を0にするには、両辺にどんな操作をする？':'How can you cancel the negative constant on the left?',
-      divide:ja?'x の係数を1にするには、両辺を何で割る？':'What should you divide both sides by to make the coefficient of x equal to one?'
+      multiply:ja?'小数や分数を整数にするには、両辺に何をかけるとよい？':(document.documentElement.lang==='zh-CN'?'两边同时乘以几可以去分母或化去小数？':'What can you multiply both sides by to clear decimals or fractions?'),
+      remove:ja?'右辺の文字の項を0にするには、両辺にどんな操作をする？':(document.documentElement.lang==='zh-CN'?'怎样消去右边含未知数的项？':'What operation cancels the variable term on the right?'),
+      addVariable:ja?'右辺の負の文字の項を0にするには、両辺にどんな操作をする？':(document.documentElement.lang==='zh-CN'?'怎样消去右边系数为负的项？':'What operation cancels the negative variable term on the right?'),
+      subtract:ja?'左辺の定数項を0にするには、両辺にどんな操作をする？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的常数项？':'How can you cancel the constant on the left?'),
+      add:ja?'左辺の負の定数項を0にするには、両辺にどんな操作をする？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的负常数项？':'How can you cancel the negative constant on the left?'),
+      divide:ja?'x の係数を1にするには、両辺を何で割る？':(document.documentElement.lang==='zh-CN'?'两边同时除以几可以使 x 的系数为 1？':'What should you divide both sides by to make the coefficient of x equal to one?')
     };
     const example={
       multiply:'0.2x = 0.6 → 2x = 6',
@@ -1732,15 +1735,15 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
     };
     if(level===1)return prefix+guidance[operation];
     const value=operandText(operation,amount);
-    const freeAction=ja?({add:'両辺に '+value+' をたしてみよう。',subtract:'両辺から '+value+' をひいてみよう。',addVariable:'両辺に '+value+' をたしてみよう。',remove:'両辺から '+value+' をひいてみよう。',multiply:'両辺に '+value+' をかけてみよう。',divide:'両辺を '+value+' で割ってみよう。'})[operation]:({add:'Try adding '+value+' to both sides.',subtract:'Try subtracting '+value+' from both sides.',addVariable:'Try adding '+value+' to both sides.',remove:'Try subtracting '+value+' from both sides.',multiply:'Try multiplying both sides by '+value+'.',divide:'Try dividing both sides by '+value+'.'})[operation];
+    const freeAction=ja?({add:'両辺に '+value+' をたしてみよう。',subtract:'両辺から '+value+' をひいてみよう。',addVariable:'両辺に '+value+' をたしてみよう。',remove:'両辺から '+value+' をひいてみよう。',multiply:'両辺に '+value+' をかけてみよう。',divide:'両辺を '+value+' で割ってみよう。'})[operation]:({add:(document.documentElement.lang==='zh-CN'?'试着加上 ':'Try adding ')+value+' to both sides.',subtract:(document.documentElement.lang==='zh-CN'?'试着减去 ':'Try subtracting ')+value+' from both sides.',addVariable:(document.documentElement.lang==='zh-CN'?'试着加上 ':'Try adding ')+value+' to both sides.',remove:(document.documentElement.lang==='zh-CN'?'试着减去 ':'Try subtracting ')+value+' from both sides.',multiply:(document.documentElement.lang==='zh-CN'?'两边同时乘以 ':'Try multiplying both sides by ')+value+'.',divide:'Try dividing both sides by '+value+'.'})[operation];
     const action=mode==='drop'?freeAction:copy().hints[operation](amount);
     if(level===2)return prefix+action;
-    return prefix+(ja?'類題：':'Example: ')+example[operation]+(ja?'。':'. ')+action;
+    return prefix+(ja?'類題：':(document.documentElement.lang==='zh-CN'?'例如 ':'Example: '))+example[operation]+(ja?'。':'. ')+action;
   }
   function renderShape(state) {
     const index=form(state), initial=form(history[0].state), w=copy();
     const symbols=['ax + b = cx + d','ax + b = d','ax = d','x = 数'];
-    if(language==='en')symbols[3]='x = number';
+    if(language==='zh')symbols[3]='x = 数值';if(language==='en')symbols[3]='x = number';
     const displayFrom=Math.max(0,Math.min(initial,index));
     const visibleTo=(index<0||stage===2&&feedback!=='hint'&&index<3)?index:3;
     const nodes=[];
@@ -1776,9 +1779,9 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
     }));
     const prompt=stage===2&&index<3&&feedback!=='hint'?w.challengeShape(w.formNames[index]):w.goalNames[index];
     const status=index===-2?w.openFirst:shapeGained&&form(history.at(-2).state)===-2?w.openDone:index===-1?w.scalePrompt:shapeGained&&form(history.at(-2).state)===-1?w.scaleDone:shapeGained?w.reached(w.formNames[index],stage===2&&index<3?w.familiar:w.goalNames[index]):prompt;
-    $('shapeStatus').replaceChildren(equationContent(index===-1&&mode==='drop'?(language==='ja'?'分数があっても大丈夫。両辺に同じ操作を続けよう。':'Fractions are fine. Keep applying the same operation to both sides.'):status));
+    $('shapeStatus').replaceChildren(equationContent(index===-1&&mode==='drop'?(language==='ja'?'分数があっても大丈夫。両辺に同じ操作を続けよう。':(document.documentElement.lang==='zh-CN'?'遇到分数也可以继续在两边做相同的运算。':'Fractions are fine. Keep applying the same operation to both sides.')):status));
     const last=problem===activeLevel().length-1;
-    $('next').textContent=stage===-1?w.practiceDone:challengeRun?.active?w.next:last?(stage===levels.length?(language==='ja'?'もう一度ランダム演習 →':'Another random round →'):stage===STAGE7?w.again:w.nextStage):w.next;
+    $('next').textContent=stage===-1?w.practiceDone:challengeRun?.active?w.next:last?(stage===levels.length?(language==='ja'?'もう一度ランダム演習 →':(document.documentElement.lang==='zh-CN'?'再来一组随机练习 →':'Another random round →')):stage===STAGE7?w.again:w.nextStage):w.next;
     const board=document.querySelector('.board');
     board.dataset.cleared=String(index===3);
     board.dataset.aiming=String(Boolean(selectedCard)&&!dropping);
@@ -1800,8 +1803,8 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
     const issue=selectedCard?apply(current(),...selectedCard).error:null;
     $('drop').disabled=!selectedCard||dropping||Boolean(issue);
     const invalidDenominator=/\/[+-]?0+$/.test(freeRaw);
-    const prompt=invalidDenominator?(ja?'分母を0にすることはできません。':'A fraction cannot have a zero denominator.'):(ja?'操作を選んで、□に数や文字の項を入力しよう。':'Select an operation, then enter a number or a variable term.');
-    const fractionPrompt=ja?(freePart===0?'分子を入力。分数ボタンまたは分母の枠で移動。':'分母を入力。分数ボタンまたは分子の枠で移動。'):(freePart===0?'Enter numerator. Tap Fraction or denominator to move.':'Enter denominator. Tap Fraction or numerator to move.');
+    const prompt=invalidDenominator?(ja?'分母を0にすることはできません。':'A fraction cannot have a zero denominator.'):(ja?'操作を選んで、□に数や文字の項を入力しよう。':(document.documentElement.lang==='zh-CN'?'选择运算，再输入数字或含未知数的项。':'Select an operation, then enter a number or a variable term.'));
+    const fractionPrompt=ja?(freePart===0?'分子を入力。分数ボタンまたは分母の枠で移動。':'分母を入力。分数ボタンまたは分子の枠で移動。'):(freePart===0?(document.documentElement.lang==='zh-CN'?'输入分子，点击分数键或分母框切换。':'Enter numerator. Tap Fraction or denominator to move.'):(document.documentElement.lang==='zh-CN'?'输入分母，点击分数键或分子框切换。':'Enter denominator. Tap Fraction or numerator to move.'));
     $('dropPreview').replaceChildren(equationContent(dropping?w.dropFalling:issue?w[issue]:invalidDenominator?prompt:freeRaw.includes('/')?fractionPrompt:selectedCard?w.dropSelected(cardLabel(...selectedCard)):prompt));
     for(const b of $('cards').querySelectorAll('button')){
       const active=b.dataset.op===freeOp;b.setAttribute('aria-pressed',String(active));b.disabled=dropping;
@@ -1832,7 +1835,7 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
     const bestMoves=best.get(key());$('moveCount').textContent=done&&bestMoves?copy().personalBest(played,bestMoves):copy().moves(played,bestMoves);
     if(!active||done)return;
     const ja=language==='ja';
-    const rows=ja?[['add','両辺に','をたす'],['subtract','両辺から','をひく'],['multiply','両辺に','をかける'],['divide','両辺を','で割る']]:[['add','Add','to both sides'],['subtract','Subtract','from both sides'],['multiply','Multiply both sides by',''],['divide','Divide both sides by','']];
+    const rows=ja?[['add','両辺に','をたす'],['subtract','両辺から','をひく'],['multiply','両辺に','をかける'],['divide','両辺を','で割る']]:[['add',(document.documentElement.lang==='zh-CN'?'加':'Add'),'to both sides'],['subtract',(document.documentElement.lang==='zh-CN'?'减':'Subtract'),'from both sides'],['multiply',(document.documentElement.lang==='zh-CN'?'两边同时乘以':'Multiply both sides by'),''],['divide',(document.documentElement.lang==='zh-CN'?'两边同时除以':'Divide both sides by'),'']];
     $('cards').replaceChildren(...rows.map(([op,before,after])=>{
       const b=document.createElement('button');b.type='button';b.dataset.op=op;
       const prefix=document.createElement('span'),blank=document.createElement('span'),suffix=document.createElement('span'),symbol=document.createElement('span');
@@ -1841,7 +1844,7 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
       b.onclick=()=>{freeOp=op;if(['multiply','divide'].includes(op))freeVariable=false;updateDropSelection();};return b;
     }));
     $('freeKeys').replaceChildren(...['7','8','9','⌫','4','5','6','−','1','2','3','x','0','/','.','C'].map(key=>{
-      const b=document.createElement('button');b.type='button';b.dataset.key=key;b.textContent=key==='/'?(ja?'分数':'Fraction'):key;
+      const b=document.createElement('button');b.type='button';b.dataset.key=key;b.textContent=key==='/'?(ja?'分数':(document.documentElement.lang==='zh-CN'?'分数':'Fraction')):key;
       if(key==='x')b.replaceChildren(equationContent('x'));b.onclick=()=>freeKey(key);return b;
     }));updateDropSelection();
   }
@@ -1855,8 +1858,8 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
     $('openGroup').textContent=mode==='drop'?w.openDrop(group.side):w.open;
     $('signQuestion').hidden=!(signs||combining);
     if(combining){renderCombination(group);return;}
-    $('signQuestion').querySelector('strong').textContent=ja?'分配法則でかっこを外そう':'Expand using the distributive law';
-    $('checkSigns').textContent=ja?'展開を確かめる':'Check expansion';
+    $('signQuestion').querySelector('strong').textContent=ja?'分配法則でかっこを外そう':(document.documentElement.lang==='zh-CN'?'利用分配律去括号':'Expand using the distributive law');
+    $('checkSigns').textContent=ja?'展開を確かめる':(document.documentElement.lang==='zh-CN'?'检查展开式':'Check expansion');
     if(!signs)return;
     const {multiplier,inside}=group;
     const expr=(multiplier<0?'−':'')+Math.abs(multiplier)+'(x'+signedTerm(inside)+')';
@@ -1866,13 +1869,13 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
       const node=document.createElementNS(math.namespaceURI,tag);node.textContent=value;mr.append(node);
     }
     math.append(mr);
-    const questionText=document.createElement('span');questionText.className='expand-prompt-text';questionText.textContent=ja?'を分配法則で展開すると？':'Expand using the distributive law.';
+    const questionText=document.createElement('span');questionText.className='expand-prompt-text';questionText.textContent=ja?'を分配法則で展開すると？':(document.documentElement.lang==='zh-CN'?'利用分配律去括号。':'Expand using the distributive law.');
     $('expandedPreview').replaceChildren(math,questionText);
-    const guide=document.createElement('p');guide.className='expand-guide';guide.textContent=ja?'かっこの外の数を，かっこの中の両方の項にかけよう。符号も入力しよう。':'Multiply both terms inside by the number outside. Include the signs.';
+    const guide=document.createElement('p');guide.className='expand-guide';guide.textContent=ja?'かっこの外の数を，かっこの中の両方の項にかけよう。符号も入力しよう。':(document.documentElement.lang==='zh-CN'?'括号中两项都要乘以括号外的数，注意符号。':'Multiply both terms inside by the number outside. Include the signs.');
     const fields=document.createElement('div');fields.className='expand-fields';
     fields.classList.add('expand-fields-split');
     const inputs=[];
-    const labels=ja?['文字の係数','演算符号','定数の大きさ']:['Coefficient','Operation','Constant magnitude'];
+    const labels=ja?['文字の係数','演算符号','定数の大きさ']:[(document.documentElement.lang==='zh-CN'?'系数':'Coefficient'),(document.documentElement.lang==='zh-CN'?'运算':'Operation'),(document.documentElement.lang==='zh-CN'?'常数项的绝对值':'Constant magnitude')];
     const valid=()=>/^[-+]?\d+$/.test(signs[0])&&/^[+-]$/.test(signs[1])&&/^\d+$/.test(signs[2]);
     const sync=()=>{
       inputs.forEach((el,i)=>{const v=signs[i].replace('-','−');if(el.value!==v)el.value=v;el.classList.toggle('active-slot',i===expansionSlot);});
@@ -1895,7 +1898,7 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
       label.append(slot);fields.append(label);
     }
     const keys=document.createElement('div');keys.className='expand-keys';
-    for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','+','0','C',ja?'次の枠':'Next field']){
+    for(const key of ['7','8','9','⌫','4','5','6','−','1','2','3','+','0','C',ja?'次の枠':(document.documentElement.lang==='zh-CN'?'下一个输入框':'Next field')]){
       const b=document.createElement('button');b.type='button';b.textContent=key;b.dataset.key=key;
       b.onclick=()=>{
         let v=signs[expansionSlot];
@@ -1905,7 +1908,7 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
           else {signs[1]=sign;sync();selectSlot(2);}
           return;
         }
-        if(key==='次の枠'||key==='Next field'){selectSlot((expansionSlot+1)%3);return;}
+        if(key==='次の枠'||key===(document.documentElement.lang==='zh-CN'?'下一个输入框':'Next field')){selectSlot((expansionSlot+1)%3);return;}
         if(key==='⌫')v=v.slice(0,-1);else if(key==='C')v='';
         else if(expansionSlot!==1&&v.length<5)v+=key;
         signs[expansionSlot]=v;sync();inputs[expansionSlot].focus({preventScroll:true});
@@ -1916,14 +1919,14 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
   }
   function renderCombination(group){
     const ja=language==='ja',s=combining.steps[combining.index],isX=s.kind==='x';
-    $('signQuestion').querySelector('strong').textContent=ja?(isX?'文字の項をまとめよう':'数の項をまとめよう'):(isX?'Combine the variable terms':'Combine the constant terms');
-    $('checkSigns').textContent=ja?'計算を確かめる':'Check calculation';
+    $('signQuestion').querySelector('strong').textContent=ja?(isX?'文字の項をまとめよう':'数の項をまとめよう'):(isX?(document.documentElement.lang==='zh-CN'?'合并含未知数的项':'Combine the variable terms'):(document.documentElement.lang==='zh-CN'?'合并常数项':'Combine the constant terms'));
+    $('checkSigns').textContent=ja?'計算を確かめる':(document.documentElement.lang==='zh-CN'?'检查计算':'Check calculation');
     const first=isX?xTerm(s.a,1):String(s.a).replace('-','−');
     const second=isX?(s.b<0?' − ':' + ')+xTerm(Math.abs(s.b),1):signedTerm(s.b);
     $('expandedPreview').replaceChildren(equationContent(first+second+' ='));
     const fields=document.createElement('div');fields.className='expand-fields';
     const slot=document.createElement('span');slot.className='expand-value';
-    const input=document.createElement('input');input.id='combineInput';input.type='text';input.inputMode='none';input.autocomplete='off';input.maxLength=5;input.placeholder='□';input.setAttribute('aria-label',ja?(isX?'まとめた文字の項の係数':'計算結果'):'Calculation result');
+    const input=document.createElement('input');input.id='combineInput';input.type='text';input.inputMode='none';input.autocomplete='off';input.maxLength=5;input.placeholder='□';input.setAttribute('aria-label',ja?(isX?'まとめた文字の項の係数':'計算結果'):(document.documentElement.lang==='zh-CN'?'计算结果':'Calculation result'));
     const sync=()=>{const v=combining.raw.replace('-','−');if(input.value!==v)input.value=v;$('checkSigns').disabled=!/^[-+]?\d+$/.test(combining.raw);};
     input.classList.add('active-slot');
     input.addEventListener('input',()=>{combining.raw=input.value.replace(/−/g,'-').replace(/[^0-9+\-]/g,'').replace(/(?!^)[+\-]/g,'').slice(0,5);sync();});
@@ -1934,7 +1937,7 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
       const b=document.createElement('button');b.type='button';b.textContent=key;b.dataset.key=key;
       b.onclick=()=>{let v=combining.raw;if(key==='−'||key==='+')v=(key==='−'?'-':'+')+v.replace(/^[-+]/,'');else if(key==='⌫')v=v.slice(0,-1);else if(key==='C')v='';else if(v.length<5)v+=key;combining.raw=v;sync();input.focus({preventScroll:true});};keys.append(b);
     }
-    const note=document.createElement('p');note.className='expand-guide';note.textContent=ja?'てんびんの光っているおもりをまとめよう。':'Combine the highlighted weights.';
+    const note=document.createElement('p');note.className='expand-guide';note.textContent=ja?'てんびんの光っているおもりをまとめよう。':(document.documentElement.lang==='zh-CN'?'合并高亮的砝码。':'Combine the highlighted weights.');
     $('signChoices').replaceChildren(fields,keys,note);sync();
   }
   function syncQuestionClock(){
@@ -1983,7 +1986,7 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
   function stage7ActionText(action,amount){
     const ja=language==='ja';
     if(action==='multiply')return explainOperation('multiply',amount);
-    return (ja?{swap:'左右を入れ替えた。',expand:'分配法則でかっこを外した。',combine:'同類項をまとめた。'}:{swap:'Swapped both sides.',expand:'Expanded a grouped weight.',combine:'Combined like terms.'})[action]||copy().familiar;
+    return (ja?{swap:'左右を入れ替えた。',expand:'分配法則でかっこを外した。',combine:'同類項をまとめた。'}:{swap:(document.documentElement.lang==='zh-CN'?'交换了左右两边。':'Swapped both sides.'),expand:(document.documentElement.lang==='zh-CN'?'展开了一组砝码。':'Expanded a grouped weight.'),combine:(document.documentElement.lang==='zh-CN'?'合并了同类项。':'Combined like terms.')})[action]||copy().familiar;
   }
   function renderHistory(){
     const w=copy();
@@ -2026,7 +2029,7 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
   }
   function stage7Hint(){
     const s=current().stage7,phase=stage7Pending?'checkClear':M.phase(s),ja=language==='ja';
-    const messages=ja?{denominator:'すべての分母の公倍数を考えよう。最小公倍数なら小さな式になるよ。',checkClear:'分子全体にかける数がかかるよう、かっこでまとめよう。',expand:'かっこの外の数を、中の文字の項と定数項の両方にかけよう。',combine:'文字の項と数の項を分け、符号も含めて計算しよう。'}:{denominator:'Find a common multiple of every denominator. The least one keeps the numbers small.',checkClear:'Keep each numerator grouped, so the multiplier applies to every term.',expand:'Multiply both terms inside the brackets by the outside number.',combine:'Add like terms, including their signs.'};
+    const messages=ja?{denominator:'すべての分母の公倍数を考えよう。最小公倍数なら小さな式になるよ。',checkClear:'分子全体にかける数がかかるよう、かっこでまとめよう。',expand:'かっこの外の数を、中の文字の項と定数項の両方にかけよう。',combine:'文字の項と数の項を分け、符号も含めて計算しよう。'}:{denominator:(document.documentElement.lang==='zh-CN'?'求所有分母的公倍数。用最小公倍数计算更简便。':'Find a common multiple of every denominator. The least one keeps the numbers small.'),checkClear:(document.documentElement.lang==='zh-CN'?'把分子作为整体，乘数要乘以每一项。':'Keep each numerator grouped, so the multiplier applies to every term.'),expand:(document.documentElement.lang==='zh-CN'?'括号内两项都乘以括号外的数。':'Multiply both terms inside the brackets by the outside number.'),combine:(document.documentElement.lang==='zh-CN'?'带着符号合并同类项。':'Add like terms, including their signs.')};
     $('feedback').className='';$('feedback').textContent=messages[phase];
   }
   function renderStage7(state){
@@ -2039,10 +2042,10 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
     $('mission').textContent=w.mission(problem+1,total)+(stage===levels.length?' · '+stageTitleFor(STAGE7):'');
     $('missionDots').hidden=false;
     $('missionDots').replaceChildren(...Array.from({length:total},(_,i)=>{const dot=document.createElement('span');if(i===problem)dot.dataset.current='';if(i<problem)dot.dataset.complete='';return dot;}));
-    const labels=ja?['分母払い','かっこを外す','同類項をまとめる','等式の性質']:['Clear denominators','Expand','Combine like terms','Solve'];
+    const labels=ja?['分母払い','かっこを外す','同類項をまとめる','等式の性質']:[(document.documentElement.lang==='zh-CN'?'去分母':'Clear denominators'),(document.documentElement.lang==='zh-CN'?'去括号':'Expand'),(document.documentElement.lang==='zh-CN'?'合并同类项':'Combine like terms'),(document.documentElement.lang==='zh-CN'?'求解':'Solve')];
     const activeIndex=phase==='denominator'?0:phase==='expand'?1:2;
     $('shapes').replaceChildren(...labels.flatMap((label,i)=>{const chip=document.createElement('span');chip.className='shape';chip.textContent=label;if(i===activeIndex)chip.setAttribute('aria-current','step');if(!i)return [chip];const arrow=document.createElement('span');arrow.className='shape-arrow';arrow.textContent='→';return [arrow,chip];}));
-    $('shapeStatus').textContent=stage7Pending?(ja?'分母を払った直後の式を確かめよう。':'Check the expression immediately after clearing denominators.'):phase==='denominator'?(ja?'両辺のすべての項に、同じ整数をかけよう。':'Multiply every term on both sides by the same integer.'):phase==='expand'?(ja?'括弧のおもりを１つずつ開こう。':'Open grouped weights one at a time.'):(ja?'同じ種類のおもりだけをまとめよう。':'Combine only weights of the same kind.');
+    $('shapeStatus').textContent=stage7Pending?(ja?'分母を払った直後の式を確かめよう。':(document.documentElement.lang==='zh-CN'?'检查刚去分母后的式子。':'Check the expression immediately after clearing denominators.')):phase==='denominator'?(ja?'両辺のすべての項に、同じ整数をかけよう。':(document.documentElement.lang==='zh-CN'?'两边每一项都要乘以同一个非零整数。':'Multiply every term on both sides by the same integer.')):phase==='expand'?(ja?'括弧のおもりを１つずつ開こう。':(document.documentElement.lang==='zh-CN'?'逐组展开砝码。':'Open grouped weights one at a time.')):(ja?'同じ種類のおもりだけをまとめよう。':(document.documentElement.lang==='zh-CN'?'只合并同类砝码。':'Combine only weights of the same kind.'));
     $('signControls').hidden=true;$('guidedQuiz').hidden=true;
     for(const a of document.querySelectorAll('.quiz-action'))a.hidden=true;
     const free=mode==='drop'&&phase==='denominator'&&!stage7Pending;
@@ -2070,7 +2073,7 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
     $('swapSides').hidden=!free;$('swapSides').disabled=dropping||Boolean(stage7Pending);
     $('moveCount').hidden=mode!=='drop';$('moveCount').textContent=w.moves(played);
     $('signPenalty').hidden=signPenalty===0;$('signPenalty').textContent=w.penalty(signPenalty);
-    const notice=feedback==='step'&&stage7Notice==='multiply'&&phase==='denominator'?(ja?'等式は成り立っているよ。まだ分母が残っているね。':'The equality is preserved. Some denominators remain.'):feedback==='step'&&stage7Notice?stage7ActionText(stage7Notice,history.at(-1).amount):feedback!=='ready'&&feedback!=='step'&&typeof w[feedback]==='string'?w[feedback]:'';
+    const notice=feedback==='step'&&stage7Notice==='multiply'&&phase==='denominator'?(ja?'等式は成り立っているよ。まだ分母が残っているね。':(document.documentElement.lang==='zh-CN'?'等式仍然成立，还有分母未消去。':'The equality is preserved. Some denominators remain.')):feedback==='step'&&stage7Notice?stage7ActionText(stage7Notice,history.at(-1).amount):feedback!=='ready'&&feedback!=='step'&&typeof w[feedback]==='string'?w[feedback]:'';
     $('feedback').className=feedback!=='ready'&&feedback!=='step'?'error':'';$('feedback').textContent=notice;
     $('appliedEquation').hidden=true;renderHistory();
   }
@@ -2137,7 +2140,7 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
     const latest=history.at(-1);
     const signError=group&&(feedback==='signX'||feedback==='signNumber');
     const feedbackText=signError?w[feedback](signProduct(group,feedback)):done?w.success(number(d,scale,true),verifyValue(pa,pb,d,scale,originalScale),verifyValue(pc,pd,d,scale,originalScale)):feedback==='hint'?hint(state):feedback==='step'?(history.at(-1).operation==='stage7'?w.familiar:history.at(-1).operation==='open'?w.opened:explainOperation(history.at(-1).operation,history.at(-1).amount)+(language==='ja'?' 等式は成り立っています。':' The equation remains equivalent.')):w[feedback];
-    $('feedback').replaceChildren(equationContent(combining&&feedback!=='hint'?(feedback==='combineError'?(language==='ja'?'もう一度，符号と計算を確かめよう。':'Check the signs and calculation again.'):(language==='ja'?'展開できたね。同じ種類の項をまとめよう。':'Expansion complete. Combine like terms.')):feedbackText));
+    $('feedback').replaceChildren(equationContent(combining&&feedback!=='hint'?(feedback==='combineError'?(language==='ja'?'もう一度，符号と計算を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查符号和计算。':'Check the signs and calculation again.')):(language==='ja'?'展開できたね。同じ種類の項をまとめよう。':(document.documentElement.lang==='zh-CN'?'已去括号，请合并同类项。':'Expansion complete. Combine like terms.'))):feedbackText));
     const applied=latest.operation&&latest.operation!=='open'&&latest.operation!=='stage7'
       ?(latest.operation==='swap'?equation(history.at(-2).state)+' → '+equation(state):sameOperation(history.at(-2).state,latest.operation,latest.amount)):'';
     $('appliedEquation').hidden=!applied;
@@ -2164,7 +2167,8 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
     render();
   }
   function translate() {
-    document.documentElement.lang=language;
+    document.documentElement.lang=language==='zh'?'zh-CN':language;
+    $('languageZh').setAttribute('aria-pressed',String(language==='zh'));
     document.querySelectorAll('[data-label]').forEach(el=>el.replaceChildren(equationContent(copy()[el.dataset.label])));
     document.querySelector('.board').setAttribute('aria-label',copy().balance);
     $('language').textContent=language==='ja'?'EN':'日本語';
@@ -2184,11 +2188,11 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
       button.title=stageTitle;
       const no=document.createElement('span'),short=document.createElement('span');
       no.className='stage-no';no.textContent=index===levels.length?'MIX':'STAGE '+(index===STAGE7?7:index+1);
-      short.className='stage-short';short.textContent=index===STAGE7?(language==='ja'?'分数の応用':'Fraction expressions'):(language==='ja'?['操作の基本','加減','乗除','両辺に文字','小数','分数','かっこ','ランダム']:['Basics','Add / subtract','Multiply / divide','Variables','Decimals','Fractions','Brackets','Random'])[index+1];
+      short.className='stage-short';short.textContent=index===STAGE7?(language==='ja'?'分数の応用':(document.documentElement.lang==='zh-CN'?'分数综合':'Fraction expressions')):(language==='ja'?['操作の基本','加減','乗除','両辺に文字','小数','分数','かっこ','ランダム']:[(document.documentElement.lang==='zh-CN'?'操作基础':'Basics'),(document.documentElement.lang==='zh-CN'?'加减':'Add / subtract'),(document.documentElement.lang==='zh-CN'?'乘除':'Multiply / divide'),(document.documentElement.lang==='zh-CN'?'未知数':'Variables'),(document.documentElement.lang==='zh-CN'?'小数':'Decimals'),(document.documentElement.lang==='zh-CN'?'分数':'Fractions'),(document.documentElement.lang==='zh-CN'?'括号':'Brackets'),(document.documentElement.lang==='zh-CN'?'随机':'Random')])[index+1];
       button.replaceChildren(no,short);
     }
-    $('stageAdvanced').setAttribute('aria-label',language==='ja'?'ステージ７ 分数の応用':'Stage 7 Fraction expressions');
-    $('stageAdvanced').querySelector('.stage-short').textContent=language==='ja'?'分数の応用':'Fraction expressions';
+    $('stageAdvanced').setAttribute('aria-label',language==='ja'?'ステージ７ 分数の応用':(document.documentElement.lang==='zh-CN'?'第 7 关 分数综合':'Stage 7 Fraction expressions'));
+    $('stageAdvanced').querySelector('.stage-short').textContent=language==='ja'?'分数の応用':(document.documentElement.lang==='zh-CN'?'分数综合':'Fraction expressions');
     render();
   }
   function quizPlan(state){
@@ -2215,22 +2219,22 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
     if(panel.hidden)return;
     const ja=language==='ja';
     if(guideState!==state||!guideOptions){guideState=state;guideStep=0;guideMessage='';guideOptions=quizPlan(state);}
-    if(!guideOptions){panel.textContent=ja?'式が大きくなりすぎました。1手戻してから再挑戦してください。':'The equation is too large. Undo a step and try again.';return;}
+    if(!guideOptions){panel.textContent=ja?'式が大きくなりすぎました。1手戻してから再挑戦してください。':(document.documentElement.lang==='zh-CN'?'方程超出显示范围。撤销一步再试。':'The equation is too large. Undo a step and try again.');return;}
     const {op,n,correct,operations,results}=guideOptions;
     const p=document.createElement('p');p.className='guide-kicker';p.textContent=(ja?'STEP ':'STEP ')+(guideStep+1)+' / 2';
     const title=document.createElement('h2');
-    const target={multiply:ja?'分母（または小数の桁）をそろえるために、両辺に何をかける？':'Which multiplication clears the current common denominator?',remove:ja?'右辺の文字の項を0にする操作は？':'Which operation cancels the variable on the right?',addVariable:ja?'右辺の文字の項を0にする操作は？':'Which operation cancels the variable on the right?',subtract:ja?'左辺の定数項を0にする操作は？':'Which operation cancels the constant on the left?',add:ja?'左辺の定数項を0にする操作は？':'Which operation cancels the constant on the left?',divide:ja?'x の係数を1にする操作は？':'Which operation makes the coefficient of x equal to one?'};
-    title.textContent=guideStep===0?target[op]:(ja?'計算すると、どの式になる？':'Which equation results from this operation?');
+    const target={multiply:ja?'分母（または小数の桁）をそろえるために、両辺に何をかける？':(document.documentElement.lang==='zh-CN'?'乘以几可以消去公分母？':'Which multiplication clears the current common denominator?'),remove:ja?'右辺の文字の項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去右边含未知数的项？':'Which operation cancels the variable on the right?'),addVariable:ja?'右辺の文字の項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去右边含未知数的项？':'Which operation cancels the variable on the right?'),subtract:ja?'左辺の定数項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的常数项？':'Which operation cancels the constant on the left?'),add:ja?'左辺の定数項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的常数项？':'Which operation cancels the constant on the left?'),divide:ja?'x の係数を1にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样使 x 的系数为 1？':'Which operation makes the coefficient of x equal to one?')};
+    title.textContent=guideStep===0?target[op]:(ja?'計算すると、どの式になる？':(document.documentElement.lang==='zh-CN'?'运算后得到哪个方程？':'Which equation results from this operation?'));
     const expr=document.createElement('div');expr.className='guide-current';expr.append(equationContent(guideStep===0?equation(state):sameOperation(state,op,n,true)));
     const choices=document.createElement('div');choices.className='guide-choices';
-    const msg=document.createElement('p');msg.className='guide-message';msg.setAttribute('role','status');msg.textContent=guideMessage?(ja?'もう一度、両辺の操作を確かめよう。':'Check the operation on both sides again.'):'';
+    const msg=document.createElement('p');msg.className='guide-message';msg.setAttribute('role','status');msg.textContent=guideMessage?(ja?'もう一度、両辺の操作を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查等式两边的运算。':'Check the operation on both sides again.')):'';
     const list=guideStep===0?operations:results;
     for(const item of list){
       const b=document.createElement('button');b.type='button';
       b.append(equationContent(guideStep===0?cardLabel(...item):equation(item)));
       b.onclick=()=>{
         const ok=guideStep===0?item[0]===op&&item[1]===n:item===correct;
-        if(!ok){hadError=true;guideMessage='wrong';msg.textContent=ja?'もう一度、両辺の操作を確かめよう。':'Check the operation on both sides again.';b.dataset.wrong='true';return;}
+        if(!ok){hadError=true;guideMessage='wrong';msg.textContent=ja?'もう一度、両辺の操作を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查等式两边的运算。':'Check the operation on both sides again.');b.dataset.wrong='true';return;}
         guideMessage='';
         if(guideStep===0){guideStep=1;renderGuidedQuiz(state,false,null);panel.querySelector('button')?.focus({preventScroll:true});}
         else{guideState=null;perform(op,n);if(!solved(current()))panel.querySelector('button')?.focus({preventScroll:true});}
@@ -2507,6 +2511,7 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
     start();
     focusOperation();
   };
+  $('languageZh').onclick=()=>{language='zh';translate();document.dispatchEvent(new Event('balance-language'));};
   $('language').onclick=()=>{language=language==='ja'?'en':'ja';translate();};
   function updateClock(){
     if(!challengeRun?.active)return;
@@ -2568,7 +2573,7 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
     if(item.graduation)return progress.stages.slice(0,levels.length).map(record=>stageTitleFor(record.best.stage)+' · '+w[record.best.grade]);
     if(Object.hasOwn(item,'challenge'))return [w.challengeResult(item.challenge),w.bestScore(progress.challengeBest)];
     const lines=[stageTitleFor(item.stage),w.completion(item.total),w.attempts(item.attempt)];
-    if(item.stage===STAGE7)lines.splice(2,0,(language==='ja'?'初回で正解 ':'Correct on first try: ')+item.correct+'/'+item.total+' ('+item.accuracy+'%)');
+    if(item.stage===STAGE7)lines.splice(2,0,(language==='ja'?'初回で正解 ':(document.documentElement.lang==='zh-CN'?'首次答对 ':'Correct on first try: '))+item.correct+'/'+item.total+' ('+item.accuracy+'%)');
     else if(levels[item.stage]?.some(groupFor))lines.splice(2,0,w.score(item.correct,item.total,item.accuracy));
     return lines;
   }
@@ -2670,7 +2675,7 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
  const byId=id=>document.getElementById(id),menu=byId('teacherMenu'),teacher=balanceSession.teacher;
  const ja=()=>document.documentElement.lang==='ja';
  function paint(){
-  const labels=ja()?['先生モード','授業中 ▾','授業用の記録はこのタブだけで使い、再読み込みで消えます。','別タブで授業を開始','授業を最初から','授業を終了']:['Teacher mode','Teaching ▾','Class records stay in this tab and disappear on reload.','Start class in a new tab','Restart class','End class'];
+  const labels=ja()?['先生モード','授業中 ▾','授業用の記録はこのタブだけで使い、再読み込みで消えます。','別タブで授業を開始','授業を最初から','授業を終了']:[(document.documentElement.lang==='zh-CN'?'教师模式':'Teacher mode'),(document.documentElement.lang==='zh-CN'?'授课中 ▾':'Teaching ▾'),(document.documentElement.lang==='zh-CN'?'课堂记录仅在此标签页有效，刷新后会清除。':'Class records stay in this tab and disappear on reload.'),(document.documentElement.lang==='zh-CN'?'在新标签页开始授课':'Start class in a new tab'),(document.documentElement.lang==='zh-CN'?'重新开始授课':'Restart class'),(document.documentElement.lang==='zh-CN'?'结束授课':'End class')];
   byId('teacherBadge').textContent=labels[teacher?1:0];
   ['teacherInfo','teacherStart','teacherReset','teacherEnd'].forEach((id,i)=>byId(id).textContent=labels[i+2]);
  }
@@ -2678,9 +2683,9 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
  byId('teacherStart').hidden=teacher;
  byId('teacherReset').hidden=byId('teacherEnd').hidden=!teacher;
  byId('teacherStart').onclick=()=>{menu.open=false};
- byId('teacherReset').onclick=()=>{if(teacher&&confirm(ja()?'授業用の記録を消して最初から始めますか？':'Clear class records and restart?'))location.reload()};
+ byId('teacherReset').onclick=()=>{if(teacher&&confirm(ja()?'授業用の記録を消して最初から始めますか？':(document.documentElement.lang==='zh-CN'?'清除课堂记录并重新开始吗？':'Clear class records and restart?')))location.reload()};
  byId('teacherEnd').onclick=()=>{
-  if(!teacher||!confirm(ja()?'授業用の記録を消して終了しますか？':'Discard class records and end class?'))return;
+  if(!teacher||!confirm(ja()?'授業用の記録を消して終了しますか？':(document.documentElement.lang==='zh-CN'?'清除课堂记录并结束授课吗？':'Discard class records and end class?')))return;
   window.close();
   const url=new URL(location.href);url.searchParams.delete('teacher');location.replace(url.href);
  };
