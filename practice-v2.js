@@ -378,9 +378,27 @@ save.onclick=()=>{
  session.forEach((v,i)=>{ctx.fillText(t.topic[i],60,310+i*78,680);ctx.fillText(v.n?v.c+'/'+v.n+'   '+pct(v.n,v.c):t.none,760,310+i*78,365);});ctx.font='22px system-ui,sans-serif';ctx.fillText(t.privacy,60,865,1080);
  canvas.toBlob(blob=>{if(!blob){feedback.textContent=t.saveError;return;}const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='balance-lab-practice-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);},'image/png');
 };
-let active=false,theme=balanceSession.teacher?'simple':'fun';
-try{if(balanceSession.storage.getItem('balance-rescue-theme-v2')==='simple')theme='simple';}catch{}
-function updateTheme(){document.body.dataset.br2Theme=theme;themeBtn.textContent=theme==='fun'?'FUN':'SIMPLE';themeBtn.setAttribute('aria-label',lang()==='ja'?'表示テーマ '+themeBtn.textContent+'（切り替え）':'Display theme '+themeBtn.textContent+' (toggle)');themeBtn.setAttribute('aria-pressed',String(theme==='fun'));}
+let active=false,theme='simple',appearance='light';
+const appearanceKey='balance-rescue-appearance-v1';
+try{if(balanceSession.storage.getItem('balance-rescue-theme-v2')==='fun')theme='fun';}catch{}
+try{if(balanceSession.storage.getItem(appearanceKey)==='dark')appearance='dark';}catch{}
+const appearanceBtn=el('button');appearanceBtn.type='button';appearanceBtn.id='bl-appearance';
+utilities.prepend(appearanceBtn);
+function updateTheme(){
+ document.body.dataset.br2Theme=theme;
+ document.documentElement.dataset.appearance=appearance;
+ const ja=lang()==='ja';
+ for(const [btn,value,label,pressed] of [[themeBtn,theme,ja?'演出':'Feedback',theme==='fun'],[appearanceBtn,appearance,ja?'外観':'Appearance',appearance==='dark']]){
+  btn.textContent=value.toUpperCase();
+  btn.setAttribute('aria-label',label+' '+btn.textContent+(ja?'（切り替え）':' (toggle)'));
+  btn.setAttribute('aria-pressed',String(pressed));
+ }
+}
+appearanceBtn.onclick=()=>{
+ appearance=appearance==='dark'?'light':'dark';
+ try{balanceSession.storage.setItem(appearanceKey,appearance);}catch{}
+ updateTheme();
+};
 themeBtn.onclick=()=>{theme=theme==='fun'?'simple':'fun';try{balanceSession.storage.setItem('balance-rescue-theme-v2',theme);}catch{}updateTheme();};
 function toggle(nextMode){
  if(nextMode&&($('dropMode').disabled||$('quizMode').disabled))return;
