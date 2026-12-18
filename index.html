@@ -1540,7 +1540,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     return (language==='ja'?{add:'両辺に '+value+' をたした。',subtract:'両辺から '+value+' をひいた。',addVariable:'両辺に '+value+' をたした。',remove:'両辺から '+value+' をひいた。',multiply:'両辺に '+value+' をかけた。',divide:'両辺を '+value+' で割った。'}:{add:'Added '+value+' to both sides.',subtract:'Subtracted '+value+' from both sides.',addVariable:'Added '+value+' to both sides.',remove:'Subtracted '+value+' from both sides.',multiply:'Multiplied both sides by '+value+'.',divide:'Divided both sides by '+value+'.'})[op];
   }
   const copy = () => words[language];
-  const stageTitleFor=i=>i===STAGE7?(language==='ja'?'7 · 分数の応用':'7 · Fraction expressions'):i===levels.length?(language==='ja'?'ランダム・全分野':(document.documentElement.lang==='zh-CN'?'随机 · 全部题型':'Random · All topics')):i===-1?copy().practice:copy().stages[i];
+  const stageTitleFor=i=>i===STAGE7?(language==='ja'?'7 · 分数の応用':language==='zh'?'7 · 分数综合':'7 · Fraction expressions'):i===levels.length?(language==='ja'?'ランダム・全分野':(document.documentElement.lang==='zh-CN'?'随机 · 全部题型':'Random · All topics')):i===-1?copy().practice:copy().stages[i];
   const questionTopic=()=>history[0]?.state?.stage7?STAGE7:stage===levels.length?levels.findIndex(pool=>pool.includes(history[0]?.state)):stage;
   const current = () => history.at(-1).state;
   const solved = state => !state.stage7&&form(state)===3;
