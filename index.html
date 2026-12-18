@@ -778,7 +778,7 @@ function makeFractionInput(raw,part,disabled,language,onSelect){
   for(let i=0;i<2;i++){
     if(i===1){const bar=document.createElement('span');bar.className='fraction-bar';bar.setAttribute('aria-hidden','true');fraction.append(bar);}
     const cell=document.createElement('span');cell.className='fraction-cell';cell.dataset.active=String(!disabled&&part===i);cell.dataset.disabled=String(disabled);cell.dataset.part=String(i);
-    const label=language==='ja'?(i===0?'分子':'分母'):(i===0?'NUM':'DEN');
+    const label=language!=='en'?(i===0?'分子':'分母'):(i===0?'NUM':'DEN');
     const name=document.createElement('span');name.className='fraction-label';name.textContent=label;
     const digit=document.createElement('span');digit.className='fraction-digit';digit.textContent=values[i]?.replace(/-/g,'−')||'□';
     cell.append(name,digit);
@@ -1835,7 +1835,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     const bestMoves=best.get(key());$('moveCount').textContent=done&&bestMoves?copy().personalBest(played,bestMoves):copy().moves(played,bestMoves);
     if(!active||done)return;
     const ja=language==='ja';
-    const rows=ja?[['add','両辺に','をたす'],['subtract','両辺から','をひく'],['multiply','両辺に','をかける'],['divide','両辺を','で割る']]:[['add',(document.documentElement.lang==='zh-CN'?'加':'Add'),'to both sides'],['subtract',(document.documentElement.lang==='zh-CN'?'减':'Subtract'),'from both sides'],['multiply',(document.documentElement.lang==='zh-CN'?'两边同时乘以':'Multiply both sides by'),''],['divide',(document.documentElement.lang==='zh-CN'?'两边同时除以':'Divide both sides by'),'']];
+    const rows=language==='zh'?[['add','两边同时加上',''],['subtract','两边同时减去',''],['multiply','两边同时乘以',''],['divide','两边同时除以','']]:ja?[['add','両辺に','をたす'],['subtract','両辺から','をひく'],['multiply','両辺に','をかける'],['divide','両辺を','で割る']]:[['add',(document.documentElement.lang==='zh-CN'?'加':'Add'),'to both sides'],['subtract',(document.documentElement.lang==='zh-CN'?'减':'Subtract'),'from both sides'],['multiply',(document.documentElement.lang==='zh-CN'?'两边同时乘以':'Multiply both sides by'),''],['divide',(document.documentElement.lang==='zh-CN'?'两边同时除以':'Divide both sides by'),'']];
     $('cards').replaceChildren(...rows.map(([op,before,after])=>{
       const b=document.createElement('button');b.type='button';b.dataset.op=op;
       const prefix=document.createElement('span'),blank=document.createElement('span'),suffix=document.createElement('span'),symbol=document.createElement('span');
@@ -1998,7 +1998,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
         const before=expanded||(operation&&sameOperation(history[i-1].state,operation,amount));
         expression.append(equationContent((before?before+' → ':'')+equation(state)));
       }
-      const label=operation==='stage7'?stage7ActionText(stage7Action,amount):operation==='open'?w.opened:operation?explainOperation(operation,amount)+(operation!=='swap'&&groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':' Expanded brackets and simplified.'):''):w.initial;
+      const label=operation==='stage7'?stage7ActionText(stage7Action,amount):operation==='open'?w.opened:operation?explainOperation(operation,amount)+(operation!=='swap'&&groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':(language==='zh'?' 已去括号并化简。':' Expanded brackets and simplified.')):''):w.initial;
       li.append(expression,' · ',equationContent(label||w.initial));return li;
     }));
     if(combining){for(const text of combining.log){const li=document.createElement('li');li.append(equationContent(text));$('history').append(li);}}
@@ -2139,7 +2139,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     const [pa,pb,pc,pd,originalScale=1]=history[0].state;
     const latest=history.at(-1);
     const signError=group&&(feedback==='signX'||feedback==='signNumber');
-    const feedbackText=signError?w[feedback](signProduct(group,feedback)):done?w.success(number(d,scale,true),verifyValue(pa,pb,d,scale,originalScale),verifyValue(pc,pd,d,scale,originalScale)):feedback==='hint'?hint(state):feedback==='step'?(history.at(-1).operation==='stage7'?w.familiar:history.at(-1).operation==='open'?w.opened:explainOperation(history.at(-1).operation,history.at(-1).amount)+(language==='ja'?' 等式は成り立っています。':' The equation remains equivalent.')):w[feedback];
+    const feedbackText=signError?w[feedback](signProduct(group,feedback)):done?w.success(number(d,scale,true),verifyValue(pa,pb,d,scale,originalScale),verifyValue(pc,pd,d,scale,originalScale)):feedback==='hint'?hint(state):feedback==='step'?(history.at(-1).operation==='stage7'?w.familiar:history.at(-1).operation==='open'?w.opened:explainOperation(history.at(-1).operation,history.at(-1).amount)+(language==='ja'?' 等式は成り立っています。':(language==='zh'?' 方程仍然同解。':' The equation remains equivalent.'))):w[feedback];
     $('feedback').replaceChildren(equationContent(combining&&feedback!=='hint'?(feedback==='combineError'?(language==='ja'?'もう一度，符号と計算を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查符号和计算。':'Check the signs and calculation again.')):(language==='ja'?'展開できたね。同じ種類の項をまとめよう。':(document.documentElement.lang==='zh-CN'?'已去括号，请合并同类项。':'Expansion complete. Combine like terms.'))):feedbackText));
     const applied=latest.operation&&latest.operation!=='open'&&latest.operation!=='stage7'
       ?(latest.operation==='swap'?equation(history.at(-2).state)+' → '+equation(state):sameOperation(history.at(-2).state,latest.operation,latest.amount)):'';
@@ -2588,7 +2588,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     $('graduation').hidden=earned!==levels.length||Boolean(item?.graduation);
     $('clearRecords').hidden=!progress.stages.some(Boolean)&&!progress.challengeBest;
     $('recordTitle').textContent=item?awardTitle(item):w.records;
-    $('recordSummary').textContent=item?'':earned||progress.stages[STAGE7]?.best||progress.stages[levels.length]?.best||progress.challengeBest?w.stageProgress(earned,levels.length)+(progress.stages[STAGE7]?.best?(language==='ja'?' · ステージ7 修了':' · Stage 7 complete'):'')+' · '+w.bestScore(progress.challengeBest):w.noRecords;
+    $('recordSummary').textContent=item?'':earned||progress.stages[STAGE7]?.best||progress.stages[levels.length]?.best||progress.challengeBest?w.stageProgress(earned,levels.length)+(progress.stages[STAGE7]?.best?(language==='ja'?' · ステージ7 修了':(language==='zh'?' · 第 7 关已完成':' · Stage 7 complete')):'')+' · '+w.bestScore(progress.challengeBest):w.noRecords;
     const entries=item?awardLines(item).map(text=>({text})):progress.stages.filter(record=>record?.best).map(({best,attempts})=>({
       text:stageTitleFor(best.stage)+' · '+w.attempts(attempts),result:best
     }));
