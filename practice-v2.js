@@ -37,6 +37,14 @@ function formula(str){
  }
  math.append(row);return math;
 }
+// Wrap only at the equality, without breaking a numerator or a signed term.
+function stepFormula(expr){
+ const row=el('div',undefined,'br2-step-equation');
+ const pair=expr.split(' = ');
+ if(pair.length===2)row.append(formula(pair[0]),formula('= '+pair[1]));
+ else row.append(formula(expr));
+ return row;
+}
 const labels={zh:{learn:'学习',practice:'随机练习',simple:'SIMPLE',fun:'FUN',unit:'一元一次方程',select:'题型',all:'全部题型',topic:['基础加减','基础乘除','两边都有未知数','小数','分数','括号','分数综合'],intro:'不借助天平，独立解方程。',question:'解下列方程。',answer:'输入解',check:'核对答案',next:'下一题',reveal:'查看解答',invalid:'请输入整数、小数或分母不为零的分数。',correct:'答对了！',incorrect:'请检查方程，再试一次。',shown:'已显示解答。',result:'练习结果',total:'已答题数',right:'答对题数',accuracy:'正确率',combo:'连对',best:'最高连对',none:'尚未作答',save:'保存成绩 PNG',clear:'重置本次练习',confirm:'确定重置本次练习成绩吗？',lifetime:'本机累计',privacy:'成绩保存在本设备上。不会发送个人信息，也不使用机器学习。',steps:['去括号。','两边同时乘以同一个非零数，去分母或化去小数。','两边同时减去右边含未知数的项。','两边同时减去左边的常数项。','两边同时除以 x 的系数。'],verify:'代入原方程检验。',saveError:'图片保存失败。',inputHelp:'例如 −3、1/2、0.5。等值分数也可以。',skip:'查看解答计为答错。',learnModes:'选择学习方式'},ja:{
  learn:'学習',practice:'ランダム演習',simple:'SIMPLE',fun:'FUN',unit:'１次方程式',select:'出題範囲',all:'全範囲',topic:['基本（加減）','基本（乗除・分数解）','両辺に文字','小数','分数','かっこのある式','分数の応用'],
  intro:'てんびんで学んだ解き方を、式だけで練習しよう。',question:'次の方程式を解きなさい。',answer:'解を入力',check:'答え合わせ',next:'次の問題',reveal:'解答・解説を見る',invalid:'整数・小数・分数で入力してください。分母を0にすることはできません。',
@@ -339,7 +347,7 @@ function renderQuestion(){
  updateAnswerPreview();check.hidden=true;reveal.hidden=answered||closed;nextBtn.hidden=!answered||closed;explanation.hidden=!answered;finish.hidden=closed;again.hidden=!closed;select.disabled=closed;feedback.textContent=outcome?w()[outcome]:'';
  feedback.dataset.outcome=outcome;
  inputRow.dataset.outcome=outcome;inputRow.classList.toggle('answered',answered);
- if(answered){explanation.replaceChildren();for(const [i,expr,operation] of solutions(question)){const item=el('div',undefined,'br2-step');item.append(el('p',w().steps[i]));if(operation)item.append(formula(operation));item.append(formula(expr));explanation.append(item);}const [n,d]=question.solution;const left=fmt(question.a*n+question.b*d,question.s*d),right=fmt(question.c*n+question.d*d,question.s*d);explanation.append(el('p',w().verify),formula(left+' = '+right));}
+ if(answered){explanation.replaceChildren();for(const [i,expr,operation] of solutions(question)){const item=el('div',undefined,'br2-step');item.append(el('p',w().steps[i]));if(operation)item.append(stepFormula(operation));item.append(stepFormula(expr));explanation.append(item);}const [n,d]=question.solution;const left=fmt(question.a*n+question.b*d,question.s*d),right=fmt(question.c*n+question.d*d,question.s*d);explanation.append(el('p',w().verify),stepFormula(left+' = '+right));}
  else explanation.replaceChildren();
  renderAdvanced();renderStats();
 }
