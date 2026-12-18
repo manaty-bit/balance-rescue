@@ -2746,7 +2746,7 @@ g.save();g.shadowColor=(isGold?'#41250044':'#1c2a3b44');g.shadowBlur=18;g.shadow
 circ(1200,225,151,foil);circ(1200,225,143,(isGold?'#976222':'#5e6c7d'),3);circ(1200,225,126,N);circ(1200,225,116,(isGold?'#e5bf73':'#b5c3d4'),2)
 for(let i=0;i<80;i++)circ(1200+134*Math.sin(i*T/80),225+134*Math.cos(i*T/80),2.5,(isGold?'#986521':'#5f6d7e'))
 if(!r.tier)star(1200,170,27,foil);else if(isGold)star(1200,170,34,foil,5,.46);else path([[1200,138],[1230,170],[1200,202],[1170,170]],foil);for(let d of [-1,1])star(1200+d*58,185,12,foil)
-txt(!r.tier?'LAB':isGold?'GOLD':'SILVER',1200,254,54,(isGold?'#ffe1a0':'#d6e4f5'),E,2,700,199);txt(grade(r),1200,302,33,(isGold?'#ffdd95':'#d2e0f1'),S,0,700,150)
+txt(!r.tier?'LAB':isGold?'GOLD':'SILVER',1200,254,54,(isGold?'#ffe1a0':'#d6e4f5'),E,2,700,199);txt(details.shortGrade,1200,302,33,(isGold?'#ffdd95':'#d2e0f1'),S,0,700,150)
 txt(heading(id),1200,555,english?82:128,N,english?E:S,english?1:32,700,1300)
 txt(english?app+'   ·   '+details.scope:'CERTIFICATE OF ACHIEVEMENT',1200,641,38,G,E,7,700,1020)
 for(let d of [-1,1]){g.save();g.translate(1200,0);g.scale(d,1)
@@ -2824,12 +2824,12 @@ star(1200,880,19,G)
      const tier=item.grade?.toUpperCase();
      paintCertificate(c,logo,{tier},name,{
       title:challenge?w.challenge:tr('認定証','Certificate of Achievement','成就证书'),
-      grade:tier?(tier==='GOLD'?'★ ':'◆ ')+w[item.grade]:all?tr('総合','ALL','综合'):'60 s',
+      shortGrade:tier?(tier==='GOLD'?tr('★ 金','★','★ 金奖'):tr('◆ 銀','◆','◆ 银奖')):all?tr('総合','ALL','综合'):'60 s',
       scope:all?'COMPREHENSIVE':challenge?'CHALLENGE':'TOPIC',
       subject:all?w.graduation:challenge?w.unit:lines[0],
       lines:all||challenge?lines:lines.slice(1),
       stamp:stamp||tr('記録日時なし','Date unavailable','无记录时间'),
-      footer:all?tr('各単元の自己ベストのうち最新の記録日時','Most recent date among these personal bests','以上各单元最佳成绩中的最新记录时间'):w.unit,
+      footer:tier?(tier==='GOLD'?'★ ':'◆ ')+w[item.grade]:all?tr('各単元の自己ベストのうち最新の記録日時','Most recent date among these personal bests','以上各单元最佳成绩中的最新记录时间'):w.unit,
       note:tr('この端末の学習記録に基づく記録です。','Based on learning records on this device.','依据本设备的学习记录生成。')
      });
      const link=document.createElement('a');
