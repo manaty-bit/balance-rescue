@@ -45,6 +45,10 @@ try{
   await press('C');
   console.log('Balance signed input and fraction layout PASS',width,height);
  }
+ await mobile.locator('#languageZh').click();
+ await press('4');await press('/');await press('0');
+ assert.match(await mobile.locator('#dropPreview').textContent(),/分母不能为零/);
+ assert.equal(await mobile.locator('#drop').isDisabled(),true);
  assert.deepEqual(mobileErrors,[]);await mobile.close();
  const classroom=await browser.newContext({viewport:{width:390,height:844}});
  const normal=await classroom.newPage();
