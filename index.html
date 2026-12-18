@@ -1030,6 +1030,15 @@ html[data-appearance=dark] body :is(.stage7-task .guide-message,.guide-message,.
 html[data-appearance=dark] body :is(.shape-status,.shape-arrow,.br2-step p,.br2-kicker,.br2-muted,footer,footer a,.br2-stats summary){color:#b9d9e7}
 html[data-appearance=dark] body :is(.stage7-task,.br2-advanced-guide,#guidedQuiz) button[data-wrong=true]{background:#5b2a34;color:#ffe1de;border-color:#e6989c}
 html[data-appearance=dark] body .br2-answer-preview{color:#f2f5fa}
+/* Native WebKit selects can otherwise retain a light face with dark-mode text. */
+html[data-appearance=dark] body select{
+  color-scheme:dark;-webkit-appearance:none;appearance:none;
+  background-color:#304155!important;color:#f4f8ff!important;border-color:#788da3!important;
+  background-image:linear-gradient(45deg,transparent 50%,#f4f8ff 50%),linear-gradient(135deg,#f4f8ff 50%,transparent 50%);
+  background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;
+  background-size:5px 5px;background-repeat:no-repeat;padding-right:26px
+}
+html[data-appearance=dark] body select option{background:#304155;color:#f4f8ff}
 html[data-appearance=dark] body .stage-buttons button[aria-current=step],html[data-appearance=dark] body #stageAdvanced[aria-current]{background:#275c92;color:#fff;border-color:#96c4ee}
 html[data-appearance=dark] body .br2-practice-board .br2-topic{background:#304155;color:#f2f5fa}
 html[data-appearance=dark] body[data-br2-theme] .br2-feedback:not(:empty){background:#254b43;color:#e0fbf0}
