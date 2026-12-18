@@ -51,8 +51,8 @@ let practice=ManatyPracticeV1.createSession(),practiceId=0,legacyChecked=false;
 const elapsed=ManatyPracticeV1.createVisibleTimer(()=>performance.now(),ms=>practice.addVisibleTime(ms),false);
 const updateTimer=()=>elapsed.setRunning(active&&!document.hidden&&!practice.snapshot().closed);
 document.addEventListener('visibilitychange',updateTimer);
-try{const data=JSON.parse(localStorage.getItem(storage));if(Array.isArray(data)&&[6,7].includes(data.length)&&data.every(v=>Number.isSafeInteger(v.n)&&Number.isSafeInteger(v.c)&&v.n>=v.c&&v.c>=0))cumulative=data.concat(empty().slice(data.length));}catch{}
-function persist(){try{localStorage.setItem(storage,JSON.stringify(cumulative));}catch{}}
+try{const data=JSON.parse(balanceSession.storage.getItem(storage));if(Array.isArray(data)&&[6,7].includes(data.length)&&data.every(v=>Number.isSafeInteger(v.n)&&Number.isSafeInteger(v.c)&&v.n>=v.c&&v.c>=0))cumulative=data.concat(empty().slice(data.length));}catch{}
+function persist(){try{balanceSession.storage.setItem(storage,JSON.stringify(cumulative));}catch{}}
 const bank=[],displayKeys=new Set();
 function add(t,a,b,c,d,s=1,style='fraction',group=null){
  if(a===c)return;
@@ -190,10 +190,10 @@ for(let level=1;level<=5;level++){
 }
 const recentStorage='balance-lab-practice-recent-v2';
 let recent=[];
-try{const data=JSON.parse(localStorage.getItem(recentStorage));if(Array.isArray(data))recent=data.filter(x=>typeof x==='string').slice(-96);}catch{}
+try{const data=JSON.parse(balanceSession.storage.getItem(recentStorage));if(Array.isArray(data))recent=data.filter(x=>typeof x==='string').slice(-96);}catch{}
 function remember(q){
  recent=recent.filter(k=>k!==q.key).concat(q.key).slice(-96);
- try{localStorage.setItem(recentStorage,JSON.stringify(recent));}catch{}
+ try{balanceSession.storage.setItem(recentStorage,JSON.stringify(recent));}catch{}
 }
 function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function refill(){
@@ -378,10 +378,10 @@ save.onclick=()=>{
  session.forEach((v,i)=>{ctx.fillText(t.topic[i],60,310+i*78,680);ctx.fillText(v.n?v.c+'/'+v.n+'   '+pct(v.n,v.c):t.none,760,310+i*78,365);});ctx.font='22px system-ui,sans-serif';ctx.fillText(t.privacy,60,865,1080);
  canvas.toBlob(blob=>{if(!blob){feedback.textContent=t.saveError;return;}const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='balance-lab-practice-'+Date.now()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);},'image/png');
 };
-let active=false,theme='fun';
-try{if(localStorage.getItem('balance-rescue-theme-v2')==='simple')theme='simple';}catch{}
+let active=false,theme=balanceSession.teacher?'simple':'fun';
+try{if(balanceSession.storage.getItem('balance-rescue-theme-v2')==='simple')theme='simple';}catch{}
 function updateTheme(){document.body.dataset.br2Theme=theme;themeBtn.textContent=theme==='fun'?'FUN':'SIMPLE';themeBtn.setAttribute('aria-label',lang()==='ja'?'表示テーマ '+themeBtn.textContent+'（切り替え）':'Display theme '+themeBtn.textContent+' (toggle)');themeBtn.setAttribute('aria-pressed',String(theme==='fun'));}
-themeBtn.onclick=()=>{theme=theme==='fun'?'simple':'fun';try{localStorage.setItem('balance-rescue-theme-v2',theme);}catch{}updateTheme();};
+themeBtn.onclick=()=>{theme=theme==='fun'?'simple':'fun';try{balanceSession.storage.setItem('balance-rescue-theme-v2',theme);}catch{}updateTheme();};
 function toggle(nextMode){
  if(nextMode&&($('dropMode').disabled||$('quizMode').disabled))return;
  active=nextMode;document.body.classList.toggle('br2-practice',active);panel.hidden=!active;
