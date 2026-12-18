@@ -979,6 +979,37 @@ html[data-appearance=light] body .board .pan-label{color:#173d30}
 body[data-br2-theme=fun] .board[data-cleared=true]{box-shadow:0 0 0 3px #d9a231}
 body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
 @media(max-width:520px){body>header .bl-utilities{gap:3px;margin-left:auto}body>header .bl-utilities button{padding-inline:5px;min-height:38px}body>header{row-gap:4px}}
+</style><style>
+/* Keep the two pans aligned while fractional weights take their natural height. */
+.board .pan-row{gap:clamp(3px,1.6cqw,6px);flex-wrap:wrap}
+.board .pan-row .token:not(.group-token){width:clamp(25px,21cqw,54px);height:auto;min-height:clamp(31px,21cqw,54px);font-size:clamp(1.08rem,6cqw,1.55rem);padding:3px 2px;box-sizing:border-box;flex:0 0 auto}
+.board .pan-row .token[data-bundle]{width:auto;max-width:100%;padding-inline:5px}
+.board .pan-row .token:has(mfrac){min-height:3em;height:auto;padding-block:6px}
+.board .pan-row .token-value{line-height:1.2;font-variant-numeric:tabular-nums}
+.board .token-value math:has(mfrac),#equation math:has(mfrac){math-style:normal;vertical-align:middle}
+#cards .free-blank{min-width:0;max-width:100%;font-variant-numeric:tabular-nums;box-sizing:border-box}
+#cards .free-blank .fraction-editor{min-width:0;flex:1 1 auto;grid-template-columns:minmax(0,1fr)}
+#cards .fraction-cell{min-width:0;box-sizing:border-box}
+#cards .fraction-digit{min-width:0;max-width:100%}
+#cards .free-blank .fraction-x{flex:none}
+#cards button[data-op][data-wide=true]{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) minmax(48%,1fr);grid-template-areas:"symbol prefix blank" "symbol suffix blank";align-items:center}
+#cards button[data-wide=true]>.free-symbol{grid-area:symbol}
+#cards button[data-wide=true]>span:nth-child(2){grid-area:prefix}
+#cards button[data-wide=true]>.free-blank{grid-area:blank}
+#cards button[data-wide=true]>span:last-child{grid-area:suffix}
+#cards button[data-wide=true] .fraction-cell{min-height:40px;grid-template-columns:auto minmax(0,1fr);padding-inline:4px}
+#cards button[data-wide=true] .fraction-label{font-size:.68rem}
+#cards button[data-wide=true] .fraction-digit{font-size:1.2rem}
+#cards button[data-wide=true] .free-blank:has(.fraction-editor){min-height:94px}
+#cards button[data-op]{overflow-wrap:anywhere}
+#freeKeys button,.br2-keypad button{min-height:44px}
+@media(max-width:760px){
+ #cards button[data-op]:not([data-wide=true]){grid-template-columns:auto minmax(0,1fr) minmax(43px,40%);padding-inline:3px;gap:3px}
+ #cards .free-blank{line-height:1.25;font-size:1.13rem}
+ #cards button[data-wide=true]{min-height:52px}
+ body>header .bl-utilities{flex-wrap:wrap;max-width:100%}
+}
+@media(max-height:500px){body .board{position:relative;top:auto}}
 </style></head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a><span class="brand-mark" aria-hidden="true">±</span>MANATY LAB</span><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details><button id="languageZh" type="button" lang="zh-CN">中文</button><button id="language" type="button" lang="en">EN</button></header>
@@ -1809,6 +1840,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     for(const b of $('cards').querySelectorAll('button')){
       const active=b.dataset.op===freeOp;b.setAttribute('aria-pressed',String(active));b.disabled=dropping;
       const blank=b.querySelector('.free-blank');
+      b.dataset.wide=String(active&&(freeRaw.includes('/')||freeLabel().length>2));
       if(active&&freeRaw.includes('/')){
         blank.replaceChildren(makeFractionInput(freeRaw,freePart,dropping,language,part=>{freePart=part;updateDropSelection();}));
         if(freeVariable){const letter=document.createElement('i');letter.className='fraction-x';letter.textContent='x';blank.append(letter);}
