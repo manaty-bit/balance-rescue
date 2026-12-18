@@ -80,6 +80,16 @@ try{
  await audit.evaluate(()=>document.fonts.ready);
  const {mkdir}=await import('node:fs/promises');
  await mkdir('qa-screens',{recursive:true});
+ async function contrast(selector){
+  const value=await audit.locator(selector).first().evaluate(e=>{
+   const cs=getComputedStyle(e),color=cs.color;
+   let p=e,background;
+   while(p){const c=getComputedStyle(p).backgroundColor;if(c!=='rgba(0, 0, 0, 0)'&&c!=='transparent'){background=c;break;}p=p.parentElement;}
+   function l(rgb){const vals=rgb.match(/[\d.]+/g).slice(0,3).map(x=>{x=Number(x)/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4});return vals[0]*.2126+vals[1]*.7152+vals[2]*.0722}
+   return (Math.max(l(color),l(background))+.05)/(Math.min(l(color),l(background))+.05);
+  });
+  assert.ok(value>=4.5,selector+' contrast '+value);
+ }
  let measured=0,scrollable=0,weights=0,failures=[];
  for(const [width,height] of [[320,568],[375,667],[390,844],[844,390],[768,1024],[1024,768],[1366,768],[1920,1080]]){
   await audit.setViewportSize({width,height});
@@ -125,6 +135,7 @@ try{
   await audit.goto(url+'?stage=7&mode=quiz&teacher=1');
   for(const appearance of ['light','dark']){
    if(await audit.locator('html').getAttribute('data-appearance')!==appearance)await audit.locator('#bl-appearance').click();
+   for(const selector of ['#stage7Task h2','#stage7Task p','#shapeStatus','body>footer','body>footer a'])await contrast(selector);
    await audit.screenshot({path:'qa-screens/stage7-'+width+'-'+appearance+'.png',fullPage:true});
   }
   await audit.locator('.br2-nav button').nth(1).click();
@@ -136,6 +147,8 @@ try{
    if(await audit.locator('html').getAttribute('data-appearance')!==appearance)await audit.locator('#bl-appearance').click();
    assert.ok(await audit.locator('.br2-explain').isVisible());
    assert.ok(await audit.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+   for(const selector of ['.br2-step p','.br2-kicker','.br2-input-panel .br2-muted','.br2-stats summary'])await contrast(selector);
+   assert.ok(await audit.locator('.br2-step-equation').count()>0);
    await audit.screenshot({path:'qa-screens/explanation-'+width+'-'+appearance+'.png',fullPage:true});
   }
  }
