@@ -1012,7 +1012,13 @@ body[data-br2-theme=simple] .board[data-cleared=true] .equation{animation:none}
 @media(max-height:500px){body .board{position:relative;top:auto}}
 </style><style>
 #equation[data-stage7],.stage7-task .guide-choices button,.stage7-task .stage7-group-list button,.br2-guide-history,.br2-advanced-guide button,.br2-step,.br2-equation{min-width:0;max-width:100%;overflow-x:auto}
-#equation[data-stage7],.br2-equation,.stage7-task .guide-choices button,.br2-advanced-guide button{text-align:safe center}
+/* Auto margins center short expressions and fall back to the start for long ones.
+   Preserve their natural MathML width so the entire expression can be scrolled. */
+#equation[data-stage7],.br2-equation,.stage7-task .guide-choices button:has(math),.br2-advanced-guide button:has(math){display:flex;align-items:center;justify-content:flex-start}
+#equation[data-stage7]>math,.br2-equation>math,.stage7-task .guide-choices button>math,.br2-advanced-guide button>math{margin-inline:auto;flex:none;max-width:none}
+.br2-step>math,.br2-guide-history>math{max-width:none;justify-self:start}
+#left .stage7-weight,#right .stage7-weight{overflow-x:auto;justify-content:flex-start}
+#left .stage7-weight>math,#right .stage7-weight>math{flex:none;margin-inline:auto;max-width:none!important}
 .stage7-task .guide-choices,.stage7-task .stage7-group-list,.br2-step,.br2-advanced-guide{grid-template-columns:minmax(0,1fr)}
 .br2-step math,.history-equation math{font-size:clamp(1.05rem,2vw,1.35rem)}
 @media(max-width:450px){.br2-equation:has(mfrac){font-size:1.28rem}.br2-step math{font-size:1.05rem}}
