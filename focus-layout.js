@@ -47,6 +47,32 @@
     html[data-appearance=dark] body.focus-compact .top-navigation .mode-tabs button:not([aria-pressed=true]){color:#eef4fb}
     html[data-appearance=dark] #focusClock{color:#eef4fb}
     html[data-appearance=dark] #challengeClock{color:#c3e6ff}
+    /* Let the pans grow with their contents. Keep full-size touch targets. */
+    @media(max-width:580px) and (orientation:portrait){
+      body[data-mode=drop]:has(#dropControls:not([hidden])) {
+        & #focusBar{margin-bottom:4px}
+        & .play-layout,& .workbench{gap:6px}
+        & .board{padding-block:4px}
+        & .board-top{margin-bottom:1px}
+        & #equation{margin-bottom:3px;padding-block:2px}
+        & .board .pans{margin-top:clamp(4px,calc(20svh - 128px),28px)}
+        & .pan-label{margin-bottom:0}
+        & .board .pan{min-height:clamp(43px,calc(25svh - 122px),83px);padding-block:2px}
+        & .scale{height:23px}
+        & .hangers{height:6px}
+        & .scale::before,& .scale::after{top:5px}
+        & .scale::after{border-width:0 12px 17px}
+        & .control-panel{padding:5px 9px 10px}
+        & #dropControls{gap:4px}
+        & #dropControls>div:first-child{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px}
+        & [data-label=chooseCard]{font-size:.8rem;line-height:1.3}
+        & #swapSides{grid-area:1/2;margin:0;padding:3px;line-height:1.25}
+        & #cards{grid-column:1/-1;margin:0;row-gap:4px}
+        & #cards button[data-op]{min-height:44px;padding-block:2px}
+        & #freeKeys{row-gap:4px}
+        & #drop{min-height:44px}
+      }
+    }
     @media(min-width:1100px){
       body.focus-compact main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "clock" "work";align-items:start;column-gap:10px}
       body.focus-compact main[data-dock-open]{grid-template-columns:232px minmax(0,1fr);grid-template-areas:"bar bar" "clock clock" "dock work"}
