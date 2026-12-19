@@ -5,6 +5,17 @@ import { resolve } from 'node:path';
 
 await import('./teacher-session.cjs');
 const browser=await chromium.launch({headless:true});
+const openNavigation=async page=>{
+ if(await page.locator('#focusMenu').getAttribute('aria-expanded')!=='true')await page.locator('#focusMenu').click();
+ assert.ok(await page.locator('#focusClose').isVisible());
+};
+const closeNavigation=async page=>{
+ if(await page.locator('#focusMenu').getAttribute('aria-expanded')==='true')await page.locator('#focusClose').click();
+};
+const selectNavigation=async(page,locator)=>{
+ await openNavigation(page);await locator.click();
+ if(!(await page.locator('dialog[open]:not(#focusDrawer)').count()))await closeNavigation(page);
+};
 const openSettings=async page=>{
  const root=page.locator('#appSettings');
  if(await root.getAttribute('open')===null)await page.locator('#appSettingsLabel').click();
@@ -25,6 +36,46 @@ const selectSetting=async(page,selector)=>{
  assert.ok(!(await page.locator('#appSettings .app-settings-menu').isVisible()));
 };
 try{
+ for(const [width,height] of [[320,568],[390,844],[844,390],[768,1024],[1024,768],[1366,768],[1920,1080]]){
+  const focus=await browser.newPage({viewport:{width,height}}), errs=[];
+  focus.on('pageerror',e=>errs.push(e.message));
+  await focus.goto(pathToFileURL(resolve('index.html')).href+'?stage=1');
+  const menu=focus.locator('#focusMenu'),header=focus.locator('#focusHeader');
+  const question=await focus.locator('#equation').textContent();
+  assert.equal(await menu.getAttribute('aria-expanded'),'false');
+  await focus.locator('#cards [data-op=subtract]').click();
+  await focus.locator('#freeKeys [data-key="4"]').click();
+  const raw=await focus.locator('#cards [data-op=subtract] .free-blank').textContent();
+  await header.click();assert.equal(await focus.locator('body>header').isVisible(),false);
+  await openNavigation(focus);assert.ok(await focus.locator('#stageAdvanced').isVisible());
+  assert.ok(await focus.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  await closeNavigation(focus);
+  assert.equal(await focus.locator('#equation').textContent(),question);
+  assert.equal(await focus.locator('#cards [data-op=subtract] .free-blank').textContent(),raw);
+  await header.click();assert.ok(await focus.locator('body>header').isVisible());
+  await selectSetting(focus,'#bl-appearance');
+  await selectSetting(focus,'#language');
+  assert.match(await menu.getAttribute('aria-label'),/Learning menu/);
+  await openNavigation(focus);await focus.locator('#stageAdvanced').click();
+  assert.equal(await menu.getAttribute('aria-expanded'),width>=1100?'true':'false');
+  await closeNavigation(focus);
+  assert.match(await focus.locator('#focusSelection').textContent(),/STAGE 7/);
+  await selectNavigation(focus,focus.locator('.br2-nav button').nth(1));
+  assert.ok(await focus.locator('#br2-topic').isVisible());
+  await focus.locator('#br2-topic').selectOption('0');
+  assert.match(await focus.locator('#focusSelection').textContent(),/Random practice/i);
+  await selectNavigation(focus,focus.locator('.br2-nav button').first());
+  await selectNavigation(focus,focus.locator('#challenge'));
+  await focus.locator('#startChallenge').click();await closeNavigation(focus);
+  assert.ok(await focus.locator('#challengeClock').isVisible());
+  await focus.locator('#focusStop').click();
+  assert.ok(await focus.locator('#recordDialog').isVisible());
+  await focus.locator('#closeRecords').click();assert.equal(await focus.locator('#focusClock').isVisible(),false);
+  await header.click();await focus.reload();assert.equal(await focus.locator('body>header').isVisible(),false);
+  assert.ok(await focus.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
+  assert.deepEqual(errs,[]);await focus.close();
+ }
+ console.log('Focus navigation: seven viewports, input preservation, stage, random, challenge, localization and persistence PASS');
  const mobile=await browser.newPage();
  const mobileErrors=[];mobile.on('pageerror',e=>mobileErrors.push(e.message));
  await mobile.goto(pathToFileURL(resolve('index.html')).href+'?teacher=1&stage=1');
@@ -138,9 +189,9 @@ try{
  await selectSetting(normal,'#languageZh');
  assert.equal(await normal.locator('html').getAttribute('lang'),'zh-CN');
  assert.match(await normal.locator('.br2-nav').innerText(),/随机练习/);
- await normal.locator('#stageAdvanced').click();
+ await selectNavigation(normal,normal.locator('#stageAdvanced'));
  assert.match(await normal.locator('#stageName').innerText(),/分数综合/);
- await normal.locator('.br2-nav button').nth(1).click();
+ await selectNavigation(normal,normal.locator('.br2-nav button').nth(1));
  assert.match(await normal.locator('.br2-panel').innerText(),/解下列方程/);
  await selectSetting(normal,'#language');
  assert.equal(await normal.locator('html').getAttribute('lang'),'ja');
@@ -206,7 +257,7 @@ try{
  for(const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]){
   await page.setViewportSize({width,height});
   await page.reload();
-  await page.locator('.br2-nav button').nth(1).click();
+  await selectNavigation(page,page.locator('.br2-nav button').nth(1));
   await page.locator('#br2-topic').selectOption('0');
   assert.equal(await page.locator('.br2-practice-head #br2-topic').count(),1);
   assert.equal(await page.locator('.br2-work .br2-practice-board .br2-equation').isVisible(),true);
@@ -263,7 +314,7 @@ try{
  for(const width of [320,1366]){
   await page.setViewportSize({width,height:width===320?568:768});
   await page.reload();
-  await page.locator('.br2-nav button').nth(1).click();
+  await selectNavigation(page,page.locator('.br2-nav button').nth(1));
   await page.locator('#br2-topic').selectOption('6');
   await page.locator('#br2-advanced-level').selectOption('3');
   assert.ok(await page.locator('.br2-equation mfrac mrow').count()>=2);
@@ -321,7 +372,7 @@ try{
   await page.locator('#checkSigns').click();
   assert.equal(await page.locator('.expand-fields-split').count(),0);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
-  await page.locator('#stageAdvanced').click();
+  await selectNavigation(page,page.locator('#stageAdvanced'));
   assert.match(await page.locator('#stageName').innerText(),/7.*分数の応用/);
   assert.equal(await page.locator('.play-layout').isVisible(),true);
   assert.equal(await page.locator('#stage7Task').isVisible(),true);
@@ -329,12 +380,12 @@ try{
   await selectSetting(page,'#language');
   assert.match(await page.locator('#stageName').innerText(),/Fraction expressions/);
   await selectSetting(page,'#language');
-  await page.locator('.br2-nav button').nth(1).click();
+  await selectNavigation(page,page.locator('.br2-nav button').nth(1));
   assert.equal(await page.locator('#br2-topic').isVisible(),true);
   assert.match(await page.locator('.br2-kicker').innerText(),/RANDOM PRACTICE/);
-  await page.locator('.br2-nav button').first().click();
+  await selectNavigation(page,page.locator('.br2-nav button').first());
   assert.equal(await page.locator('.play-layout').isVisible(),true);
-  assert.equal(await page.locator('#stageAdvanced').isVisible(),true);
+  await openNavigation(page);assert.equal(await page.locator('#stageAdvanced').isVisible(),true);await closeNavigation(page);
   assert.match(await page.locator('#stageName').innerText(),/7.*分数の応用/);
  }
  // Stage 7: preserve the current problem and translate an existing mistake.
@@ -379,7 +430,7 @@ try{
   if(selector)await selectSetting(awards,selector);
   assert.equal(await awards.locator('html').getAttribute('lang'),lang);
   for(const [i,title] of [[0,gold],[1,silver]]){
-   await awards.locator('#records').click();
+   await selectNavigation(awards,awards.locator('#records'));
    await awards.locator('#recordList button').nth(i).click();
    assert.equal(await awards.locator('#recordTitle').textContent(),title);
    await awards.locator('#nickname').fill('テスト 学习者 Learning Test 123');
@@ -395,7 +446,7 @@ try{
    assert.ok(drawn.some(x=>x.includes('学习者')));
    if(i)assert.ok(drawn.some(x=>x.includes(stageName)));
    assert.equal(await awards.evaluate(()=>localStorage.getItem('balance-rescue-record-v1')),saved);
-   await awards.locator('#closeRecords').click();
+   await awards.locator('#closeRecords').click();await closeNavigation(awards);
   }
  }
  await awards.close();
@@ -405,16 +456,16 @@ try{
  assert.match(await page.locator('#stageName').innerText(),/7.*分数の応用/);
  assert.equal(await page.locator('.play-layout').isVisible(),true);
  assert.ok(await page.locator('#equation mfrac').count()>0);
- await page.locator('#records').click();
+ await selectNavigation(page,page.locator('#records'));
  assert.match(await page.locator('#recordSummary').innerText(),/27/);
  await page.locator('#recordList button').first().click();
  const award=page.waitForEvent('download');
  await page.locator('#saveAward').click();
  assert.match((await award).suggestedFilename(),/20261213010203456/);
- await page.locator('#closeRecords').click();
- await page.locator('#challenge').click();
+ await page.locator('#closeRecords').click();await closeNavigation(page);
+ await selectNavigation(page,page.locator('#challenge'));
  await page.locator('#startChallenge').click();
- await page.locator('#challenge').click();
+ await selectNavigation(page,page.locator('#challenge'));
  assert.match(await page.locator('#recordDialog').innerText(),/27/);
  assert.deepEqual(errors,[]);
  assert.deepEqual(remote,[]);

@@ -1,6 +1,12 @@
 import { webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
+async function selectNavigation(page,locator){
+ if(await page.locator('#focusMenu').getAttribute('aria-expanded')!=='true')await page.locator('#focusMenu').click();
+ assert.ok(await page.locator('#focusClose').isVisible());
+ await locator.click();
+ if(await page.locator('#focusMenu').getAttribute('aria-expanded')==='true'&&!(await page.locator('dialog[open]:not(#focusDrawer)').count()))await page.locator('#focusClose').click();
+}
 async function chooseSetting(page,selector){
  const menu=page.locator('#appSettings');
  if(await menu.getAttribute('open')===null)await page.locator('#appSettingsLabel').click();
@@ -33,7 +39,7 @@ try{
    for(const appearance of ['light','dark']){
     if(await page.locator('html').getAttribute('data-appearance')!==appearance)await chooseSetting(page,appearance==='dark'?'#bl-appearance':'#bl-light');
     for(const stage of [-1,0,1,2,3,4,5,7,6]){
-     await page.locator('#stage [data-stage="'+stage+'"]').click();
+     await selectNavigation(page,page.locator('#stage [data-stage="'+stage+'"]'));
      const equation=await page.locator('#equation').textContent();
      await page.locator('#hint').click();
      const snapshot=await page.evaluate(()=>{
@@ -71,7 +77,7 @@ try{
  assert.deepEqual(await field.locator('.fraction-digit').allTextContents(),['−4','7']);
  await chooseSetting(page,'#bl-appearance');
  assert.deepEqual(await field.locator('.fraction-digit').allTextContents(),['−4','7']);
- await page.locator('.br2-nav button').nth(1).click();
+ await selectNavigation(page,page.locator('.br2-nav button').nth(1));
  await page.locator('#br2-topic').selectOption('6');
  await page.locator('#br2-advanced-level').selectOption('5');
  for(const id of ['#br2-topic','#br2-advanced-level']){
@@ -102,7 +108,7 @@ try{
   if(selector)await chooseSetting(awards,selector);
   assert.equal(await awards.locator('html').getAttribute('lang'),lang);
   for(const [i,title] of [[0,gold],[1,silver]]){
-   await awards.locator('#records').click();
+   await selectNavigation(awards,awards.locator('#records'));
    await awards.locator('#recordList button').nth(i).click();
    assert.equal(await awards.locator('#recordTitle').textContent(),title);
    await awards.locator('#nickname').fill('架空名 Test 学习者');
@@ -114,7 +120,7 @@ try{
    assert.equal(png.readUInt32BE(16),2400);assert.equal(png.readUInt32BE(20),1600);
    assert.match(download.suggestedFilename(),/20261213010203456/);
    assert.equal(await awards.evaluate(()=>localStorage.getItem('balance-rescue-record-v1')),original);
-   await awards.locator('#closeRecords').click();
+   await awards.locator('#closeRecords').click();if(await awards.locator('#focusMenu').getAttribute('aria-expanded')==='true')await awards.locator('#focusClose').click();
   }
  }
  await awards.close();

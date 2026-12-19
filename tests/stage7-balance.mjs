@@ -5,6 +5,12 @@ import {pathToFileURL} from 'node:url';
 import M from '../stage7-engine.js';
 
 const url=pathToFileURL(resolve('index.html')).href;
+async function selectNavigation(page,locator){
+ if(await page.locator('#focusMenu').getAttribute('aria-expanded')!=='true')await page.locator('#focusMenu').click();
+ assert.ok(await page.locator('#focusClose').isVisible());
+ await locator.click();
+ if(await page.locator('#focusMenu').getAttribute('aria-expanded')==='true'&&!(await page.locator('dialog[open]:not(#focusDrawer)').count()))await page.locator('#focusClose').click();
+}
 async function chooseSetting(page,selector){
  const menu=page.locator('#appSettings');
  if(await menu.getAttribute('open')===null)await page.locator('#appSettingsLabel').click();
@@ -192,9 +198,9 @@ try{
  await chooseSetting(page,'#language');
  assert.match(await page.locator('#stageName').innerText(),/Fraction expressions/);
  await chooseSetting(page,'#languageJa');
- await page.locator('.br2-nav button').nth(1).click();
+ await selectNavigation(page,page.locator('.br2-nav button').nth(1));
  assert.equal(await page.locator('#br2-topic').isVisible(),true);
- await page.locator('.br2-nav button').first().click();
+ await selectNavigation(page,page.locator('.br2-nav button').first());
  assert.match(await page.locator('#stageName').innerText(),/分数の応用/);
  assert.deepEqual(errors,[]);
  assert.deepEqual(remote,[]);
