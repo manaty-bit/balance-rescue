@@ -76,7 +76,7 @@
   head.innerHTML='<strong id="focusPanelTitle"></strong><button type="button" id="focusClose">'+icon('M6 6l12 12M18 6L6 18')+'</button>';
   const work = document.createElement('div');work.id='focusWork';
   for(const child of [...main.children]) if(child!==bar&&child!==clock&&child!==nav) work.append(child);
-  main.append(dock,work);document.body.append(drawer);
+  dock.append(head);main.append(dock,work);document.body.append(drawer);
   header.id='focusAppHeader';
   const toggle = $('focusMenu'), headerToggle=$('focusHeader');
   let open = false, headerHidden = read('header');
