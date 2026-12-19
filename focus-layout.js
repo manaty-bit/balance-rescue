@@ -32,7 +32,7 @@
     #focusPanelHead strong{font-size:1rem}
     body.focus-compact .top-navigation{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:0;padding:0;background:transparent}
     body.focus-compact .top-navigation .intro{display:block;margin:0}
-    html[data-appearance=dark] #focusDock{background:#243142;color:#eef4fb;border-color:#62758a}
+    html[data-appearance=dark] #focusDock,html[data-appearance=dark] #focusDrawer{background:#243142;color:#eef4fb;border-color:#62758a}
     body.focus-compact .top-navigation :is(.br2-nav,.toolbar,.stage-nav){display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;padding:0;border:0;background:transparent}
     body.focus-compact .top-navigation .mode-tabs,body.focus-compact .top-navigation .session-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:0;background:transparent}
     body.focus-compact .top-navigation .mode-tabs button{border:1px solid var(--line)}
@@ -93,7 +93,7 @@
     const name=active?[active.querySelector('.stage-no')?.textContent,active.querySelector('.stage-short')?.textContent].filter(Boolean).join(' '):'';
     const practice=document.querySelector('.br2-nav [aria-pressed=true]');
     const topic=$('br2-topic')?.selectedOptions[0]?.textContent;
-    const text=random?[practice?.textContent,topic].filter(Boolean).join(' / '):[mode?.textContent||w[5],name].filter(Boolean).join(' / ');
+    const text=!challengeClock.hidden?$('challenge').textContent:random?[practice?.textContent,topic].filter(Boolean).join(' / '):[mode?.textContent||w[5],name].filter(Boolean).join(' / ');
     $('focusSelection').textContent=text+(balanceSession.teacher?' · '+w[6]:'');
     toggle.setAttribute('aria-label',w[0]+': '+text);
     toggle.setAttribute('aria-expanded',String(open));
