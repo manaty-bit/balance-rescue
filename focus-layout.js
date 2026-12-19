@@ -71,6 +71,16 @@
         & #cards button[data-op]{min-height:44px;padding-block:2px}
         & #freeKeys{row-gap:4px}
         & #drop{min-height:44px}
+        /* Leave space for two full rows of weights with browser bars open. */
+        @media(max-height:715px){
+          & #dropControls{grid-template-columns:minmax(0, 2fr) minmax(0, 3fr);column-gap:8px}
+          & #dropControls>div:first-child{display:contents}
+          & [data-label=chooseCard]{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+          & #freeKeys,& #dropPreview{grid-column:1/-1}
+          & #swapSides{grid-area:3/1;font-size:.74rem}
+          & .drop-action{grid-area:3/2}
+          & #drop{padding:4px;line-height:1.2}
+        }
       }
     }
     @media(min-width:1100px){
