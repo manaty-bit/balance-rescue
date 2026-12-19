@@ -147,7 +147,9 @@ try{
    for(const selector of ['#stageAdvanced','#stage7Task h2','#stage7Task p','#shapeStatus','body>footer','body>footer a'])await contrast(selector);
    await audit.screenshot({path:'qa-screens/stage7-'+width+'-'+appearance+'.png',fullPage:true});
   }
+  await audit.locator('#focusMenu').click();
   await audit.locator('.br2-nav button').nth(1).click();
+  if(await audit.locator('#focusMenu').getAttribute('aria-expanded')==='true')await audit.locator('#focusClose').click();
   await audit.locator('#br2-topic').selectOption('6');
   await audit.locator('#br2-advanced-level').selectOption('5');
   await audit.locator('.br2-advanced-controls input[type=checkbox]').uncheck();
