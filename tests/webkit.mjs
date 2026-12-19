@@ -1,3 +1,4 @@
+import {phoneGo} from './phone-go.mjs';
 import { webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile, mkdir} from 'node:fs/promises';
@@ -17,6 +18,7 @@ async function chooseSetting(page,selector){
  assert.ok(!await menu.locator('.app-settings-menu').isVisible());
 }
 const browser=await webkit.launch({headless:true});
+await phoneGo(browser,'http://127.0.0.1:8767/index.html');
 const url='http://127.0.0.1:8767/index.html';
 const errors=[],remote=[];
 const observe=page=>{
