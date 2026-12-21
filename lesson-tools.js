@@ -170,15 +170,17 @@ document.addEventListener('pointerdown',e=>{
 },true)
 function suspend(){prefs.close();}
 function showMemo(){suspend();let b=books[k];if(!b.pages[b.at]||b.pages[b.at].img){const last=b.pages.map(p=>!p.img).lastIndexOf(true);if(last<0)return newPage();b.at=last}mount(b.pages[b.at])}
-function newPage(img=null){
- let b=books[k];let p={img,bg:img?5:bgIndex,w:img?img.width:innerWidth,h:img?img.height:innerHeight,lines:[],redo:[]}
+// Screenshot ink follows the captured appearance, independent of later board changes.
+function inkTheme(){return page.img?themes[page.darkShot?2:0]:themes[page.bg]}
+function newPage(img=null,darkShot=document.documentElement.dataset.appearance==='dark'){
+ let b=books[k];let p={img,darkShot:!!img&&darkShot,bg:img?5:bgIndex,w:img?img.width:innerWidth,h:img?img.height:innerHeight,lines:[],redo:[]}
  b.at=b.pages.push(p)-1;mount(p)
 }
 function exitPaper(){leave()}
 function mount(p){
  finish();pointerMode(false);root.querySelectorAll('.tapring').forEach(r=>r.remove());
  if(paper.hidden){priorOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';paper.hidden=false;blockLesson(true)}
- page=p;erase=false;pen=p.img?1:0;ground.selectedIndex=p.bg;ground.disabled=!!p.img;resizePaper();palette();buttons()
+ page=p;erase=false;pen=p.darkShot?4:p.img?1:0;ground.selectedIndex=p.bg;ground.disabled=!!p.img;resizePaper();palette();buttons()
 }
 function leave(){finish();pointerMode(false);boardTools.hidden=false;paper.hidden=true;blockLesson(false);document.documentElement.style.overflow=priorOverflow||'';page=null;dock.classList.remove('up');if(folded)collapseTools()}
 function goPage(delta){let b=books[k];if(b.pages[b.at+delta])mount(b.pages[b.at+=delta])}
@@ -186,7 +188,7 @@ function collapseTools(){folded=!folded;boardTools.hidden=folded;for(let e of do
 function buttons(){let b=books[k];prevPage.disabled=!b.at;nextPage.disabled=b.at===b.pages.length-1;pageNo.textContent=(b.at+1)+' / '+b.pages.length;undoBtn.disabled=!page.lines.length;redoBtn.disabled=!page.redo.length}
 ground.onchange=()=>{page.bg=bgIndex=ground.selectedIndex;palette();repaint()}
 function palette(){
- let c=themes[page.bg]||themes[0];inks.style.background=c[0];inks.style.setProperty('--rim',c[1]);inks.style.setProperty('--ground',c[0])
+ let c=inkTheme();inks.style.background=c[0];inks.style.setProperty('--rim',c[1]);inks.style.setProperty('--ground',c[0])
  inks.innerHTML=c.slice(1).map((x,i)=>`<button aria-label="${labels[i]}" style="background:${x}" aria-pressed="${i===pen&&!erase}" data-pen="${i}"></button>`).join('')
  for(const b of inks.children)b.onclick=()=>{pointerMode(false);pen=+b.dataset.pen;erase=false;palette()}
  eraser.setAttribute('aria-pressed',erase)
@@ -201,7 +203,7 @@ addEventListener('resize',resizePaper)
 function mark(l,start=0){
  if(l.clear){lc.clearRect(0,0,page.w,page.h);return}
  let pts=l.pts;lc.globalCompositeOperation=l.erase?'destination-out':'source-over'
- lc.lineWidth=l.size;lc.strokeStyle=(themes[page.bg]||themes[0])[l.color+1];lc.lineCap=lc.lineJoin='round';lc.beginPath();lc.moveTo(...pts[start])
+ lc.lineWidth=l.size;lc.strokeStyle=inkTheme()[l.color+1];lc.lineCap=lc.lineJoin='round';lc.beginPath();lc.moveTo(...pts[start])
  if(pts.length===1)lc.lineTo(pts[0][0]+.01,pts[0][1]);for(let j=start+1;j<pts.length;j++)lc.lineTo(...pts[j]);lc.stroke()
 }
 function composite(){if(page.img)ctx2.drawImage(page.img,0,0,sheet.width,sheet.height);else{ctx2.fillStyle=themes[page.bg][0];ctx2.fillRect(0,0,sheet.width,sheet.height)}ctx2.drawImage(layer,0,0)}
@@ -278,7 +280,7 @@ async function captureLesson(){
   await img.decode()
   const snap=document.createElement('canvas');snap.width=w;snap.height=h
   const g=snap.getContext('2d');g.drawImage(img,0,0);g.getImageData(0,0,1,1)
-  newPage(snap)
+  newPage(snap,clone.dataset.appearance==='dark')
  }catch{
   showMemo();shotOptions()
  }finally{busy=false}
