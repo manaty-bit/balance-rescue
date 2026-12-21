@@ -1,3 +1,4 @@
+import {shotInk} from './shot-ink.mjs';
 import {phoneGo} from './phone-go.mjs';
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -7,6 +8,7 @@ import { resolve } from 'node:path';
 await import('./teacher-session.cjs');
 const browser=await chromium.launch({headless:true});
 await phoneGo(browser,pathToFileURL(resolve('index.html')).href);
+await shotInk(browser,pathToFileURL(resolve('index.html')).href);
 const openNavigation=async page=>{
  if(await page.locator('#focusMenu').getAttribute('aria-expanded')!=='true')await page.locator('#focusMenu').click();
  assert.ok(await page.locator('#focusClose').isVisible());
