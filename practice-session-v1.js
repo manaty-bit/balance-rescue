@@ -1,6 +1,7 @@
 'use strict';
 // Opt-in v1 proposal. Pure state transitions, no storage/network/timer side effects.
-function createSession() {
+function createSession(version = 1) {
+  let budgetUsed = 0, views = 0;
   const questions = new Map();
   let active = null, closed = false, combo = 0, best = 0, elapsedMs = 0;
   function current(id) {
@@ -14,13 +15,22 @@ function createSession() {
     questions.set(id, {stage, attempts:0, hint:false, reveal:false, wrong:false, mistakes:0, correct:false, terminal:null});
     active = id;
   }
-  function hint(id) { const q=current(id); if(q && !q.terminal) q.hint=true; }
+  function hint(id) {
+    const q=current(id);
+    if(!q || q.terminal)return;
+    q.hint=true;
+    if(version!==2)return;
+    if(q.level===3)return;
+    q.level=(q.level||0)+1;
+    views++;
+    if(combo && ++budgetUsed===3){combo=0;budgetUsed=0;}
+  }
   function reveal(id) { const q=current(id); if(q && !q.terminal) {q.reveal=true;q.terminal='revealed';} }
   function answer(id, correct) {
     if(typeof correct !== 'boolean') throw new TypeError('valid Boolean answer required');
     const q=current(id); if(!q || q.terminal) return false;
     q.attempts++;
-    if(!correct) {q.wrong=true;q.mistakes++;combo=0;return true;}
+    if(!correct) {q.wrong=true;q.mistakes++;budgetUsed=0;combo=0;return true;}
     q.correct=true;q.terminal='correct';
     if(!q.hint && !q.wrong) {combo++;best=Math.max(best,combo);}
     return true;
@@ -37,7 +47,7 @@ function createSession() {
     const self=rows.filter(q=>q.correct&&!q.hint&&!q.wrong).length;
     const assisted=rows.filter(q=>q.correct&&q.hint&&!q.wrong).length;
     const retry=rows.filter(q=>q.correct&&q.wrong).length;
-    return {rulesVersion:1,closed,problems:attempted.length,selfCorrect:self,hintCorrect:assisted,retryCorrect:retry,
+    return {rulesVersion:version,...(version===2?{views,budgetUsed}:{}),closed,problems:attempted.length,selfCorrect:self,hintCorrect:assisted,retryCorrect:retry,
       incorrect:rows.filter(q=>q.wrong).length, wrongAttempts:rows.reduce((sum,q)=>sum+q.mistakes,0),answersViewed:rows.filter(q=>q.reveal).length,
       hintsUsed:rows.filter(q=>q.hint).length,skipped:rows.filter(q=>q.terminal==='skipped').length,
       unfinished:rows.filter(q=>q.terminal==='unfinished').length,
