@@ -1102,7 +1102,8 @@ html[data-appearance=dark] body #appSettings .settings-options button[aria-press
 html[data-appearance=dark] body :is(#dropPreview,#moveCount,#feedback:not(.good):not(.error)){color:#dde9f6}
 html[data-appearance=dark] body #feedback.good{color:#95f0c4}
 html[data-appearance=dark] body #feedback.error{color:#ffc2bc}
-</style></head>
+</style><link rel="stylesheet" href="./growth.css">
+</head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a></span><h1 data-label="title" role="button" tabindex="0" data-ml-app-home aria-label="アプリのホーム画面へ / App home" title="アプリのホーム画面へ">BALANCE LAB</h1><details id="appSettings"><summary id="appSettingsLabel">設定</summary><div class="app-settings-menu"><div id="languageGroup" class="settings-group" role="group" aria-label="言語"><span id="languageLabel">言語</span><div class="settings-options"><button id="languageJa" type="button" lang="ja">日本語</button><button id="language" type="button" lang="en">English</button><button id="languageZh" type="button" lang="zh-CN">简体中文</button></div></div><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details></div></details></header>
 <main>
@@ -1616,6 +1617,11 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     const fresh=shuffle(pool.filter(s=>!recent.has(stageId(s))));
     const older=shuffle(pool.filter(s=>recent.has(stageId(s))));
     const queue=fresh.concat(older),round=[],count=i===5?8:6;
+    // A small positive first example, without removing signed cases from the round.
+    if(i===0&&!progress.stages[0]?.attempts){
+      const easy=queue.findIndex(([a,b,c,d])=>a===1&&!c&&b>0&&d>b&&d<=12);
+      if(easy>=0)queue.unshift(queue.splice(easy,1)[0]);
+    }
     const shape=s=>i===5?(()=>{const g=groupFor(s);return [g.side,Math.sign(g.multiplier),Math.sign(g.inside),Boolean(g.outerX),Boolean(g.outerNumber)].join(',');})():[Math.sign(s[0]),Math.sign(s[1]),Math.sign(s[2]),Math.sign(s[3]),s[4]??1].join(',');
     while(queue.length&&round.length<count){
       const last=round.at(-1),isFresh=!recent.has(stageId(queue[0]));
@@ -1859,7 +1865,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     if(level===1)return prefix+guidance[operation];
     const value=operandText(operation,amount);
     const freeAction=ja?({add:'両辺に '+value+' をたしてみよう。',subtract:'両辺から '+value+' をひいてみよう。',addVariable:'両辺に '+value+' をたしてみよう。',remove:'両辺から '+value+' をひいてみよう。',multiply:'両辺に '+value+' をかけてみよう。',divide:'両辺を '+value+' で割ってみよう。'})[operation]:({add:(document.documentElement.lang==='zh-CN'?'试着加上 ':'Try adding ')+value+' to both sides.',subtract:(document.documentElement.lang==='zh-CN'?'试着减去 ':'Try subtracting ')+value+' from both sides.',addVariable:(document.documentElement.lang==='zh-CN'?'试着加上 ':'Try adding ')+value+' to both sides.',remove:(document.documentElement.lang==='zh-CN'?'试着减去 ':'Try subtracting ')+value+' from both sides.',multiply:(document.documentElement.lang==='zh-CN'?'两边同时乘以 ':'Try multiplying both sides by ')+value+'.',divide:'Try dividing both sides by '+value+'.'})[operation];
-    const action=mode==='drop'?freeAction:copy().hints[operation](amount);
+    const action=mode==='drop'?(language==='zh'?'两边同时进行以下运算：'+cardLabel(operation,amount):freeAction):copy().hints[operation](amount);
     if(level===2)return prefix+action;
     return prefix+(ja?'類題：':(document.documentElement.lang==='zh-CN'?'例如 ':'Example: '))+example[operation]+(ja?'。':'. ')+action;
   }
@@ -2151,12 +2157,25 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     }
     const err=structureCommit(next,operation,amount);if(err){feedback=err;render();}
   }
+  let lastPhase='';
   function stage7Hint(){
     const s=current().stage7,phase=stage7Pending?'checkClear':M.phase(s),ja=language==='ja';
     const messages=ja?{denominator:'すべての分母の公倍数を考えよう。最小公倍数なら小さな式になるよ。',checkClear:'分子全体にかける数がかかるよう、かっこでまとめよう。',expand:'かっこの外の数を、中の文字の項と定数項の両方にかけよう。',combine:'文字の項と数の項を分け、符号も含めて計算しよう。'}:{denominator:(document.documentElement.lang==='zh-CN'?'求所有分母的公倍数。用最小公倍数计算更简便。':'Find a common multiple of every denominator. The least one keeps the numbers small.'),checkClear:(document.documentElement.lang==='zh-CN'?'把分子作为整体，乘数要乘以每一项。':'Keep each numerator grouped, so the multiplier applies to every term.'),expand:(document.documentElement.lang==='zh-CN'?'括号内两项都乘以括号外的数。':'Multiply both terms inside the brackets by the outside number.'),combine:(document.documentElement.lang==='zh-CN'?'带着符号合并同类项。':'Add like terms, including their signs.')};
-    $('feedback').className='';$('feedback').textContent=messages[phase];
+    if(hintState!==current()||lastPhase!==phase){hintState=current();lastPhase=phase;hintLevel=0;}
+    hintLevel=Math.min(3,hintLevel+1);
+    const t=(a,b,c)=>ja?a:language==='zh'?c:b;
+    const first={denominator:t('分母に注目しよう。','Look at the denominators.','观察分母。'),
+      checkClear:t('整数の項にもかけたかな？','Did you multiply the integer terms too?','整数项也乘了吗？'),
+      expand:t('かっこの前の符号は？','Check the sign outside each group.','注意括号前的符号。'),
+      combine:t('文字の項に印をつけよう。','Identify the variable terms.','找出未知数项。')};
+    const example={denominator:'x/2 + x/3 = 5 → 3x + 2x = 30',checkClear:'(x + 1)/2 = 4 → x + 1 = 8',expand:'−2(x − 3) = −2x + 6',combine:'2x + 3 − x + 1 = x + 4'};
+    $('feedback').className='';
+    $('feedback').replaceChildren(document.createTextNode(t('ヒント ','Hint ','提示 ')+hintLevel+'/3 · '));
+    if(hintLevel===3)$('feedback').append(document.createTextNode(t('例　','Example · ','例　')),equationContent(example[phase]));
+    else $('feedback').append(hintLevel===1?first[phase]:messages[phase]);
   }
   function renderStage7(state){
+    document.querySelector('.board').dataset.topicIndex='6';
     const s=state.stage7,phase=M.phase(s),ja=language==='ja',w=copy(),board=document.querySelector('.board');
     const equationNode=$('equation');equationNode.dataset.stage7='true';equationNode.removeAttribute('data-simplifying');equationNode.replaceChildren(V.equation(s));
     V.paintPan($('left'),s.left);V.paintPan($('right'),s.right);
@@ -2181,11 +2200,11 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     if(!panel.hidden){
       U.render(panel,s,{
         ja,memory:stage7Memory,pending:stage7Pending,
-        onWrong:code=>{if(code!=='limit'&&code!=='invalid'){hadError=true;if(['coefficient','sign','constant'].includes(code))signPenalty++;$('signPenalty').hidden=signPenalty===0;$('signPenalty').textContent=w.penalty(signPenalty);}},
-        onMultiply:n=>structurePerform('multiply',n),
-        onConfirm:()=>{const p=stage7Pending;const err=structureCommit(p.state,'multiply',p.amount);if(err){feedback=err;stage7Pending=null;stage7Memory={};render();}},
-        onExpand:(side,index,a,sign,b)=>{const r=M.expand(s,side,index,a,sign,b);return r.error||structureCommit(r.state,'expand');},
-        onCombineSide:(side,a,sign,b)=>{const r=M.combineSide(s,side,a,sign,b);return r.error||structureCommit(r.state,'combine');},
+        onWrong:code=>{if(code!=='limit'&&code!=='invalid'){observe(stage7Pending?'clear':phase,false,code==='sign'?'sign':code==='coefficient'||code==='constant'?'calc':'choice');hadError=true;if(['coefficient','sign','constant'].includes(code))signPenalty++;$('signPenalty').hidden=signPenalty===0;$('signPenalty').textContent=w.penalty(signPenalty);}},
+        onMultiply:n=>{observe('denominator',true);structurePerform('multiply',n)},
+        onConfirm:()=>{observe('clear',true);const p=stage7Pending;const err=structureCommit(p.state,'multiply',p.amount);if(err){feedback=err;stage7Pending=null;stage7Memory={};render();}},
+        onExpand:(side,index,a,sign,b)=>{const r=M.expand(s,side,index,a,sign,b);if(!r.error)observe('expand',true);return r.error||structureCommit(r.state,'expand');},
+        onCombineSide:(side,a,sign,b)=>{const r=M.combineSide(s,side,a,sign,b);if(!r.error)observe('combine',true);return r.error||structureCommit(r.state,'combine');},
         onTarget:(side,indices)=>{for(const id of ['left','right'])for(const token of $(id).querySelectorAll('.stage7-weight'))token.classList.toggle('combine-target',id===side&&indices.includes(Number(token.dataset.termIndex)));}
       });
     }
@@ -2204,6 +2223,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
   function render() {
     const w=copy(), state=current(), [a,b,c,d,scale=1]=state;
     if(state.stage7){renderStage7(state);return;}
+    document.querySelector('.board').dataset.topicIndex=String(questionTopic());
     $('stage7Task').hidden=true;$('stage7Swap').hidden=true;delete $('equation').dataset.stage7;
     const equationNode=$('equation');
     equationNode.toggleAttribute('data-simplifying',Boolean(intermediate));
@@ -2267,11 +2287,17 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     $('feedback').replaceChildren(equationContent(combining&&feedback!=='hint'?(feedback==='combineError'?(language==='ja'?'もう一度，符号と計算を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查符号和计算。':'Check the signs and calculation again.')):(language==='ja'?'展開できたね。同じ種類の項をまとめよう。':(document.documentElement.lang==='zh-CN'?'已去括号，请合并同类项。':'Expansion complete. Combine like terms.'))):feedbackText));
     const applied=latest.operation&&latest.operation!=='open'&&latest.operation!=='stage7'
       ?(latest.operation==='swap'?equation(history.at(-2).state)+' → '+equation(state):sameOperation(history.at(-2).state,latest.operation,latest.amount)):'';
+    if(feedback==='ready'&&!done&&!combining&&!group)$('feedback').textContent='';
+    if(feedback==='step'&&latest.operation!=='swap'&&detoured&&!done&&mode==='drop'&&latest.operation!=='open'&&latest.operation!=='stage7'&&!group&&!combining){
+      const alternative=beforeSuggestion(history.at(-2)?.state);
+      if(alternative)$('feedback').append(document.createElement('br'),alternative);
+    }
     $('appliedEquation').hidden=!applied;
     $('appliedEquation').replaceChildren(equationContent(applied));
     renderHistory();
   }
   function start() {
+    seenSteps=new WeakMap();hintState=null;hintLevel=0;
     stage7Pending=null;stage7Memory={};stage7Notice='';
     history=[{state:activeLevel()[problem]}];
     if(!challengeRun?.active)rememberStage(stage,history[0].state);
@@ -2319,6 +2345,16 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     $('stageAdvanced').querySelector('.stage-short').textContent=language==='ja'?'分数の応用':(document.documentElement.lang==='zh-CN'?'分数综合':'Fraction expressions');
     render();
   }
+  let seenSteps=new WeakMap();
+  function observe(skill,ok,cause=skill,slot=skill){
+    if(challengeRun?.active)return;
+    const state=current();
+    let seen=seenSteps.get(state);
+    if(!seen)seenSteps.set(state,seen=new Set());
+    if(seen.has(slot))return;
+    seen.add(slot);
+    document.dispatchEvent(new CustomEvent('balance-step',{detail:{skill,ok,cause,stage}}));
+  }
   function quizPlan(state){
     const [op,n]=nextMove(state);
     const correct=apply(state,op,n).state;
@@ -2336,6 +2372,14 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     }
     function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
     return {op,n,correct,operations:shuffle([[op,n],...wrongOps]),results:shuffle(resultOptions)};
+  }
+  function beforeSuggestion(state){
+    if(!state||state.stage7||groupFor(state)||!state[0])return null;
+    const [op,value]=directMove(state);
+    const best=apply(state,op,value).state;
+    if(!best||equation(best)===equation(current()))return null;
+    const text=language==='ja'?'正しい操作だよ。直前の式で両辺にこの操作をすると、もっと簡単に進められるよ。':language==='zh'?'等式成立。上一步也可以这样简化两边。':'Correct. Here is a shortcut from the previous equation.';
+    const span=document.createElement('span');span.append(text,' ',equationContent(cardLabel(op,value)),' → ',equationContent(equation(best)));return span;
   }
   function renderGuidedQuiz(state,done,group){
     const panel=$('guidedQuiz');
@@ -2358,6 +2402,8 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
       b.append(equationContent(guideStep===0?cardLabel(...item):equation(item)));
       b.onclick=()=>{
         const ok=guideStep===0?item[0]===op&&item[1]===n:item===correct;
+        const kind=guideStep?'calc':item[0]===op?'amount':'operation';
+        observe(guideStep?'calc':op,ok,kind);
         if(!ok){hadError=true;guideMessage='wrong';msg.textContent=ja?'もう一度、両辺の操作を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查等式两边的运算。':'Check the operation on both sides again.');b.dataset.wrong='true';return;}
         guideMessage='';
         if(guideStep===0){guideStep=1;renderGuidedQuiz(state,false,null);panel.querySelector('button')?.focus({preventScroll:true});}
@@ -2378,6 +2424,9 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
       feedback=result.error||'step';
       shapeGained=Boolean(result.state&&form(result.state)>form(before));
       if(result.state){
+        if(mode==='drop'&&operation!=='swap'&&!challengeRun?.active&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+          for(const id of ['left','right','equation'])$(id).animate?.([{opacity:.6,transform:'translateY(-3px)'},{opacity:1,transform:'translateY(0)'}],{duration:260});
+        }
         played++;
         history.push({state:result.state,operation,amount});
       }
@@ -2536,6 +2585,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     if(combining){
       if(!/^[-+]?\d+$/.test(combining.raw))return;
       const step=combining.steps[combining.index];
+      observe('combine',Number(combining.raw)===step.answer,'calc','combine'+combining.index);
       if(Number(combining.raw)!==step.answer){
         feedback='combineError';hadError=true;signPenalty++;played++;render();$('combineInput').focus({preventScroll:true});return;
       }
@@ -2547,6 +2597,8 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     }
     if(!signs||!/^[-+]?\d+$/.test(signs[0])||!/^[+-]$/.test(signs[1])||!/^\d+$/.test(signs[2]))return;
     const result=expandTerms(current(),[signs[0],signs[1]+signs[2]]);
+    const signMiss=Math.sign(Number(signs[0]))!==Math.sign(group.multiplier) || Math.sign(Number(signs[1]+signs[2]))!==Math.sign(group.multiplier*group.inside);
+    observe('expand',!!result.state,signMiss?'sign':'calc');
     if(!result.state){
       feedback=result.error;signPenalty++;hadError=true;played++;render();
       $('expandTerm'+(feedback==='signX'?0:(Math.sign(Number(signs[1]+signs[2]))!==Math.sign(group.multiplier*group.inside)?1:2))).focus({preventScroll:true});return;
@@ -2907,6 +2959,7 @@ star(1200,880,19,G)
 </script>
 <script id="ml-brand-nav-js">(()=>{const el=document.querySelector('[data-ml-app-home]');if(!el)return;if(el.tagName!=='BUTTON')el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}});})();</script>
 <script src="./practice-session-v1.js"></script>
+<script src="./growth.js"></script>
 <script src="./practice-v2.js"></script>
 <script>
 (()=>{

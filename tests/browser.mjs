@@ -256,7 +256,7 @@ try{
   });
   const n=d-b,m=a-c;
   assert.ok(Number.isInteger(n)&&Number.isInteger(m)&&m!==0);
-  await keypad(m===1?n:m<0?(-n)+'/'+(-m):n+'/'+m);
+  await keypad(n%m===0?n/m:m<0?(-n)+'/'+(-m):n+'/'+m);
  };
  for(const [width,height] of [[320,568],[390,844],[844,390],[1366,768]]){
   await page.setViewportSize({width,height});
@@ -268,7 +268,7 @@ try{
   assert.equal(await page.locator('.br2-work .br2-explain').isVisible(),false);
   assert.equal(await page.locator('.br2-input-panel .br2-keypad').isVisible(),true);
   const questionBox=await page.locator('.br2-practice-board').boundingBox(),inputBox=await page.locator('.br2-input-panel').boundingBox();
-  if(width>=850)assert.ok(inputBox.x>=questionBox.x+questionBox.width-2);
+  if(width>=700)assert.ok(inputBox.x>=questionBox.x+questionBox.width-2);
   else assert.ok(inputBox.y>=questionBox.y+questionBox.height-2);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));
   await keypad('');
@@ -322,6 +322,8 @@ try{
   await page.locator('#br2-topic').selectOption('6');
   await page.locator('#br2-advanced-level').selectOption('3');
   assert.ok(await page.locator('.br2-equation mfrac mrow').count()>=2);
+  assert.equal(await page.locator(".br2-input-row").isVisible(),true);
+  await page.locator(".br2-advanced-controls input[type=checkbox]").check();
   assert.equal(await page.locator('.br2-input-row').isVisible(),false);
   const q=await page.locator('.br2-equation math').evaluate(e=>BalanceRescuePractice.bank.find(q=>q.display.replace(/-/g,'−')===e.getAttribute('aria-label')));
   assert.equal(q.group.advanced.level,3);
@@ -473,5 +475,5 @@ try{
  assert.match(await page.locator('#recordDialog').innerText(),/27/);
  assert.deepEqual(errors,[]);
  assert.deepEqual(remote,[]);
- console.log('BALANCE Practice V1: four viewports, existing history/PNG and legacy award boundaries; validated generated bank:',count);
+ console.log('BALANCE Practice V2: four viewports, existing history/PNG and legacy award boundaries; validated generated bank:',count);
 }finally{await browser.close();}
