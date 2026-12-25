@@ -1103,6 +1103,7 @@ html[data-appearance=dark] body :is(#dropPreview,#moveCount,#feedback:not(.good)
 html[data-appearance=dark] body #feedback.good{color:#95f0c4}
 html[data-appearance=dark] body #feedback.error{color:#ffc2bc}
 </style><link rel="stylesheet" href="./growth.css">
+<link rel="stylesheet" href="./equation-desk.css?v=1">
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a></span><h1 data-label="title" role="button" tabindex="0" data-ml-app-home aria-label="アプリのホーム画面へ / App home" title="アプリのホーム画面へ">BALANCE LAB</h1><details id="appSettings"><summary id="appSettingsLabel">設定</summary><div class="app-settings-menu"><div id="languageGroup" class="settings-group" role="group" aria-label="言語"><span id="languageLabel">言語</span><div class="settings-options"><button id="languageJa" type="button" lang="ja">日本語</button><button id="language" type="button" lang="en">English</button><button id="languageZh" type="button" lang="zh-CN">简体中文</button></div></div><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details></div></details></header>
@@ -1142,13 +1143,21 @@ html[data-appearance=dark] body #feedback.error{color:#ffc2bc}
 <div class="play-layout">
 <div class="workbench">
 <section class="board" aria-label="てんびん">
- <div class="board-top"><span id="mission"></span><div class="mission-dots" id="missionDots" aria-hidden="true"></div></div>
+ <div class="board-top">
+  <div class="desk-progress"><span id="deskStage"></span><span id="mission"></span><div class="mission-dots" id="missionDots" aria-hidden="true"></div></div>
+  <div id="deskViews" role="group"><button type="button" id="showBalance" aria-pressed="true">てんびん</button><button type="button" id="showSteps" aria-pressed="false">途中式</button></div>
+ </div>
  <div class="equation" id="equation" aria-live="polite"></div>
+ <div id="deskMessage">
+   <div id="deskPreview" role="status" hidden><span id="deskCaption"></span><div id="deskBoth"></div></div>
+ </div>
+ <div id="deskVisual">
  <div class="pans" aria-hidden="true">
   <div class="pan-side"><span class="pan-label" data-label="leftSide">左辺</span><div class="pan" id="left"></div></div>
   <div class="pan-side"><span class="pan-label" data-label="rightSide">右辺</span><div class="pan" id="right"></div></div>
  </div>
  <div class="scale" aria-hidden="true"><div class="hangers"></div></div>
+ </div>
 </section>
 <section class="panel shape-panel" aria-labelledby="shapeTitle">
  <h2 id="shapeTitle" data-label="shapeTitle">式の変形を振り返ろう</h2>
@@ -1170,7 +1179,7 @@ html[data-appearance=dark] body #feedback.error{color:#ffc2bc}
   </div>
  </div>
  <div id="dropControls" class="drop-controls" hidden>
- <div><strong data-label="chooseCard">式を変形する操作を選ぼう</strong><div class="free-operations" id="cards" role="group"></div>
+ <div class="operation-head"><strong id="deskQuestion" data-label="chooseCard">両辺に何をする？</strong><div class="free-operations" id="cards" role="group" aria-labelledby="deskQuestion"></div>
  <button id="swapSides" type="button" data-label="swapSides">⇄ 左辺と右辺を入れ替える</button></div><div id="freeKeys" class="free-keys" role="group"></div>
  <div class="drop-action"><button type="button" class="primary" id="drop" data-label="drop" aria-describedby="dropPreview" disabled>両皿に落とす ↓</button></div>
  <p id="dropPreview" role="status"></p>
@@ -1243,6 +1252,7 @@ html[data-appearance=dark] body #feedback.error{color:#ffc2bc}
 <script src="./stage7-engine.js"></script>
 <script src="./stage7-view.js"></script>
 <script src="./stage7-ui.js"></script>
+<script src="./equation-desk.js?v=1"></script>
 <script>
 (() => {
   'use strict';
@@ -1498,7 +1508,7 @@ html[data-appearance=dark] body #feedback.error{color:#ffc2bc}
   const $ = id => document.getElementById(id);
   const words = {
     zh:{
-practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量，天平仍然平衡。试着在等式两边同时减去 1。',practiceDone:'进入第 1 关 →',challenge:'60 秒挑战',startChallenge:'开始',stopChallenge:'结束挑战',challengeRules:'在 60 秒内，你能解出多少道整系数方程？解可能是分数。可以使用提示，按解出的方程数计分。',clock:(t,n)=>'剩余 '+t+' 秒 · 已解 '+n+' 题',records:'学习记录',close:'关闭',nickname:'证书姓名（选填）',saveAward:'保存证书 PNG',graduation:'综合成就证书',clearRecords:'清除记录',confirmClear:'要清除此设备上的 BALANCE LAB 记录吗？',gold:'金奖',silver:'银奖',anonymous:'学习者',completion:n=>'已完成全部 '+n+' 题',score:(n,t,p)=>'符号首次答对 '+n+'/'+t+'（'+p+'%）',attempts:n=>'尝试 '+n+' 次',bestScore:n=>'60 秒最佳成绩：'+n+' 题',challengeResult:n=>'挑战结束！解出 '+n+' 题',stageProgress:(n,t)=>'已完成 '+n+'/'+t+' 关',noRecords:'完成一关后即可查看记录和证书。',saveError:'证书保存失败，请重试。',unit:'一元一次方程',title:'BALANCE LAB',intro:'利用等式的性质解方程。',leftSide:'左边',rightSide:'右边',shapeTitle:'回顾解题步骤',mission:(i,n)=>'第 '+i+' / '+n+' 题',nextStage:'下一关 →',again:'重新开始',formNames:['两边都有 x','只有左边有 x','左边只剩含 x 的项','左边只剩一个 x'],goalNames:['消去右边含 x 的项。','消去左边的常数项。','等式两边同时除以同一个非零数，使 x 的系数为 1。','把解代入原方程检验。'],reached:(n,g)=>'现在的形式：'+n+'。'+g,challengeShape:n=>n+'。下一步变成什么形式更容易求解？',puzzleScore:({seconds,moves,points})=>points+' 分 · '+seconds+' 秒 · '+moves+' 步',scoreRule:'初始 1000 分，每秒扣 10 分，每步扣 60 分。动画时间不计入。',complex:'方程仍然同解。想一想下一步怎么做。',penalty:n=>'符号错误：增加 '+n+' 步',familiar:'可以使用之前学过的方法了。',personalBest:(n,b)=>'解出！共 '+n+' 步，最佳 '+b+' 步',quizMode:'分步练习',dropMode:'天平操作',chooseCard:'选择变形方法',drop:'两边同时运算',dropIntro:'等式两边做相同的运算，观察天平的变化。',dropReady:'同一张卡片会落到两边的秤盘上。',dropSelected:l=>'两边同时'+l,dropFalling:'两边同时运算！',moves:(n,b)=>'操作 '+n+' 次'+(b?' · 最佳 '+b:''),multiply:'同时乘以同一个数',level:'关卡',stages:['1 · 加减','2 · 乘除','3 · 两边都有未知数','4 · 化去小数','5 · 去分母','6 · 括号与符号'],quizAddVariable:'加上含未知数的项',quizRemoveVariable:'减去含未知数的项',quizAdd:'两边同时加上',quizSubtract:'两边同时减去',quizMultiply:'两边同时乘以',quizDivide:'两边同时除以',increase:'加 1',decrease:'减 1',operation:'等式两边的运算',amount:'数值',apply:'两边同时运算',undo:'撤销一步',swapSides:'交换等式左右两边',hint:'提示',next:'下一题',history:'解题步骤',terms:'使用条款',initial:'原方程',add:'加上砝码',subtract:'取走砝码',remove:'取走 x 盒子',divide:'同时除以同一个非零数',stage7Operation:'先在等式两边同时乘以同一个非零整数，去掉分母。',stage7Integer:'先乘以整数去分母。',finishStructure:'先去分母，再进行下一步。',invalid:'请输入有效的整数、小数或分数。',zeroDivide:'除数不能为零。',zeroMultiply:'乘以零会改变原方程的解集。',zeroOperation:'乘以零会改变解集，除数也不能为零。请选择非零数。',toggleSign:'改变符号',addVariable:'加上 x 盒子',chooseSigns:'用分配律去括号',checkSigns:'检查展开式',open:'去括号',openDrop:s=>'在'+s+'去括号 ↓',openFirst:'先把括号内的每一项乘以括号外的数。',openDone:'已去括号！接下来用学过的方法。',signX:p=>'检查含 x 的项，注意 '+p+' 的符号。',signNumber:p=>'检查常数项，注意 '+p+' 的符号。',signLabel:['x 的系数','常数项'],opened:'去括号并合并同类项。',scalePrompt:'两边的每一项同时乘以同一个非零数，化为整系数方程。',scaleDone:'已化为整系数方程！',limit:'数值超出显示范围，请换一种运算。',unchanged:'方程没有变化，请换一种运算。',explain:{addVariable:n=>'两边同时加上 '+(n===1?'x':n+'x'),multiply:n=>'两边同时乘以 '+n,add:n=>'两边同时加上 '+n,subtract:n=>'两边同时减去 '+n,remove:n=>'两边同时减去 '+(n===1?'x':n+'x'),divide:n=>'两边同时除以 '+n},hints:{addVariable:n=>'两边同时加上 '+(n===1?'x':n+'x')+'，消去右边含 x 的项。',add:n=>'两边同时加上 '+n+'，消去左边的常数项。',multiply:n=>'两边的每一项都乘以 '+n+'，化为整系数方程。',subtract:n=>'试着在两边同时减去 '+n+'，消去左边的常数项。',remove:n=>'两边同时减去 '+(n===1?'x':n+'x')+'，消去右边含 x 的项。',divide:n=>'两边同时除以 '+n+'，使 x 的系数为 1。'},success:(n,l,r)=>'解得 x = '+n+'。代入原方程，左边为 '+l+'，右边为 '+r+'。',ready:'看看左边除了 x 还有什么。',balance:'天平'},
+practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量，天平仍然平衡。试着在等式两边同时减去 1。',practiceDone:'进入第 1 关 →',challenge:'60 秒挑战',startChallenge:'开始',stopChallenge:'结束挑战',challengeRules:'在 60 秒内，你能解出多少道整系数方程？解可能是分数。可以使用提示，按解出的方程数计分。',clock:(t,n)=>'剩余 '+t+' 秒 · 已解 '+n+' 题',records:'学习记录',close:'关闭',nickname:'证书姓名（选填）',saveAward:'保存证书 PNG',graduation:'综合成就证书',clearRecords:'清除记录',confirmClear:'要清除此设备上的 BALANCE LAB 记录吗？',gold:'金奖',silver:'银奖',anonymous:'学习者',completion:n=>'已完成全部 '+n+' 题',score:(n,t,p)=>'符号首次答对 '+n+'/'+t+'（'+p+'%）',attempts:n=>'尝试 '+n+' 次',bestScore:n=>'60 秒最佳成绩：'+n+' 题',challengeResult:n=>'挑战结束！解出 '+n+' 题',stageProgress:(n,t)=>'已完成 '+n+'/'+t+' 关',noRecords:'完成一关后即可查看记录和证书。',saveError:'证书保存失败，请重试。',unit:'一元一次方程',title:'BALANCE LAB',intro:'利用等式的性质解方程。',leftSide:'左边',rightSide:'右边',shapeTitle:'回顾解题步骤',mission:(i,n)=>'第 '+i+' / '+n+' 题',nextStage:'下一关 →',again:'重新开始',formNames:['两边都有 x','只有左边有 x','左边只剩含 x 的项','左边只剩一个 x'],goalNames:['消去右边含 x 的项。','消去左边的常数项。','等式两边同时除以同一个非零数，使 x 的系数为 1。','把解代入原方程检验。'],reached:(n,g)=>'现在的形式：'+n+'。'+g,challengeShape:n=>n+'。下一步变成什么形式更容易求解？',puzzleScore:({seconds,moves,points})=>points+' 分 · '+seconds+' 秒 · '+moves+' 步',scoreRule:'初始 1000 分，每秒扣 10 分，每步扣 60 分。动画时间不计入。',complex:'方程仍然同解。想一想下一步怎么做。',penalty:n=>'符号错误：增加 '+n+' 步',familiar:'可以使用之前学过的方法了。',personalBest:(n,b)=>'解出！共 '+n+' 步，最佳 '+b+' 步',quizMode:'分步练习',dropMode:'天平操作',chooseCard:'等式两边同时做什么运算？',drop:'两边同时运算',dropIntro:'等式两边做相同的运算，观察天平的变化。',dropReady:'同一张卡片会落到两边的秤盘上。',dropSelected:l=>'两边同时'+l,dropFalling:'两边同时运算！',moves:(n,b)=>'操作 '+n+' 次'+(b?' · 最佳 '+b:''),multiply:'同时乘以同一个数',level:'关卡',stages:['1 · 加减','2 · 乘除','3 · 两边都有未知数','4 · 化去小数','5 · 去分母','6 · 括号与符号'],quizAddVariable:'加上含未知数的项',quizRemoveVariable:'减去含未知数的项',quizAdd:'两边同时加上',quizSubtract:'两边同时减去',quizMultiply:'两边同时乘以',quizDivide:'两边同时除以',increase:'加 1',decrease:'减 1',operation:'等式两边的运算',amount:'数值',apply:'两边同时运算',undo:'撤销一步',swapSides:'交换等式左右两边',hint:'提示',next:'下一题',history:'解题步骤',terms:'使用条款',initial:'原方程',add:'加上砝码',subtract:'取走砝码',remove:'取走 x 盒子',divide:'同时除以同一个非零数',stage7Operation:'先在等式两边同时乘以同一个非零整数，去掉分母。',stage7Integer:'先乘以整数去分母。',finishStructure:'先去分母，再进行下一步。',invalid:'请输入有效的整数、小数或分数。',zeroDivide:'除数不能为零。',zeroMultiply:'乘以零会改变原方程的解集。',zeroOperation:'乘以零会改变解集，除数也不能为零。请选择非零数。',toggleSign:'改变符号',addVariable:'加上 x 盒子',chooseSigns:'用分配律去括号',checkSigns:'检查展开式',open:'去括号',openDrop:s=>'在'+s+'去括号 ↓',openFirst:'先把括号内的每一项乘以括号外的数。',openDone:'已去括号！接下来用学过的方法。',signX:p=>'检查含 x 的项，注意 '+p+' 的符号。',signNumber:p=>'检查常数项，注意 '+p+' 的符号。',signLabel:['x 的系数','常数项'],opened:'去括号并合并同类项。',scalePrompt:'两边的每一项同时乘以同一个非零数，化为整系数方程。',scaleDone:'已化为整系数方程！',limit:'数值超出显示范围，请换一种运算。',unchanged:'方程没有变化，请换一种运算。',explain:{addVariable:n=>'两边同时加上 '+(n===1?'x':n+'x'),multiply:n=>'两边同时乘以 '+n,add:n=>'两边同时加上 '+n,subtract:n=>'两边同时减去 '+n,remove:n=>'两边同时减去 '+(n===1?'x':n+'x'),divide:n=>'两边同时除以 '+n},hints:{addVariable:n=>'两边同时加上 '+(n===1?'x':n+'x')+'，消去右边含 x 的项。',add:n=>'两边同时加上 '+n+'，消去左边的常数项。',multiply:n=>'两边的每一项都乘以 '+n+'，化为整系数方程。',subtract:n=>'试着在两边同时减去 '+n+'，消去左边的常数项。',remove:n=>'两边同时减去 '+(n===1?'x':n+'x')+'，消去右边含 x 的项。',divide:n=>'两边同时除以 '+n+'，使 x 的系数为 1。'},success:(n,l,r)=>'解得 x = '+n+'。代入原方程，左边为 '+l+'，右边为 '+r+'。',ready:'看看左边除了 x 还有什么。',balance:'天平'},
     ja:{
       practice:'0 · あそび方',practiceGuide:'両皿から同じ数を取っても、てんびんは釣り合うよ。まずは両辺から1を引いてみよう。',
       practiceDone:'ステージ1へ →',challenge:'60秒チャレンジ',startChallenge:'スタート',stopChallenge:'チャレンジを終える',
@@ -1524,7 +1534,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
       complex:'等式は成り立っています。次の操作を考えよう。',penalty:n=>`符号ミス ＋${n}手`,
       familiar:'ここからは前のステージで使った解き方が使えるよ。',
       personalBest:(n,best)=>`解が求まりました！ ${n}回 ／ 自己ベスト ${best}回`,
-      quizMode:'誘導クイズ',dropMode:'てんびん操作',chooseCard:'式を変形する操作を選ぼう',drop:'GO · 両辺に適用',
+      quizMode:'誘導クイズ',dropMode:'てんびん操作',chooseCard:'両辺に何をする？',drop:'両辺にする操作を選ぼう',
       dropIntro:'等式の性質で、式を操る。両辺に同じ操作をしよう。',dropReady:'同じカードが左右の皿に落ちます。',dropSelected:label=>`選んだカード：${label} を両皿へ`,dropFalling:'着地で両辺に同じ操作！',moves:(n,best)=>`操作回数：${n}回${best? ' ／ 最少 '+best+'回':''}`,
       multiply:'同じ数をかける',
       level:'ステージ',stages:['1 · おもりを取り除く','2 · 同じ組に分ける','3 · 両側の x を取り除く','4 · 小数を整数に','5 · 分数を整数に','6 · かっこと符号'],
@@ -1568,7 +1578,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
       complex:'The equation remains equivalent. Think about your next operation.',penalty:n=>`Sign mistakes: +${n} moves`,
       familiar:'Now you can use a move from an earlier stage.',
       personalBest:(n,best)=>`Solved! ${n} operations · Best: ${best}`,
-      quizMode:'Guided Quiz',dropMode:'Balance',chooseCard:'Choose how to transform the equation',drop:'GO · Apply to both sides',
+      quizMode:'Guided Quiz',dropMode:'Balance',chooseCard:'What will you do to both sides?',drop:'Choose an operation',
       dropIntro:'Explore equation transformations by doing the same operation on both sides.',dropReady:'The same card drops onto both pans.',dropSelected:label=>`Selected: ${label} on both pans`,dropFalling:'The same move lands on both sides!',moves:(n,best)=>`Operations: ${n}${best?' · Best: '+best:''}`,
       multiply:'Multiply by the same number',
       level:'Stage',stages:['1 · Remove weights','2 · Make equal groups','3 · Remove x from both sides','4 · Clear decimals','5 · Clear fractions','6 · Brackets and signs'],
@@ -1590,8 +1600,8 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     }
   };
   const preview = new URLSearchParams(location.search);
-  const requestedStage = Number(preview.get('stage'));
-  let stage = requestedStage===7?STAGE7:Number.isInteger(requestedStage)&&requestedStage>=1&&requestedStage<=levels.length?requestedStage-1:0;
+  const requestedStage = preview.has('stage')?Number(preview.get('stage')):1;
+  let stage = requestedStage===0?-1:requestedStage===7?STAGE7:Number.isInteger(requestedStage)&&requestedStage>=1&&requestedStage<=levels.length?requestedStage-1:0;
   let language = 'ja', problem = 0, history = [], feedback = 'ready';
   let replaceAmount = true;
   let mode = preview.get('mode')==='quiz'?'quiz':'drop';
@@ -1599,7 +1609,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
   let signs = null, signPenalty = 0, detoured = false, expansionSlot=0, combining=null;
   let intermediate = null, questionClock = {elapsed:0,since:null};
   let hintLevel=0, hintState=null;
-  let freeOp='subtract',freeRaw='',freeVariable=false,freePart=0;
+  let freeOp='',freeRaw='',freeVariable=false,freePart=0;
   let guideState=null,guideStep=0,guideMessage='',guideOptions=null;
   let stage7Pending=null,stage7Memory={},stage7Notice='';
   const practiceLevel=[[1,1,0,3]];
@@ -1917,6 +1927,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     board.dataset.practiceDrop=String(mode==='drop'&&!challengeRun?.active);
   }
   function freeSelection(){
+    if(!freeOp)return null;
     let raw=freeRaw;if(freeVariable&&(raw===''||raw==='-'))raw=raw==='-'?'-1':'1';
     const amount=parseOperand(raw);
     if(!amount||freeVariable&&['multiply','divide'].includes(freeOp))return null;
@@ -1932,13 +1943,17 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     const issue=selectedCard?apply(current(),...selectedCard).error:null;
     $('drop').disabled=!selectedCard||dropping||Boolean(issue);
     const invalidDenominator=/\/[+-]?0+$/.test(freeRaw);
-    const prompt=invalidDenominator?(ja?'分母を0にすることはできません。':language==='zh'?'分母不能为零。':'A fraction cannot have a zero denominator.'):(ja?'操作を選んで、□に数や文字の項を入力しよう。':(document.documentElement.lang==='zh-CN'?'选择运算，再输入数字或含未知数的项。':'Select an operation, then enter a number or a variable term.'));
-    const fractionPrompt=ja?(freePart===0?'分子を入力。分数ボタンまたは分母の枠で移動。':'分母を入力。分数ボタンまたは分子の枠で移動。'):(freePart===0?(document.documentElement.lang==='zh-CN'?'输入分子，点击分数键或分母框切换。':'Enter numerator. Tap Fraction or denominator to move.'):(document.documentElement.lang==='zh-CN'?'输入分母，点击分数键或分子框切换。':'Enter denominator. Tap Fraction or numerator to move.'));
-    $('dropPreview').replaceChildren(equationContent(dropping?w.dropFalling:issue?w[issue]:invalidDenominator?prompt:freeRaw.includes('/')?fractionPrompt:selectedCard?w.dropSelected(cardLabel(...selectedCard)):prompt));
+    BalanceDesk.preview({
+      state:current(), operation:freeOp, value:freeLabel(), selected:selectedCard,
+      issue:invalidDenominator?(ja?'分母を0にすることはできません。':language==='zh'?'分母不能为零。':'A fraction cannot have a zero denominator.'):issue?w[issue]:'',
+      busy:dropping, expression:equation(current()), render:equationContent,
+      part:freeRaw.includes('/')?freePart:null
+    });
     for(const b of $('cards').querySelectorAll('button')){
       const active=b.dataset.op===freeOp;b.setAttribute('aria-pressed',String(active));b.disabled=dropping;
       const blank=b.querySelector('.free-blank');
       b.dataset.wide=String(active&&(freeRaw.includes('/')||freeLabel().length>2));
+      b.classList.toggle('has-value',active&&freeLabel()!=='□');
       if(active&&freeRaw.includes('/')){
         blank.replaceChildren(makeFractionInput(freeRaw,freePart,dropping,language,part=>{freePart=part;updateDropSelection();}));
         if(freeVariable){const letter=document.createElement('i');letter.className='fraction-x';letter.textContent='x';blank.append(letter);}
@@ -1965,17 +1980,22 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     const bestMoves=best.get(key());$('moveCount').textContent=done&&bestMoves?copy().personalBest(played,bestMoves):copy().moves(played,bestMoves);
     if(!active||done)return;
     const ja=language==='ja';
-    const rows=language==='zh'?[['add','两边同时加上',''],['subtract','两边同时减去',''],['multiply','两边同时乘以',''],['divide','两边同时除以','']]:ja?[['add','両辺に','をたす'],['subtract','両辺から','をひく'],['multiply','両辺に','をかける'],['divide','両辺を','で割る']]:[['add',(document.documentElement.lang==='zh-CN'?'加':'Add'),'to both sides'],['subtract',(document.documentElement.lang==='zh-CN'?'减':'Subtract'),'from both sides'],['multiply',(document.documentElement.lang==='zh-CN'?'两边同时乘以':'Multiply both sides by'),''],['divide',(document.documentElement.lang==='zh-CN'?'两边同时除以':'Divide both sides by'),'']];
-    $('cards').replaceChildren(...rows.map(([op,before,after])=>{
+    const names=ja?['たす','ひく','かける','わる']:language==='zh'?['加','减','乘','除']:['Add','Subtract','Multiply','Divide'];
+    $('cards').replaceChildren(...['add','subtract','multiply','divide'].map((op,i)=>{
       const b=document.createElement('button');b.type='button';b.dataset.op=op;
-      const prefix=document.createElement('span'),blank=document.createElement('span'),suffix=document.createElement('span'),symbol=document.createElement('span');
-      symbol.className='free-symbol';symbol.textContent={add:'+',subtract:'−',multiply:'×',divide:'÷'}[op];symbol.setAttribute('aria-hidden','true');
-      prefix.textContent=before;blank.className='free-blank';suffix.textContent=after;b.append(symbol,prefix,blank,suffix);
+      const label=document.createElement('span'),blank=document.createElement('span'),symbol=document.createElement('span');
+      symbol.className='free-symbol';symbol.textContent=['+','−','×','÷'][i];symbol.setAttribute('aria-hidden','true');
+      label.textContent=names[i];label.className='op-label';blank.className='free-blank';b.append(symbol,label,blank);
+      b.setAttribute('aria-label',names[i]);
       b.onclick=()=>{freeOp=op;if(['multiply','divide'].includes(op))freeVariable=false;updateDropSelection();};return b;
     }));
     $('freeKeys').replaceChildren(...['7','8','9','⌫','4','5','6','−','1','2','3','x','0','/','.','C'].map(key=>{
       const b=document.createElement('button');b.type='button';b.dataset.key=key;b.textContent=key==='/'?(ja?'分数':(document.documentElement.lang==='zh-CN'?'分数':'Fraction')):key;
-      if(key==='x')b.replaceChildren(equationContent('x'));b.onclick=()=>freeKey(key);return b;
+      if(key==='x')b.replaceChildren(equationContent('x'));
+      if(key==='−'){b.textContent='±';b.setAttribute('aria-label',copy().toggleSign);}
+      if(key==='C')b.setAttribute('aria-label',ja?'入力を消す':language==='zh'?'清空输入':'Clear input');
+      if(key==='⌫')b.setAttribute('aria-label',ja?'1文字消す':language==='zh'?'删除一位':'Delete one character');
+      b.onclick=()=>freeKey(key);return b;
     }));updateDropSelection();
   }
   function renderSigns(group){
@@ -2129,10 +2149,12 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
         expression.append(equationContent((before?before+' → ':'')+equation(state)));
       }
       const label=operation==='stage7'?stage7ActionText(stage7Action,amount):operation==='open'?w.opened:operation?explainOperation(operation,amount)+(operation!=='swap'&&groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':(language==='zh'?' 已去括号并化简。':' Expanded brackets and simplified.')):''):w.initial;
-      li.append(expression,' · ',equationContent(label||w.initial));return li;
+      const note=document.createElement('span');note.className='desk-note';note.append(equationContent(label||w.initial));
+      li.append(note,expression);return li;
     }));
     if(combining){for(const text of combining.log){const li=document.createElement('li');li.append(equationContent(text));$('history').append(li);}}
     $('history').scrollTop=$('history').scrollHeight;
+    BalanceDesk.refresh({stage,mode,feedback,busy:dropping,language});
   }
   function structureCommit(next,action,amount){
     const phase=M.phase(next);
@@ -2142,7 +2164,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     stage7Pending=null;stage7Memory={};stage7Notice=action;played++;
     feedback='step';shapeGained=false;hintLevel=0;guideState=null;guideOptions=null;
     selectedCard=null;freeRaw='';freeVariable=false;freePart=0;
-    render();
+    freeOp='';render();
     if(solved(current()))$('next').focus({preventScroll:true});
     return null;
   }
@@ -2170,6 +2192,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
       combine:t('文字の項に印をつけよう。','Identify the variable terms.','找出未知数项。')};
     const example={denominator:'x/2 + x/3 = 5 → 3x + 2x = 30',checkClear:'(x + 1)/2 = 4 → x + 1 = 8',expand:'−2(x − 3) = −2x + 6',combine:'2x + 3 − x + 1 = x + 4'};
     $('feedback').className='';
+    BalanceDesk.revealHint();
     $('feedback').replaceChildren(document.createTextNode(t('ヒント ','Hint ','提示 ')+hintLevel+'/3 · '));
     if(hintLevel===3)$('feedback').append(document.createTextNode(t('例　','Example · ','例　')),equationContent(example[phase]));
     else $('feedback').append(hintLevel===1?first[phase]:messages[phase]);
@@ -2238,7 +2261,8 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
         equationContent(intermediate.text.slice(leftEnd))
       );
     }else{
-      equationNode.replaceChildren(equationContent(combining?combinationEquation(groupFor(state),combining.index):(intermediate?.text??equation(state))));
+      const formula=combining?combinationEquation(groupFor(state),combining.index):(intermediate?.text??equation(state));
+      BalanceDesk.equation(equationNode,formula,equationContent);
     }
     syncQuestionClock();
     const group=groupFor(state);
@@ -2268,7 +2292,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     $('records').disabled=blocked;
     $('challenge').disabled=dropping;
     $('challenge').textContent=challengeActive?w.stopChallenge:w.challenge;
-    $('practiceGuide').hidden=stage!==-1||challengeActive;
+    $('practiceGuide').hidden=stage!==-1||challengeActive||done||history.length>1;
     if(challengeActive)updateClock();
     $('swapSides').hidden=mode!=='drop'||done;
     $('swapSides').disabled=done||dropping||Boolean(signs||combining)||Boolean(apply(state,'swap').error);
@@ -2287,7 +2311,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     $('feedback').replaceChildren(equationContent(combining&&feedback!=='hint'?(feedback==='combineError'?(language==='ja'?'もう一度，符号と計算を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查符号和计算。':'Check the signs and calculation again.')):(language==='ja'?'展開できたね。同じ種類の項をまとめよう。':(document.documentElement.lang==='zh-CN'?'已去括号，请合并同类项。':'Expansion complete. Combine like terms.'))):feedbackText));
     const applied=latest.operation&&latest.operation!=='open'&&latest.operation!=='stage7'
       ?(latest.operation==='swap'?equation(history.at(-2).state)+' → '+equation(state):sameOperation(history.at(-2).state,latest.operation,latest.amount)):'';
-    if(feedback==='ready'&&!done&&!combining&&!group)$('feedback').textContent='';
+    if(feedback==='ready'&&!done&&!combining)$('feedback').textContent='';
     if(feedback==='step'&&latest.operation!=='swap'&&detoured&&!done&&mode==='drop'&&latest.operation!=='open'&&latest.operation!=='stage7'&&!group&&!combining){
       const alternative=beforeSuggestion(history.at(-2)?.state);
       if(alternative)$('feedback').append(document.createElement('br'),alternative);
@@ -2311,7 +2335,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     detoured=false;
     signs=null;combining=null;
     shapeGained=false;
-    selectedCard=null;freeRaw='';freeVariable=false;freePart=0;freeOp='subtract';
+    selectedCard=null;freeRaw='';freeVariable=false;freePart=0;freeOp='';
     $('amount').value=1;
     replaceAmount=true;
     render();
@@ -2388,12 +2412,19 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     const ja=language==='ja';
     if(guideState!==state||!guideOptions){guideState=state;guideStep=0;guideMessage='';guideOptions=quizPlan(state);}
     if(!guideOptions){panel.textContent=ja?'式が大きくなりすぎました。1手戻してから再挑戦してください。':(document.documentElement.lang==='zh-CN'?'方程超出显示范围。撤销一步再试。':'The equation is too large. Undo a step and try again.');return;}
+    BalanceDesk.guide(guideStep);
     const {op,n,correct,operations,results}=guideOptions;
     const p=document.createElement('p');p.className='guide-kicker';p.textContent=(ja?'STEP ':'STEP ')+(guideStep+1)+' / 2';
     const title=document.createElement('h2');
     const target={multiply:ja?'分母（または小数の桁）をそろえるために、両辺に何をかける？':(document.documentElement.lang==='zh-CN'?'乘以几可以消去公分母？':'Which multiplication clears the current common denominator?'),remove:ja?'右辺の文字の項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去右边含未知数的项？':'Which operation cancels the variable on the right?'),addVariable:ja?'右辺の文字の項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去右边含未知数的项？':'Which operation cancels the variable on the right?'),subtract:ja?'左辺の定数項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的常数项？':'Which operation cancels the constant on the left?'),add:ja?'左辺の定数項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的常数项？':'Which operation cancels the constant on the left?'),divide:ja?'x の係数を1にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样使 x 的系数为 1？':'Which operation makes the coefficient of x equal to one?')};
-    title.textContent=guideStep===0?target[op]:(ja?'計算すると、どの式になる？':(document.documentElement.lang==='zh-CN'?'运算后得到哪个方程？':'Which equation results from this operation?'));
-    const expr=document.createElement('div');expr.className='guide-current';expr.append(equationContent(guideStep===0?equation(state):sameOperation(state,op,n,true)));
+    const aim=ja?target[op].replace('を0にする操作は？','を0にするには、両辺に何をする？').replace('を1にする操作は？','を1にするには、両辺に何をする？'):target[op];
+    title.append(equationContent(guideStep===0?aim:(ja?'計算すると、どの式になる？':(document.documentElement.lang==='zh-CN'?'运算后得到哪个方程？':'Which equation results from this operation?'))));
+    const expr=document.createElement('div');expr.className='guide-current';
+    if(guideStep===0){
+      expr.hidden=ja||op==='multiply';
+      expr.classList.add('guide-both');
+      expr.textContent=copy().chooseCard;
+    }else expr.append(equationContent(sameOperation(state,op,n,true)));
     const choices=document.createElement('div');choices.className='guide-choices';
     const msg=document.createElement('p');msg.className='guide-message';msg.setAttribute('role','status');msg.textContent=guideMessage?(ja?'もう一度、両辺の操作を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查等式两边的运算。':'Check the operation on both sides again.')):'';
     const list=guideStep===0?operations:results;
@@ -2510,7 +2541,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     }
   }
   function fall(label,operation,targets,onImpact){
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(BalanceDesk.showingSteps()||matchMedia('(prefers-reduced-motion: reduce)').matches){
       onImpact();
       return;
     }
@@ -2534,9 +2565,9 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     });
     const furthest=Math.max(...falling.map(({distance})=>distance));
     // A fixed duration keeps short drops on narrow screens easy to follow.
-    const duration=challengeRun?.active?450:1450;
+    const duration=challengeRun?.active?450:document.body.dataset.br2Theme==='fun'?900:540;
     // Show the operation on both cards before they start moving in practice.
-    const launch=performance.now()+(challengeRun?.active?0:220);
+    const launch=performance.now()+(challengeRun?.active?0:110);
     function frame(now){
       const progress=Math.max(0,(now-launch)/duration);
       if(progress>=1){
@@ -2615,7 +2646,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     dropping=true;
     render();
     fall(cardLabel(operation,amount),operation,[$('left'),$('right')],()=>{
-      selectedCard=null;freeRaw='';freeVariable=false;freePart=0;
+      selectedCard=null;freeRaw='';freeVariable=false;freePart=0;freeOp='';
       dropping=false;
       perform(operation,amount);
     });
@@ -2635,7 +2666,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     guideState=null;guideOptions=null;guideStep=0;
     signs=null;
     selectedCard=null;freeRaw='';freeVariable=false;freePart=0;
-    shapeGained=false;
+    freeOp='';shapeGained=false;
     feedback='ready';
     render();
   };
@@ -2951,6 +2982,7 @@ star(1200,880,19,G)
      setTimeout(()=>URL.revokeObjectURL(link.href),5000);
     }catch(error){$('awardError').textContent=w.saveError;console.warn('Certificate render failed',error.name,error.message==='width'?'width':'canvas')}
   };
+  BalanceDesk.init();
   selectStage(stage);
   translate();
   document.addEventListener('visibilitychange',syncQuestionClock);
@@ -2998,5 +3030,5 @@ star(1200,880,19,G)
  document.addEventListener('click',e=>{if(root.open&&!root.contains(e.target))root.open=false});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.open&&!document.getElementById('teacherMenu').open){root.open=false;label.focus()}});
  root.addEventListener('toggle',()=>{if(!root.open)document.getElementById('teacherMenu').open=false});
-})();</script><script src="./focus-layout.js"></script><script src="./lesson-tools.js"></script></body>
+})();</script><script src="./focus-layout.js?v=desk1"></script><script src="./lesson-tools.js"></script></body>
 </html>
