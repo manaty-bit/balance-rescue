@@ -457,3 +457,6 @@ body.desk-focus #focusWork .br2-header{grid-column:1/-1}
  #focusWork .board #deskVisual:has(.stage7-weight) .pan{min-height:31px}
  #focusWork .board #deskVisual .stage7-pan-row .stage7-weight{min-height:26px;padding-block:0}
 }
+/* While fonts or the next resize are pending, preserve the leading term of a wide MathML equation. */
+#focusWork .board #equation[data-stage7]{justify-content:flex-start;overflow-x:auto}
+#focusWork .board #equation[data-stage7]>math{margin-inline:auto;max-width:none;flex:none}
