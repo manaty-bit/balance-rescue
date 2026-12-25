@@ -47,45 +47,9 @@
     html[data-appearance=dark] body.focus-compact .top-navigation .mode-tabs button:not([aria-pressed=true]){color:#eef4fb}
     html[data-appearance=dark] #focusClock{color:#eef4fb}
     html[data-appearance=dark] #challengeClock{color:#c3e6ff}
-    /* Let the pans grow with their contents. Keep full-size touch targets. */
-    @media(max-width:580px) and (orientation:portrait){
-      body[data-mode=drop]:has(#dropControls:not([hidden])) {
-        & #focusBar{margin-bottom:4px}
-        & .play-layout,& .workbench{gap:6px}
-        & .board{padding-block:4px}
-        & .board-top{margin-bottom:1px}
-        & #equation{margin-bottom:3px;padding-block:2px}
-        & .board .pans{margin-top:clamp(4px,calc(20svh - 128px),28px)}
-        & .pan-label{margin-bottom:0}
-        & .board .pan{min-height:clamp(43px,calc(25svh - 122px),83px);padding-block:2px}
-        & .scale{height:23px}
-        & .hangers{height:6px}
-        & .scale::before,& .scale::after{top:5px}
-        & .scale::after{border-width:0 12px 17px}
-        & .control-panel{padding:5px 9px 10px}
-        & #dropControls{gap:4px}
-        & #dropControls>div:first-child{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px}
-        & [data-label=chooseCard]{font-size:.8rem;line-height:1.3}
-        & #swapSides{grid-area:1/2;margin:0;padding:3px;line-height:1.25}
-        & #cards{grid-column:1/-1;margin:0;row-gap:4px}
-        & #cards button[data-op]{min-height:44px;padding-block:2px}
-        & #freeKeys{row-gap:4px}
-        & #drop{min-height:44px}
-        /* Leave space for two full rows of weights with browser bars open. */
-        @media(max-height:715px){
-          & #dropControls{grid-template-columns:minmax(0, 2fr) minmax(0, 3fr);column-gap:8px}
-          & #dropControls>div:first-child{display:contents}
-          & [data-label=chooseCard]{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-          & #freeKeys,& #dropPreview{grid-column:1/-1}
-          & #swapSides{grid-area:3/1;font-size:.74rem}
-          & .drop-action{grid-area:3/2}
-          & #drop{padding:4px;line-height:1.2}
-        }
-      }
-    }
     @media(min-width:1100px){
-      body.focus-compact main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "clock" "work";align-items:start;column-gap:10px}
-      body.focus-compact main[data-dock-open]{grid-template-columns:232px minmax(0,1fr);grid-template-areas:"bar bar" "clock clock" "dock work"}
+      body.focus-compact main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"clock" "work";align-items:start;column-gap:10px}
+      body.focus-compact main[data-dock-open]{grid-template-columns:232px minmax(0,1fr);grid-template-areas:"clock clock" "dock work"}
       #focusDock{padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
       #focusBar{max-width:100%}
       #focusMenu{flex:0 1 auto;min-width:240px;max-width:70%}
@@ -99,13 +63,13 @@
   const bar = document.createElement('div');
   bar.id = 'focusBar';
   bar.innerHTML = '<button type="button" id="focusMenu" aria-expanded="false">'+icon('M3 5h18M3 12h18M3 19h18')+'<span id="focusSelection"></span><span aria-hidden="true">▾</span></button><button type="button" id="focusHeader" aria-expanded="true"></button>';
-  main.prepend(bar);
+  main.before(bar);
   const clock = document.createElement('div');
   clock.id = 'focusClock'; clock.hidden = true;
   const challengeClock = $('challengeClock');
   const stop = document.createElement('button');stop.type='button';stop.id='focusStop';
   stop.onclick = () => $('challenge').click();
-  clock.append(challengeClock, stop);bar.after(clock);
+  clock.append(challengeClock, stop);main.prepend(clock);
   const dock = document.createElement('aside');dock.id='focusDock';dock.hidden=true;
   const drawer = document.createElement('dialog');drawer.id='focusDrawer';drawer.setAttribute('aria-labelledby','focusPanelTitle');
   const head = document.createElement('div');head.id='focusPanelHead';
@@ -118,9 +82,9 @@
   let open = false, headerHidden = read('header');
   const words = () => {
     const lang=document.documentElement.lang;
-    return lang==='ja'?['学習メニュー','閉じる','ヘッダーを表示','ヘッダーを隠す','終了','学習','授業中']:
-      lang==='zh-CN'?['学习菜单','关闭','显示标题栏','隐藏标题栏','结束','学习','授课中']:
-      ['Learning menu','Close','Show header','Hide header','End','Learn','Class'];
+    return lang==='ja'?['学習メニュー','閉じる','集中を終了してヘッダーを表示','集中モードでヘッダーを隠す','終了','学習','授業中']:
+      lang==='zh-CN'?['学习菜单','关闭','退出专注模式','进入专注模式','结束','学习','授课中']:
+      ['Learning menu','Close','Exit focus and show header','Focus and hide header','End','Learn','Class'];
   };
   function paint(){
     const w=words(), random=document.body.classList.contains('br2-practice');
@@ -138,12 +102,16 @@
     headerToggle.setAttribute('aria-controls',header.id);
     headerToggle.setAttribute('aria-label',headerHidden?w[2]:w[3]);
     headerToggle.title=headerHidden?w[2]:w[3];
-    headerToggle.innerHTML=icon(headerHidden?'M6 9l6 6 6-6':'M6 15l6-6 6 6');
+    const title=document.documentElement.lang==='ja'?['集中','集中を終了']:document.documentElement.lang==='zh-CN'?['专注','退出专注']:['Focus','Exit focus'];
+    headerToggle.textContent=title[Number(headerHidden)];
+    headerToggle.setAttribute('aria-pressed',String(headerHidden));
     stop.textContent=w[4];clock.hidden=challengeClock.hidden;
   }
   function renderHeader(){
     if(headerHidden) $('appSettings').open=false;
-    header.hidden=headerHidden;paint();
+    header.hidden=headerHidden;
+    document.body.classList.toggle('desk-focus',headerHidden);
+    paint();
   }
   function renderPanel(){
     if(drawer.open)drawer.close();
@@ -162,13 +130,15 @@
     if(!open&&focus&&!document.querySelector('dialog[open]'))toggle.focus({preventScroll:true});
   }
   toggle.onclick=()=>change(!open);
+  nav.append(document.querySelector('.shape-panel'),document.querySelector('.guidance > .bl-study'));
+  BalanceDesk.mountSteps();
   $('focusClose').onclick=()=>change(false);
   headerToggle.onclick=()=>{headerHidden=!headerHidden;save('header',headerHidden);renderHeader();};
   drawer.addEventListener('cancel',event=>{event.preventDefault();change(false);});
   drawer.addEventListener('click',event=>{if(event.target!==drawer)return;const r=drawer.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)change(false);});
   nav.addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button||button.disabled)return;
-    if(button.matches('[data-stage],#dropMode,#quizMode,#challenge,#records,.br2-nav button')&&!desktop.matches)change(false);
+    if(button.matches('[data-stage],#dropMode,#quizMode,#challenge,#records,#to-paper,.br2-nav button')&&!desktop.matches)change(false);
     paint();
   });
   desktop.addEventListener('change',()=>{change(read(desktop.matches?'desktop':'mobile'),false,false);});

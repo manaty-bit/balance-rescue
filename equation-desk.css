@@ -1,0 +1,459 @@
+/* A single rail for navigation. Only the board and the current task stay in the work area. */
+body.focus-compact {
+ --desk-paper:#fffef8;--desk-key:#f0f5f3;--desk-border:#cdded8;--desk-fg:#143c34;
+ --desk-soft:#e0f2eb;--desk-ink:#095b49;--desk-primary:#106550;--desk-on:#fff;
+ --desk-hover:#e4eee9;--desk-muted:#476860;--desk-note:#fff0cb;--desk-note-ink:#754908;
+ --desk-gap:clamp(8px,1.3vw,22px);--desk-width:min(calc(100% - 2 * var(--desk-gap)),1680px);
+ --desk-head:54px;--desk-toggle:92px;
+}
+html[data-appearance=dark] body.focus-compact{
+ --desk-paper:#172638;--desk-key:#304155;--desk-border:#566f85;--desk-fg:#f2f5fa;
+ --desk-soft:#214b49;--desk-ink:#aff4df;--desk-primary:#91e5cc;--desk-on:#10372f;
+ --desk-hover:#41586b;--desk-muted:#c3d6e2;--desk-note:#604722;--desk-note-ink:#fff0bb;
+}
+body.focus-compact :is(main,#focusAppHeader,footer){width:var(--desk-width);margin-inline:auto}
+body.focus-compact #focusAppHeader{height:var(--desk-head);padding:0 var(--desk-toggle) 0 51px;gap:6px}
+#focusAppHeader h1{flex:none;font-size:clamp(1rem,2.2vw,1.4rem);letter-spacing:-.04em}
+body.focus-compact #focusBar{height:var(--desk-head);position:relative;z-index:21;width:var(--desk-width);margin:calc(-1 * var(--desk-head)) auto 0;justify-content:space-between;pointer-events:none}
+body.focus-compact.desk-focus #focusBar{margin-top:0}
+body.focus-compact #focusBar button{pointer-events:auto;display:flex;align-items:center;justify-content:center;color:var(--desk-fg);box-shadow:none;min-width:44px;height:44px;border:0;flex:none;background:transparent}
+#focusAppHeader #appSettings>summary{background:transparent;border:0;color:var(--desk-fg);padding-inline:7px}
+#focusAppHeader #appSettings .app-settings-menu{right:0;top:calc(100% + 1px);z-index:33}
+body.focus-compact #focusBar #focusHeader{font-size:.88rem;color:var(--desk-ink);background:var(--desk-soft);padding:5px 12px;min-width:calc(var(--desk-toggle) - 6px)}
+body.focus-compact #focusBar #focusMenu{padding:5px 10px;gap:8px;text-align:left}
+#focusMenu span{display:none}
+body.desk-focus #focusBar #focusMenu{min-width:44px;max-width:calc(100% - 122px)}
+body.desk-focus #focusSelection{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.focus-compact #focusBar button:is(:hover,[aria-expanded=true]:first-child){background:var(--desk-hover)}
+body.focus-compact main{align-items:start}
+body.focus-compact #focusClock:not([hidden]){justify-content:center;margin:0 0 4px;padding:0}
+#focusClock:not([hidden]) #challengeClock{padding:2px;font-variant-numeric:tabular-nums}
+#focusDock .shape-panel,#focusDrawer .shape-panel{order:5;min-width:0;padding:10px;overflow-wrap:anywhere}
+.top-navigation .bl-study{order:6}
+.br2-practice .top-navigation :is(.shape-panel,.bl-study){display:none!important}
+#focusWork{min-width:0}
+@media(min-width:940px){
+ body:not(.desk-focus) #focusBar #focusMenu{padding-inline:12px;max-width:45%;margin-left:245px;justify-content:flex-start}
+ body:not(.desk-focus) #focusBar #focusMenu span{display:block}
+ body:not(.desk-focus) #focusSelection{font-size:.88rem;color:var(--desk-muted);width:max-content}
+ body.focus-compact #focusAppHeader{padding-left:0}
+}
+@media(max-width:939px){
+ body.focus-compact{--desk-toggle:69px;--desk-head:50px}
+ #focusAppHeader h1{font-size:clamp(.95rem,4.4vw,1.2rem)}
+ #focusAppHeader .brand .ml-brand-symbol{width:35px}
+ body.focus-compact #focusBar #focusHeader{padding-inline:8px;font-size:.82rem}
+ #focusAppHeader #appSettings>summary{font-size:.8rem;padding-inline:4px}
+}
+@media(max-width:580px){
+ body.focus-compact #focusDrawer{inset:auto 0 0;width:100%;height:auto;max-height:87dvh;padding:0 13px calc(14px + env(safe-area-inset-bottom));border-radius:21px 21px 0 0;border:0;animation:none}
+ #focusDrawer #focusPanelHead{position:sticky;top:0;z-index:1;background:inherit;padding:7px 0 4px;margin-bottom:4px}
+ #focusDrawer .top-navigation .stage-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #focusDrawer .stage-buttons button{min-width:0;padding-inline:3px}
+ #focusAppHeader:has([data-teacher]) h1{font-size:.85rem;flex-shrink:1}
+}
+@media(max-width:374px){
+ body.focus-compact{--desk-toggle:56px;--desk-gap:5px}
+ body.focus-compact #focusAppHeader{padding-left:43px;gap:0}
+ #focusAppHeader h1{font-size:.84rem;flex-shrink:1}
+ #focusAppHeader .brand .ml-brand-symbol{width:30px}
+}
+body.focus-compact:not(.br2-practice) #focusWork .play-layout{
+ display:grid;grid-template-columns:minmax(0,1.62fr) minmax(355px,1fr);align-items:stretch;gap:0;
+ border:1px solid var(--desk-border);border-radius:18px;background:var(--paper);
+ min-height:min(calc(100dvh - var(--desk-head) - 46px),850px)
+}
+#focusWork .play-layout .workbench,#focusWork .play-layout .guidance{display:contents!important}
+body #focusWork .board{
+ position:relative!important;inset:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
+ width:100%;min-width:0;order:0;gap:6px;padding:14px clamp(14px,2vw,32px) 20px;
+ border:0;border-radius:17px 0 0 17px;box-shadow:none;color:var(--desk-fg);grid-column:auto;grid-row:auto;
+}
+body[data-mode=drop] #focusWork .board{background:var(--desk-paper)}
+body[data-mode=quiz] #focusWork .board{background:var(--paper)}
+#focusWork .board::before{display:none}
+#focusWork .board-top{align-items:center;flex-wrap:nowrap;gap:5px;line-height:1.25;min-height:44px;margin:0;color:var(--desk-muted)}
+.desk-progress{display:flex;min-width:0;align-items:center;gap:6px 12px;flex-wrap:wrap}
+#deskStage{font-size:.78rem;letter-spacing:.04em;font-weight:800;color:var(--desk-ink)}
+#deskStage::after{content:'';display:inline-block;margin-left:12px;width:1px;height:1em;vertical-align:middle;background:var(--desk-border)}
+#deskStage+#moveCount{order:3;padding:0;font-size:.8rem;margin:0;color:var(--desk-muted);font-weight:500}
+#deskViews{display:flex;flex:none;gap:2px;align-items:center;background:var(--desk-key);border-radius:13px;padding:2px}
+#deskViews button{min-height:44px;padding:5px 13px;border:0;border-radius:11px;font-size:.88rem;background:transparent;color:var(--desk-muted);box-shadow:none}
+#deskViews button[aria-pressed=true]{background:var(--paper);color:var(--desk-ink);box-shadow:0 1px 4px #112e2820}
+#focusWork .board #equation,#deskBoth{
+ position:relative;display:flex;justify-content:center;align-items:center;flex-wrap:nowrap;gap:0;
+ width:100%;min-width:0;max-width:100%;margin:0;padding:0;border:none;color:var(--desk-fg);
+ font:400 clamp(2.3rem,5vw,5.2rem)/1.23 var(--math-display);
+ background:transparent;letter-spacing:normal;box-shadow:none;overflow:visible;white-space:nowrap
+}
+#focusWork .board #equation[data-simplifying]{color:var(--desk-ink);background:var(--desk-soft)}
+body.desk-focus #focusWork #equation{font-size:clamp(3rem,6.1vw,6.4rem)}
+#focusWork .board #equation>math{margin:0;max-width:none}
+.desk-side{flex:1 0 0%;display:block;min-width:0;text-align:left}
+.desk-side:first-child{text-align:right}
+.desk-equals{flex:none;white-space:normal;line-height:1.2;font-size:inherit}
+.desk-equals{margin-inline:.277778em}
+.desk-bin{margin-inline:.222222em}
+#equation.desk-long .desk-side,#deskBoth.desk-long .desk-side{white-space:normal;overflow-wrap:anywhere}
+#focusWork .board #equation.desk-long>math{max-width:100%;overflow:auto}
+#deskMessage{display:grid;align-content:center;min-width:0;min-height:86px;text-align:center;color:var(--desk-muted);line-height:1.4}
+#deskMessage:has(#deskPreview[hidden]):has(#feedback:empty){min-height:0}
+#deskMessage #feedback,#deskMessage #dropPreview{min-height:0;padding:0;margin:0;overflow-wrap:anywhere;font-size:clamp(.9rem,1.5vw,1.06rem)}
+#deskMessage #dropPreview:not([hidden]){color:#913227;font-size:.88rem}
+html[data-appearance=dark] #deskMessage #dropPreview:not([hidden]){color:#ffbeb4}
+#deskMessage #feedback:empty,.board:not(.desk-hint) #deskMessage:has(#deskPreview:not([hidden])) #feedback,
+.desk-hint #deskPreview,.desk-hint #dropPreview,.desk-busy #deskMessage #feedback{display:none}
+.desk-hint #deskMessage #feedback{padding:8px;border-radius:10px;background:var(--desk-note);color:var(--desk-note-ink)!important}
+#deskMessage #feedback.good{font-weight:700;color:var(--desk-ink)}
+#deskCaption{display:block;color:var(--desk-muted);font-size:.83rem;font-weight:600;margin-bottom:5px}
+#deskBoth{font-size:clamp(1.7rem,3.1vw,3.2rem);line-height:1.4}
+#deskBoth math,#drop math{font-family:var(--math-display);font-size:inherit;math-style:normal}
+.desk-change{display:inline-block;background:var(--desk-soft);color:var(--desk-ink);margin-left:.12em;padding-right:.14em;border-radius:.2em}
+.desk-change .desk-bin{margin-left:.11em}
+#deskVisual{position:relative;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(175px,28dvh,300px)}
+#focusWork .board #deskVisual .pans{margin:0;gap:6%}
+#deskVisual .pan-label{font-size:.9rem;color:var(--desk-muted);margin-bottom:7px}
+#focusWork .board #deskVisual .pan{padding:3px 2px;min-height:126px;border-bottom-width:5px}
+#focusWork .board[data-aiming=true] .pan{outline:none;background:transparent}
+#deskVisual .pan-row[style*="--fit-tile"] .token{font-size:var(--fit-tile)}
+#deskVisual .pan-row .desk-lift{outline:2px dashed var(--desk-note-ink);outline-offset:-2px;transform:translateY(-5px);background:var(--desk-note);color:var(--desk-note-ink);box-shadow:none}
+.desk-lift .token-value{position:relative}
+.desk-lift .token-value::after{content:'';position:absolute;left:50%;top:50%;width:1em;border-top:2px solid currentColor;transform:translate(-50%,-50%) rotate(-45deg)}
+.desk-steps #deskVisual :is(.pans,.scale){visibility:hidden}
+#deskVisual .history-panel{position:absolute;inset:0;display:flex;background:transparent!important;padding:0;min-height:0;min-width:0;border:0;box-shadow:none}
+#deskVisual .history-panel h2,#appliedEquation{display:none}
+#deskVisual #history{flex:1;max-height:none;margin:0;padding:0;list-style:none;overflow:auto;overscroll-behavior:contain;line-height:1.3;border-top:1px solid var(--desk-border)}
+#deskVisual #history li{padding:8px 2px;border:0;background:none;color:var(--desk-fg);text-align:center;font-size:1rem;overflow-wrap:anywhere}
+#history .desk-note{display:block;color:var(--desk-muted);font:500 .86rem/1.35 system-ui,sans-serif}
+#history .history-equation{display:block;font-size:clamp(1.1rem,1.8vw,1.6rem);font-weight:400}
+#history li:last-child .history-equation{color:var(--desk-ink)}
+#focusWork .guidance .control-panel{order:1;grid-row:auto;grid-column:auto;border:0;border-left:1px solid var(--desk-border);border-radius:0 17px 17px 0;box-shadow:none;display:flex;flex-direction:column;min-width:0;gap:10px;justify-content:center;padding:clamp(12px,1.65vw,26px)}
+#deskTools,#deskTools #controls{display:flex;align-items:center;gap:5px;margin:0;flex-wrap:nowrap;min-width:0}
+#deskTools{justify-content:flex-end}
+#deskQuestion{flex:1;font-size:clamp(.97rem,1.5vw,1.24rem);line-height:1.3;color:var(--desk-fg)}
+#deskTools button:not(.primary){font-size:.85rem;font-weight:650;white-space:nowrap;min-width:44px;min-height:44px;padding:5px 8px;background:transparent;color:var(--desk-ink);border:0;box-shadow:none;margin:0}
+#deskTools button#swapSides{width:auto;font-size:1.45rem}
+#deskTools button:not(:disabled):hover,#deskViews button:not(:disabled):hover{background:var(--desk-hover)}
+#deskTools #hint{background:var(--desk-soft)}
+#deskTools #next{min-width:110px;flex:1;min-height:48px;padding:8px}
+#deskTools:has(#next:not([hidden])) #controls{width:100%;flex-wrap:wrap}
+#deskTools:has(#next:not([hidden])) #hint{display:none}
+#focusWork #dropControls{grid-template-columns:minmax(0,1fr);display:grid;row-gap:clamp(8px,1.7vh,18px);margin:0}
+#dropControls .operation-head{display:contents!important}
+#dropControls #cards,#dropControls #freeKeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1vh,11px);margin:0}
+#dropControls #cards button[data-op]{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;min-height:clamp(60px,9vh,84px);min-width:0;margin:0;padding:3px 2px;border:1px solid var(--desk-border);border-radius:12px;color:var(--desk-muted);background:var(--paper);font-size:.85rem;line-height:1.16;box-shadow:none}
+#dropControls #cards button[data-op][aria-pressed=true]{color:var(--desk-ink);background:var(--desk-soft);border-color:var(--desk-primary);box-shadow:inset 0 0 0 1px var(--desk-primary)}
+#dropControls #cards button[data-op]:hover:not(:disabled):not([aria-pressed=true]){background:var(--desk-hover)}
+#cards .free-symbol{font:400 1.7rem/1 var(--math-display)}
+#cards .free-blank{display:none}
+#cards button.has-value .free-blank{display:flex;max-width:100%;min-width:0;min-height:0;border:0;border-radius:5px;padding:0 2px;background:transparent;color:inherit;font:400 1.28rem/1.2 var(--math-display);overflow-wrap:anywhere}
+#cards button.has-value .op-label{display:none}
+#cards button.has-value .fraction-editor{min-width:0;width:100%;gap:2px}
+#cards .fraction-editor .fraction-cell{grid-template-columns:auto minmax(0,1fr);gap:2px;min-height:29px;padding:2px}
+#cards .fraction-editor .fraction-digit{min-width:0;font-size:1.03rem}
+#cards .fraction-editor .fraction-label{font-size:.62rem}
+#dropControls #freeKeys button{min-height:clamp(46px,7.3vh,74px);padding:3px 2px;border-radius:11px;font-size:1.26rem;line-height:1.17;font-weight:700;color:var(--desk-fg);background:var(--desk-key);border:1px solid transparent;box-shadow:none}
+#dropControls #freeKeys button[data-key=x]{font-weight:400;font-size:1.55rem}
+#dropControls #freeKeys button:is([data-key="/"],[data-key="C"],[data-key="−"],[data-key="⌫"]){color:var(--desk-ink);font-size:1rem}
+#dropControls #freeKeys button:not(:disabled):hover{background:var(--desk-hover)}
+#dropControls #freeKeys button[aria-pressed=true]{border-color:var(--desk-primary);background:var(--desk-soft);color:var(--desk-ink)}
+#dropControls .drop-action{grid-area:auto;display:block;margin:0}
+#dropControls #drop{display:block;width:100%;min-height:clamp(50px,8vh,75px);margin:0;border:0;padding:6px;font-size:clamp(1.03rem,1.6vw,1.32rem);font-weight:750;line-height:1.24;color:var(--desk-on);background:var(--desk-primary);box-shadow:none;border-radius:12px}
+#dropControls #drop:disabled{opacity:1;color:var(--desk-muted);background:var(--desk-key)}
+#dropControls #drop:not(:disabled):hover{filter:brightness(1.08)}
+body.focus-compact .control-panel #signPenalty{margin:0}
+body.focus-compact #practiceGuide:not([hidden]){margin:0 0 4px;font-size:.83rem}
+@media(prefers-reduced-motion:no-preference){
+ #deskVisual .token{transition:transform .16s ease}
+ #freeKeys button:not(:disabled):active,#cards button:not(:disabled):active,#drop:not(:disabled):active{transform:translateY(1px)}
+}
+@media(max-width:1099px),(max-height:650px){
+ #deskStage+#moveCount,#focusWork .mission-dots{display:none}
+ #focusWork .guidance .control-panel{padding:10px;gap:6px}
+ #focusWork #dropControls{row-gap:8px}
+ #dropControls #cards button[data-op]{min-height:54px;flex-direction:row;gap:4px;font-size:.8rem}
+ #cards .free-symbol{font-size:1.32rem}
+ #deskQuestion{font-size:.98rem}
+ #deskTools button:not(.primary){padding:4px;font-size:.8rem}
+ #deskTools,#deskTools #controls{gap:3px}
+ #deskViews button{padding:2px 9px;font-size:.8rem}
+ #deskStage{font-size:.74rem}
+ #focusWork .board-top{font-size:.8rem}
+ #deskStage::after{margin-left:6px}
+ .desk-progress{gap:4px 7px}
+ #dropControls #freeKeys button{min-height:clamp(44px,6.5dvh,64px);font-size:1.16rem}
+ #dropControls #freeKeys button[data-key="/"]{font-size:.87rem}
+ #dropControls #drop{min-height:clamp(46px,7vh,58px)}
+ #dropControls #cards,#dropControls #freeKeys{gap:6px}
+ #dropControls #cards:has(.fraction-editor) {grid-template-columns:repeat(4,minmax(0,1fr))}
+ #dropControls #cards:has(.fraction-editor) button{flex-direction:column}
+ #dropControls #cards:has(.fraction-editor) .has-value{flex-direction:row;gap:1px}
+ #cards button.has-value:has(.fraction-editor) .free-blank{padding:0;gap:1px}
+ #cards .fraction-editor .fraction-cell{grid-template-columns:1fr;min-height:27px;gap:0}
+ #cards .fraction-editor .fraction-cell .fraction-digit{font-size:.94rem}
+ #cards .fraction-editor .fraction-label{font-size:.56rem}
+}
+@media(max-width:940px),(max-height:650px){
+ body.focus-compact:not(.br2-practice) #focusWork .play-layout{grid-template-columns:minmax(0,1.2fr) minmax(318px,1fr)}
+ #focusWork .board #deskVisual .pan{min-height:86px}
+ #focusWork .board{padding:10px}
+ .desk-progress{display:grid}
+ #deskStage::after{display:none}
+ #deskMessage{min-height:56px}
+}
+@media(max-width:699px),(max-width:820px) and (orientation:portrait){
+ body.focus-compact:not(.br2-practice) #focusWork .play-layout{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(min-content,1fr) auto;min-height:calc(100dvh - var(--desk-head) - 10px)}
+ main:has(#focusClock:not([hidden])) #focusWork .play-layout{min-height:auto!important}
+ body #focusWork .board{border-radius:17px 17px 0 0;padding:6px 12px 9px;gap:4px}
+ #focusWork .guidance .control-panel{border-radius:0 0 17px 17px;border-left:0;border-top:1px solid var(--desk-border);padding:6px 11px 10px;gap:6px}
+ #focusWork .board-top{font-size:.85rem}
+ #focusWork .board #equation{font-size:clamp(2.05rem,9.8vw,3.6rem)}
+ body.desk-focus #focusWork #equation{font-size:clamp(2.35rem,12vw,4.2rem)}
+ #deskBoth{font-size:clamp(1.36rem,6.5vw,2.55rem)}
+ #deskVisual{min-height:clamp(105px,calc(30dvh - 95px),190px)}
+ #focusWork .board #deskVisual .pan{min-height:clamp(45px,calc(23dvh - 105px),124px);padding:2px 1px;border-bottom-width:4px}
+ #deskVisual .pan-label{font-size:.78rem;margin-bottom:6px}
+ #deskVisual .scale{height:24px}
+ #deskVisual .hangers{height:7px}
+ #deskVisual .scale::before,#deskVisual .scale::after{top:6px}
+ #deskVisual .scale::after{border-width:0 12px 18px}
+ #dropControls #cards button[data-op]{min-height:clamp(44px,6vh,60px)}
+ #focusWork #dropControls{row-gap:clamp(5px,1dvh,10px)}
+ #dropControls #freeKeys button{min-height:clamp(44px,6.1dvh,64px)}
+ #deskStage+#moveCount{display:none}
+ #deskMessage #feedback{font-size:.86rem}
+ #deskCaption{font-size:.76rem;margin:0}
+ .desk-progress{display:flex;flex-wrap:wrap}
+ #deskStage::after{display:inline-block}
+ #deskVisual #history li{padding:3px 0}
+ #deskVisual #history .desk-note{font-size:.75rem}
+ .board[data-cleared=true] #deskVisual{min-height:clamp(135px,38dvh,320px)}
+ .board[data-cleared=true] #deskStage+#moveCount{display:block;width:100%;font-size:.75rem}
+}
+@media(max-width:410px){
+ #deskTools button:not(.primary){font-size:.76rem}
+ #deskTools button#swapSides{font-size:1.36rem}
+ #deskQuestion{font-size:.94rem}
+ #deskViews button{padding-inline:8px}
+ #deskStage,#focusWork .board-top{font-size:.75rem}
+ .desk-progress{gap:3px 6px}
+ #dropControls #cards button[data-op]{gap:2px;font-size:.76rem}
+ #dropControls #cards button[data-op] .free-symbol{font-size:1.15rem}
+}
+@media(max-width:364px){
+ #deskStage::after{display:none}
+ .desk-progress{display:grid}
+ #deskQuestion{font-size:.82rem}
+ #deskTools,#deskTools #controls{gap:0}
+ #deskTools button:not(.primary){padding-inline:2px;font-size:.72rem}
+ #deskTools #hint{padding-inline:5px}
+ #dropControls #cards button[data-op]{font-size:.71rem}
+ #dropControls #cards button[data-op] .free-symbol{font-size:1.07rem}
+}
+@media(max-height:750px) and (orientation:portrait){
+ body #focusWork .board{padding:2px 9px 5px;gap:2px}
+ #focusWork .guidance .control-panel{padding:2px 9px 8px;gap:3px}
+ #focusWork #dropControls{row-gap:5px}
+ #dropControls #freeKeys,#dropControls #cards{gap:4px}
+ #dropControls #cards button[data-op],#dropControls #freeKeys button{min-height:44px}
+ #dropControls #drop{min-height:45px}
+ #deskVisual{min-height:105px}
+ #focusWork .board #deskVisual .pan{min-height:46px;gap:2px}
+ #focusWork .board #deskVisual .pan-row .token:not(.group-token):not(.stage7-weight){min-height:29px;padding-block:1px}
+ #deskVisual .pan-label{line-height:1.2;margin-bottom:5px}
+ #deskMessage{min-height:52px}
+ #deskVisual .scale{height:20px}
+ #deskVisual .scale::after{border-width:0 10px 14px}
+ #focusWork .board #equation{font-size:2rem}
+}
+@media(max-height:500px) and (min-width:700px){
+ body.focus-compact{--desk-head:46px;--desk-gap:5px}
+ body.focus-compact:not(.br2-practice) #focusWork .play-layout{min-height:calc(100dvh - 50px)}
+ #focusWork .guidance .control-panel{padding:2px 7px 5px;gap:2px}
+ #focusWork #dropControls{row-gap:4px}
+ #dropControls #cards,#dropControls #freeKeys{gap:4px}
+ #dropControls #cards button[data-op],#dropControls #drop{min-height:44px}
+ body #focusWork .board{padding:4px 12px 6px;gap:2px}
+ #deskVisual{min-height:117px}
+ #focusWork .board #deskVisual .pan{min-height:58px}
+ #focusWork .board #deskVisual .pan-row .token:not(.group-token):not(.stage7-weight){min-height:30px;padding-block:1px}
+ #deskVisual .pan-label{margin-bottom:4px;font-size:.76rem}
+ #deskMessage{min-height:50px}
+ #deskCaption{margin:0;font-size:.75rem}
+ #deskBoth{font-size:1.45rem}
+ #deskVisual .scale{height:26px}
+ #deskVisual .hangers{height:7px}
+ #deskVisual .scale::before,#deskVisual .scale::after{top:6px}
+ #deskVisual .scale::after{border-width:0 12px 19px}
+}
+/* A fraction stays on the operation key. Leave the other three operations available. */
+#dropControls #cards button[data-op][data-wide=true]{grid-column:auto;min-width:0;flex-flow:row;gap:2px}
+#dropControls #cards button[data-wide=true] .free-blank:has(.fraction-editor){min-height:0;min-width:0;flex:auto}
+#dropControls #cards button[data-wide=true] .fraction-cell{padding:1px 2px;min-height:30px;gap:1px}
+#dropControls #cards button[data-wide=true] .fraction-label{font-size:.65rem}
+#dropControls #cards button[data-wide=true] .fraction-digit{font-size:1.04rem}
+#dropControls #cards button[data-wide=true] .free-blank{font-size:1.05rem}
+#dropControls #cards button[data-wide=true] .free-symbol{font-size:1.1rem}
+#dropControls #cards:has([data-wide=true]){display:flex;align-items:stretch}
+#dropControls #cards:has([data-wide=true]) button{flex:1 1 0;min-width:0;flex-direction:column}
+#dropControls #cards:has([data-wide=true]) button[data-wide=true]{flex:1.75 1 0}
+#dropControls #cards button[data-wide=true] .fraction-cell{grid-template-columns:auto minmax(0,1fr)}
+#dropControls #cards button[data-wide=true] .fraction-editor{gap:2px}
+#dropControls #cards .has-value .free-blank{color:inherit}
+#focusWork .board #equation math,#deskBoth math{vertical-align:baseline}
+#focusWork .board #equation math:has(mfrac),#deskBoth math:has(mfrac){vertical-align:middle}
+@media(max-height:750px),(max-width:365px){
+ #dropControls #cards button[data-wide=true] .fraction-cell{min-height:24px}
+ #dropControls #cards button[data-wide=true] .fraction-digit{font-size:.96rem}
+ #focusWork .board:has(#deskBoth mfrac) #deskCaption{display:none}
+ #focusWork .board #deskBoth:has(mfrac){font-size:1.25rem}
+ #dropControls #drop:has(mfrac){padding:2px}
+}
+@media(min-width:700px) and (max-width:1099px){
+ body #focusWork .board{position:relative!important}
+}
+#deskVisual .desk-original{display:none}
+#deskVisual .desk-parts{flex-wrap:wrap}
+#deskVisual .pan-row:has(.desk-lift){padding-top:1px}
+#deskVisual .pan-row:has(.desk-lift) ~ .pan-row .desk-lift{transform:none}
+#deskMessage #practiceGuide:not([hidden]){background:none;color:var(--desk-muted);border:0;margin:0;padding:0;text-align:center}
+#deskMessage:has(#deskPreview:not([hidden])) #practiceGuide,.desk-hint #practiceGuide{display:none}
+#guidedQuiz .guide-current.guide-both{padding:0;border:0;background:transparent;color:var(--desk-ink);font:700 .98rem/1.45 system-ui,sans-serif;text-align:left}
+#focusWork .board #deskMessage:has(#deskPreview[hidden]):has(#feedback:empty){min-height:clamp(52px,8dvh,85px)}
+#focusWork .board.desk-steps #deskVisual{flex:1;max-height:48%;min-height:108px}
+#deskVisual #history:has(> :only-child){display:grid;align-content:center}
+#deskVisual #history:has(> :only-child) .history-equation{font-size:clamp(1.28rem,2.3vw,2rem)}
+#focusWork .board.desk-steps:has(#history li:only-child) #deskVisual{flex:0 1 auto;min-height:104px;justify-content:center}
+#deskTools #controls #undo:disabled{opacity:.72;color:var(--desk-muted)}
+#focusWork .control-panel #signControls:has(#openGroup:not([hidden])){border:0;background:none;padding:0;margin:0}
+#focusWork #openGroup{width:100%;margin:0;min-height:44px}
+#focusWork #deskMessage:has(#feedback.good) #feedback{font-size:clamp(.96rem,1.75vw,1.35rem)}
+body.focus-compact #focusWork .board[data-cleared=true] #equation{color:var(--desk-ink)}
+@media(max-width:820px) and (orientation:portrait){
+ #focusWork .board:has(#history li:only-child) #deskVisual{max-height:none}
+ #focusWork .board:has(#equation mfrac) #deskVisual{min-height:106px}
+ #focusWork .board #deskVisual:has(mfrac) .pan{min-height:55px}
+ #focusWork .board:has(#equation mfrac) #equation{font-size:clamp(1.55rem,7.8vw,3.3rem)}
+ #deskBoth:has(mfrac){font-size:clamp(1.13rem,5.35vw,2rem)}
+ #deskMessage:has(#deskBoth mfrac) #deskCaption{font-size:.73rem;margin-bottom:3px}
+ #focusWork .play-layout:has(#openGroup:not([hidden])) .board #deskVisual{min-height:96px}
+ #focusWork .play-layout:has(#openGroup:not([hidden])) .board #deskVisual .pan{min-height:42px}
+ #focusWork .board .pan-label{line-height:1.25}
+}
+@media(max-height:750px) and (orientation:portrait){
+ #focusWork .board:has(#equation mfrac) #equation{font-size:1.45rem}
+ #focusWork .board:has(#equation mfrac) #deskVisual{min-height:83px}
+ #focusWork .board:has(#equation mfrac) #deskVisual .pan{min-height:40px}
+ #focusWork .board #deskVisual .pan-row .token:has(mfrac){font-size:.97rem;min-height:36px;padding-block:3px}
+ #focusWork .board:has(#equation mfrac) #deskMessage{min-height:42px}
+ #deskMessage #deskBoth:has(mfrac){font-size:1.08rem}
+ #deskMessage #deskCaption{margin:0}
+ #deskMessage #dropPreview{font-size:.75rem}
+ #deskMessage:has(#dropPreview:not([hidden])) #deskCaption{display:none}
+ #focusWork .play-layout:has(#openGroup:not([hidden])) .board #deskMessage:has(#feedback:empty):has(#deskPreview[hidden]){min-height:0}
+ #focusWork .play-layout:has(#openGroup:not([hidden])) .board #deskCaption{display:none}
+ #focusWork .play-layout:has(#openGroup:not([hidden])) .board #deskMessage{min-height:0}
+ #focusWork .play-layout:has(#openGroup:not([hidden])) .board #deskVisual{min-height:74px}
+ #focusWork .play-layout:has(#openGroup:not([hidden])) .board #deskVisual .pan{min-height:32px}
+}
+@media(max-width:699px) and (max-height:635px){
+ body.focus-compact{--desk-head:45px}
+ #focusWork .board #equation{font-size:1.68rem}
+ #focusWork .board #deskMessage,#focusWork .board #deskMessage:has(#deskPreview[hidden]):has(#feedback:empty){min-height:32px}
+ #deskCaption{display:none}
+ #focusWork .board #deskVisual{min-height:78px}
+ #focusWork .board #deskVisual .pan{min-height:30px}
+ #focusWork .board #deskVisual .pan-row .token:not(.group-token):not(.stage7-weight){font-size:.95rem;min-height:23px;padding-block:0}
+ #focusWork .board #deskVisual .pan-label{font-size:.7rem;margin-bottom:3px}
+ #focusWork .board #deskVisual .desk-lift{transform:none}
+}
+@media(max-height:635px),(max-height:702px) and (orientation:portrait) {
+ #focusWork #dropControls #freeKeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+ #freeKeys [data-key="⌫"]{grid-column:6;grid-row:1}
+ #freeKeys [data-key="−"]{grid-column:4;grid-row:1}
+ #freeKeys [data-key="x"]{grid-column:5;grid-row:1}
+ #freeKeys [data-key="0"]{grid-column:4/6;grid-row:2}
+ #freeKeys [data-key="C"]{grid-column:6;grid-row:2}
+ #freeKeys [data-key="/"]{grid-column:4/6;grid-row:3}
+ #focusWork .guidance .control-panel{padding-inline:5px;padding-bottom:4px}
+ #focusWork #dropControls{row-gap:3px}
+}
+/* The first quiz step has no past work yet. Show the two decisions, then the actual history. */
+#deskFlow{display:none}
+.desk-steps.desk-guide #deskVisual .history-panel{display:none}
+.desk-steps.desk-guide #deskFlow{display:grid;gap:7px;position:absolute;inset:0;align-content:center;justify-content:center}
+.flow-step{font-size:clamp(.9rem,1.5vw,1.2rem);font-weight:600;color:var(--desk-muted);padding:9px 15px;border-radius:12px;line-height:1.3}
+[data-guide="0"] .flow-step:first-child,[data-guide="1"] .flow-step:last-child{color:var(--desk-ink);background:var(--desk-soft)}
+#focusWork .board.desk-guide #deskMessage:has(#feedback:empty){display:none}
+#focusWork .board.desk-guide #deskVisual{margin-bottom:clamp(10px,6vh,65px)}
+#focusWork .board.desk-guide #equation{font-size:clamp(2.55rem,9vw,5.2rem)}
+#focusWork .board #equation:not([data-stage7]),#deskBoth:has(.desk-equals){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline}
+.desk-side{width:max-content;justify-self:start}
+.desk-side:first-child{justify-self:end}
+.desk-long .desk-side{max-width:100%}
+#focusWork .board #deskVisual .desk-parts{display:flex;flex-direction:row;align-items:end}
+#deskVisual .pan-row.desk-original{display:none}
+@media(max-height:635px){
+ #focusWork #deskMessage:has(#dropPreview:not([hidden])) #deskPreview{display:none}
+ #focusWork .board:has(#equation mfrac) #deskVisual{min-height:72px}
+ #focusWork .board:has(#equation mfrac) #deskMessage{min-height:28px}
+ #focusWork .board:has(#equation mfrac) #deskVisual .token.stage7-weight{font-size:.89rem;padding-block:2px}
+ #focusWork .board #deskVisual .pan-row .token:has(mfrac){min-height:28px;padding-block:1px}
+ #focusWork #dropControls #cards button[data-wide=true]:has(.fraction-editor){padding-block:0}
+ #focusWork #dropControls #cards button[data-wide=true] .fraction-cell{min-height:22px;padding-block:0}
+ #focusWork #dropControls #cards button[data-wide=true] .fraction-editor{gap:1px}
+ #deskMessage #dropPreview:not([hidden]){font-size:.78rem}
+ #focusWork .board.desk-guide #deskVisual{margin-bottom:0}
+}
+@media(max-height:500px) and (min-width:700px){
+ #focusWork .board #deskVisual .scale{height:25px}
+ #focusWork #dropControls #freeKeys button{min-height:44px}
+ #focusWork .guidance .control-panel{gap:1px;padding-block:1px}
+}
+@media(max-width:699px) and (max-height:635px){
+ #focusWork .board #deskVisual .pan{gap:1px}
+ #focusWork .board #deskVisual .scale{height:17px}
+ #focusWork .board #deskVisual .scale::after{border-width:0 8px 11px}
+ #focusWork .board #deskVisual .pan-row .token:not(.group-token):not(.stage7-weight){min-height:21px;padding-block:0}
+ #focusWork .board #deskVisual .pan-row .token[data-bundle]{padding-inline:3px}
+ #focusWork .board .board-top{min-height:44px}
+ #deskViews{padding:0}
+ #focusWork .guidance .control-panel{padding-block:1px}
+}
+/* Share the board width and controls with paper practice, without changing how answers are checked. */
+#focusWork .br2-practice-board{width:100%;min-width:0;border-color:var(--desk-border)}
+#focusWork .br2-work{min-width:0;align-items:stretch}
+#focusWork .br2-work .br2-equation{font-size:clamp(1.8rem,3.7vw,4.2rem)}
+body.desk-focus #focusWork .br2-work .br2-equation{font-size:clamp(2rem,4.3vw,5rem)}
+#focusWork .br2-input-panel .br2-keypad button:not(.primary):not([aria-pressed=true]){color:var(--desk-fg);background:var(--desk-key);box-shadow:none;border:1px solid transparent}
+#focusWork .br2-work .br2-equation>math{font-size:var(--practice-fit,1em)}
+body.desk-focus #focusWork :is(.br2-practice-topline,.br2-intro-note,.br2-metrics,#missionDots),
+body.desk-focus #focusWork .board:not([data-cleared=true]) #moveCount{display:none}
+body.desk-focus #focusWork .br2-practice-head{grid-template-columns:1fr}
+body.desk-focus #focusWork .br2-header{grid-column:1/-1}
+@media(max-width:699px){
+ #focusWork .br2-practice-topline{display:none}
+ #focusWork .br2-practice-board{gap:2px;padding:5px}
+ #focusWork .br2-panel .br2-practice-board .br2-equation{font-size:clamp(1.65rem,8.7vw,2.65rem);min-height:50px;padding:0}
+ #focusWork .br2-practice-board .br2-topic{padding:2px 5px}
+ #focusWork .br2-practice-board .br2-board-top{width:100%}
+ #focusWork .br2-form{padding:1px}
+ #focusWork .br2-practice-board .br2-question-prompt{font-size:.84rem}
+ #focusWork .br2-input-panel .br2-keypad{gap:5px}
+ #focusWork .br2-input-panel .br2-keypad button{min-height:44px}
+}
+@media(max-width:699px) and (max-height:635px){
+ #focusWork .guidance .control-panel:has(#signControls:not([hidden]) #openGroup:not([hidden])):has(#dropControls:not([hidden])){
+  display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);column-gap:4px
+ }
+ .control-panel:has(#signControls:not([hidden]) #openGroup:not([hidden])):has(#dropControls:not([hidden])) #deskTools{grid-column:1/-1}
+ #focusWork .control-panel:has(#openGroup:not([hidden])):has(#signControls:not([hidden])) #dropControls:not([hidden]){display:contents}
+ #focusWork .control-panel:has(#openGroup:not([hidden])):has(#signControls:not([hidden])) :is(#cards,#freeKeys){grid-column:1/-1}
+ #focusWork .control-panel #signControls:has(#openGroup:not([hidden])){grid-row:4;grid-column:1}
+ #focusWork .control-panel #openGroup{height:100%;padding:2px;font-size:.74rem;line-height:1.2;white-space:normal}
+ #focusWork .control-panel:has(#signControls:not([hidden])) #drop{font-size:.82rem}
+ #focusWork .board #deskMessage #feedback{font-size:.8rem}
+ #focusWork #deskMessage:has(#dropPreview:not([hidden])) #dropPreview{font-size:.74rem}
+ #focusWork .board #deskVisual:has(.stage7-weight) .pan{min-height:31px}
+ #focusWork .board #deskVisual .stage7-pan-row .stage7-weight{min-height:26px;padding-block:0}
+}
