@@ -60,6 +60,13 @@ try{
   await p.goto(url+'?mode=quiz');
   assert.equal(await p.locator('#showSteps').getAttribute('aria-pressed'),'true');
   assert.ok(await p.locator('#deskFlow').isVisible());
+  // Keep the first grouped pattern first. A subtraction must not preview an unrequested expansion.
+  await p.addInitScript(()=>{Math.random=()=>0.99999});
+  await p.goto(url+'?stage=6&teacher=1');
+  assert.equal(await eq(),'2(x+3)=14');
+  await op('subtract');await key('3');
+  assert.ok(await p.locator('.group-token').isVisible());
+  assert.equal(await p.locator('.desk-parts').count(),0);
   assert.deepEqual(errors,[]);
   console.log('PASS balance preview, undo, zero guard, multi-step alternative, fractions, eight widths, quiz');
 }finally{await browser.close();}

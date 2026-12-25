@@ -213,7 +213,7 @@ const BalanceDesk = (() => {
       $('deskCaption').textContent=tr('入力した操作','Your operation','输入的运算');
       both.append(span('desk-change',render((symbols[op]||'')+' '+partial)));
     }else if(!box.hidden)both.append(span('desk-change',render(partial)));
-    markWeights(!busy&&!issue&&!state.stage7&&!state[5]?selected:null,state,render);
+    markWeights(!busy&&!issue&&!state.stage7&&state[5]===undefined?selected:null,state,render);
     schedule();
   }
   function guide(step){
