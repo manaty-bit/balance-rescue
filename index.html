@@ -290,7 +290,7 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
 .sign-options button[aria-pressed=true] { background: var(--green); color: white; }
 .sign-math { font: 700 1.16rem/1.5 var(--math-display); }
 .group-token, .group-payload { font-family: var(--math-display); }
-.sign-math math, .group-token math, .group-payload math, .sign-options math, #feedback math, #dropPreview math, .intro math, .steps math, #practiceGuide math, #stageName math, .stage-nav math { font-family: var(--math-display); font-size: 1em; }
+.sign-math math, .group-token math, .group-payload math, .sign-options math, #feedback math, .desk-note math, #dropPreview math, .intro math, .steps math, #practiceGuide math, #stageName math, .stage-nav math { font-family: var(--math-display); font-size: 1em; }
 #checkSigns { margin-top: 7px; }
 .award-dialog { color: var(--ink); background: var(--paper); border: 1px solid #adc7ba; border-radius: 18px; width: min(32rem, calc(100% - 24px)); max-height: 90dvh; padding: 18px; }
 .award-dialog::backdrop { background: #102c3080; }
@@ -2101,6 +2101,41 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
       questionClock.since=null;
     }
   }
+  // Keep a solution and its check in the same Latin Modern Math face.
+  function feedbackContent(text){
+    const content=document.createDocumentFragment();
+    const make=(tag,value)=>{
+      const node=document.createElementNS('http://www.w3.org/1998/Math/MathML',tag);
+      if(value!==undefined)node.textContent=value;
+      return node;
+    };
+    let cursor=0;
+    for(const match of text.matchAll(/(?<![a-z])(?:x\s*=\s*)?[−-]?\d+(?:\.\d+|\/\d+)?x?(?![a-z]|回|問|秒)|(?<![a-z])x(?![a-z])/gi)){
+      content.append(text.slice(cursor,match.index));
+      const math=make('math');
+      math.style.fontWeight='400';
+      math.style.fontSize='1.15em';
+      math.setAttribute('aria-label',match[0]);
+      for(const part of match[0].match(/\d+(?:\.\d+|\/\d+)?|\S/g)){
+        if(part.includes('/')){
+          const frac=make('mfrac');
+          frac.append(...part.split('/').map(n=>make('mn',n)));
+          math.append(frac);
+        }else if(part==='x')math.append(make('mi',part));
+        else if(/\d/.test(part))math.append(make('mn',part));
+        else{
+          const op=make('mo',part==='-'?'−':part);
+          const space=part==='='?(5/18)+'em':'0em';
+          op.setAttribute('lspace',space);op.setAttribute('rspace',space);
+          math.append(op);
+        }
+      }
+      content.append(math);
+      cursor=match.index+match[0].length;
+    }
+    content.append(text.slice(cursor));
+    return content;
+  }
   function equationContent(text,withCoefficients=false){
     const content=document.createDocumentFragment();
     const mathElement=name=>document.createElementNS('http://www.w3.org/1998/Math/MathML',name);
@@ -2149,7 +2184,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
         expression.append(equationContent((before?before+' → ':'')+equation(state)));
       }
       const label=operation==='stage7'?stage7ActionText(stage7Action,amount):operation==='open'?w.opened:operation?explainOperation(operation,amount)+(operation!=='swap'&&groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':(language==='zh'?' 已去括号并化简。':' Expanded brackets and simplified.')):''):w.initial;
-      const note=document.createElement('span');note.className='desk-note';note.append(equationContent(label||w.initial));
+      const note=document.createElement('span');note.className='desk-note';note.append(feedbackContent(label||w.initial));
       li.append(note,expression);return li;
     }));
     if(combining){for(const text of combining.log){const li=document.createElement('li');li.append(equationContent(text));$('history').append(li);}}
@@ -2308,7 +2343,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     const latest=history.at(-1);
     const signError=group&&(feedback==='signX'||feedback==='signNumber');
     const feedbackText=signError?w[feedback](signProduct(group,feedback)):done?w.success(number(d,scale,true),verifyValue(pa,pb,d,scale,originalScale),verifyValue(pc,pd,d,scale,originalScale)):feedback==='hint'?hint(state):feedback==='step'?(history.at(-1).operation==='stage7'?w.familiar:history.at(-1).operation==='open'?w.opened:explainOperation(history.at(-1).operation,history.at(-1).amount)+(language==='ja'?' 等式は成り立っています。':(language==='zh'?' 方程仍然同解。':' The equation remains equivalent.'))):w[feedback];
-    $('feedback').replaceChildren(equationContent(combining&&feedback!=='hint'?(feedback==='combineError'?(language==='ja'?'もう一度，符号と計算を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查符号和计算。':'Check the signs and calculation again.')):(language==='ja'?'展開できたね。同じ種類の項をまとめよう。':(document.documentElement.lang==='zh-CN'?'已去括号，请合并同类项。':'Expansion complete. Combine like terms.'))):feedbackText));
+    $('feedback').replaceChildren(feedbackContent(combining&&feedback!=='hint'?(feedback==='combineError'?(language==='ja'?'もう一度，符号と計算を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查符号和计算。':'Check the signs and calculation again.')):(language==='ja'?'展開できたね。同じ種類の項をまとめよう。':(document.documentElement.lang==='zh-CN'?'已去括号，请合并同类项。':'Expansion complete. Combine like terms.'))):feedbackText));
     const applied=latest.operation&&latest.operation!=='open'&&latest.operation!=='stage7'
       ?(latest.operation==='swap'?equation(history.at(-2).state)+' → '+equation(state):sameOperation(history.at(-2).state,latest.operation,latest.amount)):'';
     if(feedback==='ready'&&!done&&!combining)$('feedback').textContent='';
