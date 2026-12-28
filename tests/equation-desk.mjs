@@ -20,10 +20,12 @@ try{
   };
   await p.goto(url+'?stage=0');
   assert.equal(await eq(),'x+1=3');
+  const pans=()=>p.locator('#left, #right').evaluateAll(nodes=>nodes.map(node=>node.innerHTML));
+  const initialPans=await pans();
   await op('subtract');await key('1');
   assert.equal(await p.locator('#deskBoth .desk-change').count(),2);
-  assert.equal(await p.locator('.desk-lift:visible').count(),2);
-  assert.equal(await p.locator('#drop').innerText(),'両辺から 1 をひく');
+  assert.deepEqual(await pans(),initialPans);
+  assert.equal((await p.locator('#drop').innerText()).replace(/\s+/g,' '),'両辺から 1 をひく');
   await click('#showSteps');await click('#focusHeader');
   assert.equal(await eq(),'x+1=3');
   assert.equal(await p.locator('#history li').count(),1);
@@ -39,7 +41,7 @@ try{
   assert.equal(await eq(),'2x+2=6');
   await op('subtract');await key('2');await apply();
   assert.equal(await eq(),'2x=4');
-  await op('divide');await key('2');assert.equal(await p.locator('#drop').innerText(),'両辺を 2 でわる');
+  await op('divide');await key('2');assert.equal((await p.locator('#drop').innerText()).replace(/\s+/g,' '),'両辺を 2 でわる');
   await apply();assert.equal(await eq(),'x=2');
   await p.goto(url+'?stage=7');
   await p.evaluate(()=>document.fonts.ready);
