@@ -144,16 +144,20 @@ const BalanceDesk = (() => {
     if(!['subtract','remove','add','addVariable'].includes(op)||pair[1]!==1)return;
     const variable=op==='remove'||op==='addVariable';
     const count=pair[0]*(op==='add'||op==='addVariable'?-1:1);
-    const pans=[$('left'),$('right')].map(pan=>[...pan.querySelectorAll('.token:not([data-bundle]):not(.group-token)')]
-      .filter(t=>t.classList.contains('variable')===variable&&t.classList.contains('negative')===(count<0)));
-    if(pans.every(tiles=>tiles.length>=Math.abs(count))){
-      for(const tiles of pans)for(const tile of tiles.slice(0,Math.abs(count)))tile.classList.add('desk-lift');
-      return;
-    }
-    // A large bundle can also be separated into what stays and what leaves.
-    const [a,b,c,d]=state, coeffs=variable?[a,c]:[b,d];
-    if(!coeffs.every(n=>Math.sign(n)===Math.sign(count)&&Math.abs(n)>=Math.abs(count)))return;
+    if(!count)return;
+    const [a,b,c,d]=state;
     for(const [i,id] of ['left','right'].entries()){
+      const existing=variable?(i?c:a):(i?d:b);
+      if(Math.sign(existing)!==Math.sign(count))continue;
+      // Only the overlapping part cancels, even if the result changes sign.
+      const removed=Math.sign(count)*Math.min(Math.abs(existing),Math.abs(count));
+      const tiles=[...$(id).querySelectorAll('.token:not([data-bundle]):not(.group-token)')]
+        .filter(t=>t.classList.contains('variable')===variable&&t.classList.contains('negative')===(removed<0));
+      if(tiles.length>=Math.abs(removed)){
+        for(const tile of tiles.slice(0,Math.abs(removed)))tile.classList.add('desk-lift');
+        continue;
+      }
+      // Split a bundled weight into the remainder and the cancelled part.
       const row=document.createElement('div');row.className='pan-row desk-parts';
       function add(n,isX,lift=false){
         if(!n)return;
@@ -161,13 +165,15 @@ const BalanceDesk = (() => {
         const tile=span('token'+(isX?' variable':'')+(n<0?' negative':'')+(lift?' desk-lift':''),span('token-value',render(label)));
         tile.dataset.bundle='true';row.append(tile);
       }
-      add((i?c:a)-(variable?count:0),true);
-      add((i?d:b)-(variable?0:count),false);
-      add(count,variable,true);
+      add((i?c:a)-(variable?removed:0),true);
+      add((i?d:b)-(variable?0:removed),false);
+      add(removed,variable,true);
       for(const old of $(id).children)old.classList.add('desk-original');
       $(id).append(row);
     }
   }
+  // The input clears at impact, before the intermediate equation finishes.
+  let fallingSelection=null;
   function preview({state,operation:op,value,selected,issue,busy,expression,render,part}){
     board.classList.remove('desk-hint');
     const active=!!op||value!=='□';
@@ -213,7 +219,10 @@ const BalanceDesk = (() => {
       $('deskCaption').textContent=tr('入力した操作','Your operation','输入的运算');
       both.append(span('desk-change',render((symbols[op]||'')+' '+partial)));
     }else if(!box.hidden)both.append(span('desk-change',render(partial)));
-    markWeights(!busy&&!issue&&!state.stage7&&state[5]===undefined?selected:null,state,render);
+    if(!busy||issue||fallingSelection?.state!==state)fallingSelection=null;
+    if(busy&&selected&&!issue)fallingSelection={state,selected};
+    const weights=selected??fallingSelection?.selected;
+    markWeights(!issue&&!state.stage7&&state[5]===undefined?weights:null,state,render);
     schedule();
   }
   function guide(step){
