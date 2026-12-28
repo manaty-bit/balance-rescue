@@ -450,3 +450,12 @@ body.desk-focus #focusWork .br2-header{grid-column:1/-1}
 /* While fonts or the next resize are pending, preserve the leading term of a wide MathML equation. */
 #focusWork .board #equation[data-stage7]{justify-content:flex-start;overflow-x:auto}
 #focusWork .board #equation[data-stage7]>math{margin-inline:auto;max-width:none;flex:none}
+
+#history .history-equation.aligned-work{
+ display:grid;grid-template-columns:1fr max-content 1fr;
+ align-items:center;gap:.25em .35em;white-space:nowrap;
+ padding-block:.12em;overflow-x:auto
+}
+.aligned-work .work-left{justify-self:end}
+.aligned-work .work-right{justify-self:start}
+.aligned-work .work-full{grid-column:1/-1}

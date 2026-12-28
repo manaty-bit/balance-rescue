@@ -1089,7 +1089,8 @@ html[data-appearance=dark] body :is(#dropPreview,#moveCount,#feedback:not(.good)
 html[data-appearance=dark] body #feedback.good{color:#95f0c4}
 html[data-appearance=dark] body #feedback.error{color:#ffc2bc}
 </style><link rel="stylesheet" href="./growth.css">
-<link rel="stylesheet" href="./equation-desk.css?v=2">
+<link rel="stylesheet" href="./equation-desk.css?v=3">
+<link rel="stylesheet" href="./balance-motion.css">
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a></span><h1 data-label="title" role="button" tabindex="0" data-ml-app-home aria-label="アプリのホーム画面へ / App home" title="アプリのホーム画面へ">BALANCE LAB</h1><details id="appSettings"><summary id="appSettingsLabel">設定</summary><div class="app-settings-menu"><div id="languageGroup" class="settings-group" role="group" aria-label="言語"><span id="languageLabel">言語</span><div class="settings-options"><button id="languageJa" type="button" lang="ja">日本語</button><button id="language" type="button" lang="en">English</button><button id="languageZh" type="button" lang="zh-CN">简体中文</button></div></div><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details></div></details></header>
@@ -1239,6 +1240,7 @@ html[data-appearance=dark] body #feedback.error{color:#ffc2bc}
 <script src="./stage7-view.js"></script>
 <script src="./stage7-ui.js"></script>
 <script src="./equation-desk.js?v=2"></script>
+<script src="./balance-motion.js"></script>
 <script>
 (() => {
   'use strict';
@@ -2167,7 +2169,24 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
       else if(operation==='stage7')expression.append(equationContent(equation(state)));
       else{
         const before=expanded||(operation&&sameOperation(history[i-1].state,operation,amount));
-        expression.append(equationContent((before?before+' → ':'')+equation(state)));
+        const lines=before?before.split(' → '):[];
+        const result=equation(state);
+        if(lines.at(-1)!==result)lines.push(result);
+        expression.classList.add('aligned-work');
+        for(const line of lines){
+          const [left,right]=line.split(/\s*=\s*/);
+          if(right===undefined){
+            const full=document.createElement('span');
+            full.className='work-full';full.append(equationContent(line));expression.append(full);
+            continue;
+          }
+          for(const [name,value] of [['left',left],['equals','='],['right',right]]){
+            const cell=document.createElement('span');
+            cell.className='work-'+name;
+            cell.append(equationContent(value));
+            expression.append(cell);
+          }
+        }
       }
       const label=operation==='stage7'?stage7ActionText(stage7Action,amount):operation==='open'?w.opened:operation?explainOperation(operation,amount)+(operation!=='swap'&&groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':(language==='zh'?' 已去括号并化简。':' Expanded brackets and simplified.')):''):w.initial;
       const note=document.createElement('span');note.className='desk-note';note.append(feedbackContent(label||w.initial));
@@ -2453,7 +2472,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     }
     panel.replaceChildren(p,title,expr,choices,msg);
   }
-  function perform(operation,amount){
+  function perform(operation,amount,animated=false){
     if(current().stage7){structurePerform(operation,amount);return;}
     const before=current();
     const result=apply(before,operation,amount);
@@ -2481,7 +2500,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
         $('cards').firstElementChild?.focus({preventScroll:true});
       }
     }
-    if(result.state&&operation!=='swap'&&mode==='drop'&&!challengeRun?.active&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(!animated&&result.state&&operation!=='swap'&&mode==='drop'&&!challengeRun?.active&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       dropping=true;
       intermediate={text:sameOperation(before,operation,amount,true)};
       render();
@@ -2640,16 +2659,48 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     hintLevel=0;feedback='step';shapeGained=false;render();
     $('combineInput').focus({preventScroll:true});
   };
+  function playWeights(before,operation,amount,finish){
+    const pans=[$('left'),$('right')];
+    const caption=document.createElement('div');
+    caption.className='bm-caption';
+    $('deskMessage').append(caption);
+    let animation;
+    try{
+      animation=window.BalanceMotion.create({pans,before,operation,amount,language});
+    }catch(err){console.warn('Balance animation unavailable',err)}
+    if(!animation){caption.remove();finish(false);return;}
+    const duration=animation.duration,reduce=matchMedia('(prefers-reduced-motion: reduce)');
+    let startTime;
+    function tick(time){
+      startTime??=time;
+      const progress=Math.min(1,(time-startTime)/duration);
+      if(progress<1&&!reduce.matches&&caption.isConnected&&pans.every(pan=>pan.querySelector('.bm-scene'))){
+        const text=animation.seek(progress);
+        if(caption.textContent!==text)caption.textContent=text;
+        requestAnimationFrame(tick);
+        return;
+      }
+      animation.destroy();caption.remove();
+      if(current()===before&&dropping)finish(true);
+    }
+    requestAnimationFrame(tick);
+  }
   $('drop').onclick=()=>{
     if(!selectedCard||dropping||signs||combining||solved(current())||apply(current(),...selectedCard).error)return;
-    const [operation,amount]=selectedCard;
+    const [operation,amount]=selectedCard,before=current();
+    const animate=!challengeRun?.active&&!BalanceDesk.showingSteps()&&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches&&
+      window.BalanceMotion?.canPlay(before,operation,amount);
     dropping=true;
+    if(animate)intermediate={text:sameOperation(before,operation,amount,true)};
     render();
-    fall(cardLabel(operation,amount),operation,[$('left'),$('right')],()=>{
+    function finish(animated){
       selectedCard=null;freeRaw='';freeVariable=false;freePart=0;freeOp='';
       dropping=false;
-      perform(operation,amount);
-    });
+      perform(operation,amount,animated);
+    }
+    if(animate)playWeights(before,operation,amount,finish);
+    else fall(cardLabel(operation,amount),operation,[$('left'),$('right')],()=>finish(false));
   };
   $('swapSides').onclick=()=>{
     if(mode!=='drop'||dropping||signs||combining||solved(current())||apply(current(),'swap').error)return;
