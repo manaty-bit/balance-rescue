@@ -23,3 +23,37 @@
 html[data-appearance=dark] .bm-scene .bm-tile.bm-variable:not(.bm-negative){color:#123c31;background:#8ee8c8}
 html[data-appearance=dark] .bm-scene .bm-tile.bm-negative{color:#641635;background:#ffb7ce}
 @media(max-height:670px){#focusWork .board #deskVisual .pan.bm-on{min-height:72px!important}}
+/* Keep the keypad in flow as an inert spacer while reviewing the solution. */
+#focusWork .control-panel:has(#solution:not([hidden])){position:relative}
+#focusWork .control-panel:has(#solution:not([hidden])) #dropControls{visibility:hidden;pointer-events:none}
+#focusWork .control-panel:has(#solution:not([hidden])) #deskTools{height:44px;flex:none}
+#focusWork .control-panel:has(#solution:not([hidden])) :is(#deskQuestion,#hint){display:none}
+#focusWork #solution:not([hidden]){position:absolute;inset:50px 10px 9px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:5px;text-align:center;color:var(--desk-fg)}
+#checkWork{overflow:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1vh,13px);font-size:clamp(.86rem,1.8vh,1.1rem);line-height:1.4}
+#checkWork strong{margin-top:auto;font-size:1.24em;color:var(--desk-ink)}
+#checkWork b{margin-bottom:auto;color:var(--desk-ink)}
+#checkWork div:nth-child(3),#checkWork div:nth-child(4){font:400 1.4em/1.28 var(--math-display,serif);overflow-wrap:anywhere;max-width:100%}
+#checkWork div:nth-child(4){color:var(--desk-ink);font-size:1.58em}
+#checkActions{display:flex;gap:8px}
+#checkActions button{flex:1;min-width:0;min-height:46px;padding:6px;font-size:1rem}
+#againStep{background:var(--desk-soft);color:var(--desk-ink)}
+#focusWork .board[data-practice-drop=true] #moveCount{display:none}
+#focusWork .board[data-practice-drop=true] #equation{animation:none;min-height:1.25em;align-content:center}
+body #focusWork .board[data-practice-drop=true] #deskMessage{min-height:clamp(48px,8dvh,88px)}
+body #focusWork .board[data-practice-drop=true] #deskVisual{flex:1;min-height:clamp(110px,16dvh,220px);max-height:none}
+body #focusWork .board[data-practice-drop=true] #deskVisual .pan{min-height:clamp(72px,10dvh,130px)!important}
+#deskMessage .bm-caption{background:var(--desk-soft);border-radius:10px;padding:5px;overflow-wrap:anywhere}
+@media(max-height:740px){
+ body #focusWork .board[data-practice-drop=true] #deskVisual{min-height:100px}
+ body #focusWork .board[data-practice-drop=true] #deskVisual .pan{min-height:56px!important}
+ body #focusWork .board[data-practice-drop=true] #deskMessage{min-height:42px}
+ #checkWork{gap:3px;font-size:.84rem}
+}
+@media(max-height:635px){
+ body #focusWork .board[data-practice-drop=true] #deskVisual{min-height:83px}
+ body #focusWork .board[data-practice-drop=true] #deskVisual .pan{min-height:43px!important}
+ #checkWork{gap:1px;font-size:.78rem}
+}
+#lessonCount{display:none}
+#focusWork .control-panel:has(#solution:not([hidden])) #lessonCount{display:block;margin-right:auto;color:var(--desk-muted);font-size:.82rem}
+#deskMessage .bm-formula{font:400 clamp(1rem,4vw,1.45rem)/1.25 var(--math-display,serif)}

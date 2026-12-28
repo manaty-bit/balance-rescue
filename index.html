@@ -1090,7 +1090,7 @@ html[data-appearance=dark] body #feedback.good{color:#95f0c4}
 html[data-appearance=dark] body #feedback.error{color:#ffc2bc}
 </style><link rel="stylesheet" href="./growth.css">
 <link rel="stylesheet" href="./equation-desk.css?v=3">
-<link rel="stylesheet" href="./balance-motion.css">
+<link rel="stylesheet" href="./balance-motion.css?v=pace1">
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a></span><h1 data-label="title" role="button" tabindex="0" data-ml-app-home aria-label="アプリのホーム画面へ / App home" title="アプリのホーム画面へ">BALANCE LAB</h1><details id="appSettings"><summary id="appSettingsLabel">設定</summary><div class="app-settings-menu"><div id="languageGroup" class="settings-group" role="group" aria-label="言語"><span id="languageLabel">言語</span><div class="settings-options"><button id="languageJa" type="button" lang="ja">日本語</button><button id="language" type="button" lang="en">English</button><button id="languageZh" type="button" lang="zh-CN">简体中文</button></div></div><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details></div></details></header>
@@ -1240,7 +1240,7 @@ html[data-appearance=dark] body #feedback.error{color:#ffc2bc}
 <script src="./stage7-view.js"></script>
 <script src="./stage7-ui.js"></script>
 <script src="./equation-desk.js?v=2"></script>
-<script src="./balance-motion.js"></script>
+<script src="./balance-motion.js?v=pace1"></script>
 <script>
 (() => {
   'use strict';
@@ -1600,7 +1600,8 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
   let freeOp='',freeRaw='',freeVariable=false,freePart=0;
   let guideState=null,guideStep=0,guideMessage='',guideOptions=null;
   let stage7Pending=null,stage7Memory={},stage7Notice='';
-  const practiceLevel=[[1,1,0,3]];
+  const demoMotion=preview.get('demo')==='motion';
+  const practiceLevel=demoMotion?[[-3,-2,0,-23]]:[[1,1,0,3]];
   let challengeLevels=[],stageRound=[];
   const recentKey='balance-lab-stage-recent-v2';
   let recentStages=Array.from({length:6},()=>[]);
@@ -2285,6 +2286,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
   }
   function render() {
     const w=copy(), state=current(), [a,b,c,d,scale=1]=state;
+    solution(mode==="drop"&&!challengeRun?.active&&solved(state));
     if(state.stage7){renderStage7(state);return;}
     document.querySelector('.board').dataset.topicIndex=String(questionTopic());
     $('stage7Task').hidden=true;$('stage7Swap').hidden=true;delete $('equation').dataset.stage7;
@@ -2300,7 +2302,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     renderSigns(group);
     const done=solved(state);
     renderShape(state);
-    renderDrop(done);
+    renderDrop(done&&$("solution").hidden);
     renderGuidedQuiz(state,done,group);
     $('operation').disabled=done;
     $('quizKeypad').disabled=done;
@@ -2320,7 +2322,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     $('records').disabled=blocked;
     $('challenge').disabled=dropping;
     $('challenge').textContent=challengeActive?w.stopChallenge:w.challenge;
-    $('practiceGuide').hidden=stage!==-1||challengeActive||done||history.length>1;
+    $('practiceGuide').hidden=demoMotion||stage!==-1||challengeActive||done||history.length>1;
     if(challengeActive)updateClock();
     $('swapSides').hidden=mode!=='drop'||done;
     $('swapSides').disabled=done||dropping||Boolean(signs||combining)||Boolean(apply(state,'swap').error);
@@ -2339,7 +2341,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     $('feedback').replaceChildren(feedbackContent(combining&&feedback!=='hint'?(feedback==='combineError'?(language==='ja'?'もう一度，符号と計算を確かめよう。':(document.documentElement.lang==='zh-CN'?'请再次检查符号和计算。':'Check the signs and calculation again.')):(language==='ja'?'展開できたね。同じ種類の項をまとめよう。':(document.documentElement.lang==='zh-CN'?'已去括号，请合并同类项。':'Expansion complete. Combine like terms.'))):feedbackText));
     const applied=latest.operation&&latest.operation!=='open'&&latest.operation!=='stage7'
       ?(latest.operation==='swap'?equation(history.at(-2).state)+' → '+equation(state):sameOperation(history.at(-2).state,latest.operation,latest.amount)):'';
-    if(feedback==='ready'&&!done&&!combining)$('feedback').textContent='';
+    if(!$('solution').hidden||feedback==='ready'&&!done&&!combining)$('feedback').textContent='';
     if(feedback==='step'&&latest.operation!=='swap'&&detoured&&!done&&mode==='drop'&&latest.operation!=='open'&&latest.operation!=='stage7'&&!group&&!combining){
       const alternative=beforeSuggestion(history.at(-2)?.state);
       if(alternative)$('feedback').append(document.createElement('br'),alternative);
@@ -2483,7 +2485,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
       feedback=result.error||'step';
       shapeGained=Boolean(result.state&&form(result.state)>form(before));
       if(result.state){
-        if(mode==='drop'&&operation!=='swap'&&!challengeRun?.active&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        if(!animated&&mode==='drop'&&operation!=='swap'&&!challengeRun?.active&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
           for(const id of ['left','right','equation'])$(id).animate?.([{opacity:.6,transform:'translateY(-3px)'},{opacity:1,transform:'translateY(0)'}],{duration:260});
         }
         played++;
@@ -2495,12 +2497,12 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
       render();
       if(solved(current())){
         if(challengeRun?.active)advanceChallenge();
-        else $('next').focus();
+        else $('next').focus({preventScroll:true});
       }else if(mode==='drop'){
         $('cards').firstElementChild?.focus({preventScroll:true});
       }
     }
-    if(!animated&&result.state&&operation!=='swap'&&mode==='drop'&&!challengeRun?.active&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(!animated&&lessonDuration()&&result.state&&operation!=='swap'&&mode==='drop'&&!challengeRun?.active&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       dropping=true;
       intermediate={text:sameOperation(before,operation,amount,true)};
       render();
@@ -2560,7 +2562,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     }
   }
   function fall(label,operation,targets,onImpact){
-    if(BalanceDesk.showingSteps()||matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(!lessonDuration()||BalanceDesk.showingSteps()||matchMedia('(prefers-reduced-motion: reduce)').matches){
       onImpact();
       return;
     }
@@ -2584,9 +2586,9 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     });
     const furthest=Math.max(...falling.map(({distance})=>distance));
     // A fixed duration keeps short drops on narrow screens easy to follow.
-    const duration=challengeRun?.active?450:document.body.dataset.br2Theme==='fun'?900:540;
+    const duration=challengeRun?.active?450:lessonDuration()*800/3500;
     // Show the operation on both cards before they start moving in practice.
-    const launch=performance.now()+(challengeRun?.active?0:110);
+    const launch=performance.now()+(challengeRun?.active?0:lessonDuration()*600/3500);
     function frame(now){
       const progress=Math.max(0,(now-launch)/duration);
       if(progress>=1){
@@ -2623,11 +2625,11 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     shapeGained=true;feedback='step';render();
     const openedPan=$(group.side);
     openedPan.classList.remove('box-open');
-    if(mode==='drop'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(lessonDuration()&&mode==='drop'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
       void openedPan.offsetWidth;openedPan.classList.add('box-open');
       openedPan.addEventListener('animationend',()=>openedPan.classList.remove('box-open'),{once:true});
     }
-    if(solved(current())){if(challengeRun?.active)advanceChallenge();else $('next').focus();}
+    if(solved(current())){if(challengeRun?.active)advanceChallenge();else $('next').focus({preventScroll:true});}
     else focusOperation({preventScroll:true});
   }
   $('checkSigns').onclick=()=>{
@@ -2659,54 +2661,167 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     hintLevel=0;feedback='step';shapeGained=false;render();
     $('combineInput').focus({preventScroll:true});
   };
-  function playWeights(before,operation,amount,finish){
-    const pans=[$('left'),$('right')];
-    const caption=document.createElement('div');
-    caption.className='bm-caption';
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const speeds={slow:3500,normal:2300,fast:1250,off:0};
+  const trMotion=(ja,en,zh)=>language==='ja'?ja:language==='zh'?zh:en;
+  let speed='slow';
+  try{const saved=balanceSession.storage.getItem('balance.speed.v1');if(Object.hasOwn(speeds,saved))speed=saved}catch{}
+  function lessonDuration(){return reduced.matches?0:speeds[speed]}
+  function initLesson(){
+    const settings=document.createElement('div');
+    settings.className='settings-group';settings.setAttribute('role','group');
+    settings.innerHTML='<span id="speedTitle"></span><div class="settings-options"></div>';
+    settings.setAttribute('aria-labelledby','speedTitle');
+    $('languageGroup').after(settings);
+    for(const key of Object.keys(speeds)){
+      const button=document.createElement('button');
+      button.type='button';button.dataset.speed=key;
+      button.onclick=()=>{
+        speed=key;try{balanceSession.storage.setItem('balance.speed.v1',key)}catch{}
+        labels();
+      };
+      settings.lastChild.append(button);
+    }
+    function labels(){
+      $('speedTitle').textContent=trMotion('アニメーション速度','Animation speed','动画速度');
+      const names=trMotion(['ゆっくり','標準','はやい','なし'],['Slow','Normal','Fast','Off'],['慢速','标准','快速','关闭']);
+      settings.querySelectorAll('button').forEach((btn,i)=>{
+        btn.textContent=names[i];btn.setAttribute('aria-pressed',String(btn.dataset.speed===speed));
+      });
+    }
+    labels();new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    const count=document.createElement('span');
+    count.id='lessonCount';$('deskTools').prepend(count);
+    const result=document.createElement('section');
+    result.id='solution';result.hidden=true;
+    result.innerHTML='<div id="checkWork" role="status"></div><div id="checkActions"><button type="button" id="againStep"></button></div>';
+    $('dropControls').parentElement.append(result);
+    $('againStep').onclick=()=>{
+      if(dropping||!solved(current())||history.length<2)return;
+      const {operation,amount}=history.at(-1);
+      teach(history.at(-2).state,operation,amount,current(),true);
+    };
+  }
+  function solution(show){
+    const root=$('solution');
+    root.hidden=!show;
+    $('dropControls').inert=show;
+    if(!show){
+      $('next').disabled=false;
+      if($('next').parentNode===$('checkActions'))$('controls').append($('next'));
+      return;
+    }
+    $('lessonCount').textContent=copy().moves(played,best.get(key()));
+    $('checkActions').append($('next'));
+    const work=$('checkWork'),first=history[0].state,[a,b,c,d,s=1]=first;
+    const [,,,n,q=1]=current(),value=number(n,q,true);
+    const left=verifyValue(a,b,n,q,s),right=verifyValue(c,d,n,q,s);
+    const original=equation(first);
+    const substitution=original.replace(/x/g,(_,i)=> {
+      const times=/[0-9)]/.test(original[i-1]||'');
+      return (times?' × ':'')+(n<0?'('+value+')':value);
+    });
+    work.replaceChildren();
+    function line(tag,content){
+      const el=document.createElement(tag);el.append(content);work.append(el);
+    }
+    line('strong',trMotion('解が求まりました！','Solved!','求解成功！'));
+    line('div',trMotion('最初の式に代入して確かめよう','Check in the original equation','代入原方程检验'));
+    line('div',equationContent(original));
+    line('div',equationContent(substitution));
+    line('div',feedbackContent(trMotion('左辺は '+left+'、右辺は '+right+'。','Left side: '+left+' · Right side: '+right,'左边为 '+left+'，右边为 '+right+'。')));
+    if(left===right)line('b',trMotion('左辺と右辺が一致しました！','Both sides agree!','左右两边相等！'));
+    $('againStep').textContent=trMotion('もう一度見る','Replay','再看一次');
+    $('againStep').hidden=history.length<2;
+    $('againStep').disabled=$('next').disabled=dropping;
+  }
+  // Preview frames never commit a move. Replay uses the last history entry read-only.
+  function teach(before,op,amount,after,replay=false){
+    const ms=lessonDuration(),entry=current(),pans=[$('left'),$('right')];
+    const steps=BalanceDesk.showingSteps(),regular=!before.stage7&&!groupFor(before);
+    const change=regular&&op!=='swap'&&amount;
+    dropping=true;render();
+    const caption=document.createElement('div');caption.className='bm-caption';
     $('deskMessage').append(caption);
-    let animation;
-    try{
-      animation=window.BalanceMotion.create({pans,before,operation,amount,language});
-    }catch(err){console.warn('Balance animation unavailable',err)}
-    if(!animation){caption.remove();finish(false);return;}
-    const duration=animation.duration,reduce=matchMedia('(prefers-reduced-motion: reduce)');
-    let startTime;
-    function tick(time){
-      startTime??=time;
-      const progress=Math.min(1,(time-startTime)/duration);
-      if(progress<1&&!reduce.matches&&caption.isConnected&&pans.every(pan=>pan.querySelector('.bm-scene'))){
-        const text=animation.seek(progress);
-        if(caption.textContent!==text)caption.textContent=text;
-        requestAnimationFrame(tick);
-        return;
+    let lastCaption;
+    const say=text=>{
+      if(text===lastCaption)return;
+      lastCaption=text;
+      caption.classList.toggle('bm-formula',text===formula);
+      caption.replaceChildren(equationContent(text));
+    };
+    const show=state=>{
+      BalanceDesk.equation($('equation'),equation(state),equationContent);
+      const [a,b,c,d,s=1]=state;
+      if(state.stage7){V.paintPan(pans[0],state.stage7.left);V.paintPan(pans[1],state.stage7.right);return}
+      if(groupFor(state)){const group=groupFor(state);pan(group.side==='left'?'right':'left',...group.other,1);groupPan(group);}
+      else{pan('left',a,b,s);pan('right',c,d,s,solved(state))}
+    };
+    let scene,finished=false;
+    function end(){
+      scene?.destroy();caption.remove();pans.forEach(el=>el.style.removeProperty('opacity'));
+      if(current()!==entry||!dropping)return;
+      dropping=false;
+      if(replay){render();$('againStep').focus({preventScroll:true});return}
+      selectedCard=null;freeRaw='';freeVariable=false;freePart=0;freeOp='';
+      perform(op,amount,true);
+    }
+    if(!ms&&!replay){end();return}
+    if(replay)show(before);
+    const formula=op==='swap'?explainOperation(op):change?sameOperation(before,op,amount,true):equation(before);
+    say(formula);
+    // With motion disabled, replay is a static review of the last step.
+    if(!ms){
+      end();$('feedback').replaceChildren(equationContent(formula));return;
+    }
+    const start=performance.now();
+    function tick(now){
+      if(entry!==current()||!dropping||!lessonDuration()){end();return}
+      const t=(now-start)*3500/ms;
+      if(t>=3500){end();return}
+      if(t>=2700){
+        if(!finished){
+          scene?.destroy();scene=null;show(after);finished=true;
+          say(trMotion('両辺を整理しました','Both sides simplified','两边已化简'));
+        }
+      }else if(t>=600){
+        if(scene===undefined){
+          scene=null;
+          if(change&&!steps){
+            try{scene=window.BalanceMotion.create({pans,before,operation:op,amount,language})}
+            catch(error){console.warn(error)}
+          }
+        }
+        if(scene){
+          const u=t<1400?(t-600)/800*scene.pause:t<2200?scene.pause:scene.pause+(1-scene.pause)*(t-2200)/500;
+          say(scene.seek(u));
+        }else{
+          say(formula);
+          if(t>=2200&&!steps)pans.forEach(el=>el.style.opacity=String(1-.6*(t-2200)/500));
+        }
       }
-      animation.destroy();caption.remove();
-      if(current()===before&&dropping)finish(true);
+      if(finished)pans.forEach(el=>el.style.removeProperty('opacity'));
+      requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
   }
   $('drop').onclick=()=>{
-    if(!selectedCard||dropping||signs||combining||solved(current())||apply(current(),...selectedCard).error)return;
-    const [operation,amount]=selectedCard,before=current();
-    const animate=!challengeRun?.active&&!BalanceDesk.showingSteps()&&
-      !matchMedia('(prefers-reduced-motion: reduce)').matches&&
-      window.BalanceMotion?.canPlay(before,operation,amount);
-    dropping=true;
-    if(animate)intermediate={text:sameOperation(before,operation,amount,true)};
-    render();
-    function finish(animated){
+    if(!selectedCard||dropping||signs||combining||solved(current()))return;
+    const [operation,amount]=selectedCard,before=current(),result=apply(before,operation,amount);
+    if(result.error)return;
+    if(!before.stage7&&!challengeRun?.active){teach(before,operation,amount,result.state);return}
+    dropping=true;render();
+    fall(cardLabel(operation,amount),operation,[$('left'),$('right')],()=>{
       selectedCard=null;freeRaw='';freeVariable=false;freePart=0;freeOp='';
-      dropping=false;
-      perform(operation,amount,animated);
-    }
-    if(animate)playWeights(before,operation,amount,finish);
-    else fall(cardLabel(operation,amount),operation,[$('left'),$('right')],()=>finish(false));
+      dropping=false;perform(operation,amount,false);
+    });
   };
   $('swapSides').onclick=()=>{
     if(mode!=='drop'||dropping||signs||combining||solved(current())||apply(current(),'swap').error)return;
     selectedCard=null;freeRaw='';freeVariable=false;freePart=0;
     guideState=null;guideOptions=null;guideStep=0;
-    perform('swap');
+    if(!challengeRun?.active&&!current().stage7)teach(current(),'swap',null,apply(current(),'swap').state);
+    else perform('swap');
   };
   $('stage7Swap').onclick=()=>{if(current().stage7&&!dropping&&!stage7Pending)structurePerform('swap');};
   $('undo').onclick=()=>{
@@ -2752,7 +2867,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     if(button&&Number(button.dataset.stage)!==stage)selectStage(Number(button.dataset.stage));
   };
   $('next').onclick=()=>{
-    if(challengeRun?.active||!solved(current()))return;
+    if(dropping||challengeRun?.active||!solved(current()))return;
     if(stage===-1){selectStage(0);return;}
     stageAnswers.push(!hadError);
     if(problem+1===activeLevel().length){
@@ -3033,7 +3148,7 @@ star(1200,880,19,G)
      setTimeout(()=>URL.revokeObjectURL(link.href),5000);
     }catch(error){$('awardError').textContent=w.saveError;console.warn('Certificate render failed',error.name,error.message==='width'?'width':'canvas')}
   };
-  BalanceDesk.init();
+  BalanceDesk.init();initLesson();
   selectStage(stage);
   translate();
   document.addEventListener('visibilitychange',syncQuestionClock);

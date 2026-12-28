@@ -26,11 +26,11 @@ window.BalanceMotion=(()=>{
        (before[4]??1)!==1||before.slice(0,4).some(v=>!Number.isSafeInteger(v)||abs(v)>99))return null;
     const sides=[before.slice(0,2),before.slice(2,4)];
     if(['multiply','divide'].includes(operation)){
-      if(n<2||n>4)return null;
+      if(abs(n)<2||abs(n)>4||n<0&&operation!=="divide")return null;
       const divide=operation==='divide';
-      const shares=sides.map(s=>divide?s.map(v=>v/n):s);
-      if(shares.some(s=>!s.every(Number.isInteger)||total(s)>4||total(s)*n>12))return null;
-      return {sides,shares,divide,n,kind:'groups',duration:divide?1760:1540};
+      const shares=sides.map(s=>divide?s.map(v=>v/abs(n)):s);
+      if(shares.some(s=>!s.every(Number.isInteger)||total(s)>99))return null;
+      return {sides,shares,divide,n:abs(n),flip:n<0,kind:'groups'};
     }
     if(!['add','subtract','addVariable','remove'].includes(operation)||abs(n)>99)return null;
     const variable=operation==='addVariable'||operation==='remove',k=variable?0:1;
@@ -189,7 +189,7 @@ window.BalanceMotion=(()=>{
   }
   function groups(root,w,h,p,idx){
     const {n,divide}=p,share=p.shares[idx];
-    const single=weights(share);
+    const single=total(share)>3?share.flatMap((v,i)=>v?[block(v,i===0)]:[]):weights(share);
     if(!single.length){
       const z=tile(root,block(0));return ()=>draw(z,stack(w,h,1)[0]);
     }
@@ -202,7 +202,7 @@ window.BalanceMotion=(()=>{
     const flat=Array(many.length);
     sorted.forEach(({i},index)=>flat[i]=source[index]);
     const columns=n===2?1:2,rows=Math.ceil(n/columns);
-    const maxItems=max(...p.shares.map(total));
+    const maxItems=max(...p.shares.map(s=>total(s)>3?s.filter(Boolean).length:total(s)));
     const size=min(44,(w/columns-12)/maxItems-2,(h-4)/rows-10);
     const gw=(size+2)*single.length+7,gh=size+8;
     const frames=Array.from({length:n},(_,i)=>{
@@ -218,11 +218,18 @@ window.BalanceMotion=(()=>{
     });
     const el=many.map(v=>tile(root,v));
     const joint=layer(root,'bm-joint');
-    const bundled=full.length!==many.length;
+    const bundled=full.length!==many.length||many.some(v=>abs(v.n)>1);
     const transition=bundled?morph(joint,w,h,full,many,flat):null;
     return fraction=>{
       // Multiplication runs the same geometry in reverse, growing extra copies.
       const t=divide?fraction:1-fraction;
+      if(p.flip){
+        single.forEach((v,i)=>{
+          const neg=t<.9?v.n<0:v.n>0;
+          el[i].classList.toggle('bm-negative',neg);
+          el[i].firstChild.firstChild.nodeValue=(neg?'−':'')+(v.x&&abs(v.n)===1?'':abs(v.n));
+        });
+      }
       const forming=ease(t,bundled ? 0.12 : .055,.34),focus=ease(t,.56,.78),finish=ease(t,.72,.96);
       const atBundle=bundled&&t<.12;
       joint.hidden=!atBundle;
@@ -243,6 +250,7 @@ window.BalanceMotion=(()=>{
     const tr=(ja,en,zh)=>language==='ja'?ja:language==='zh'?zh:en;
     const {kind,n,divide,variable,subtract,shortage,cancel}=p;
     const pair=variable?'x と −x':'＋1 と −1';
+    if(p.flip&&t>=.56)return tr('1組分を残し、両辺の符号を変える','Keep one group and reverse both signs','各取一组，两边同时变号');
     if(t>=.96)return tr('両辺を整理しました','Both sides simplified','两边已化简');
     if(kind==='groups'){
       if(divide)return t<.56?tr('両辺を同じ大きさの '+n+' 組に分ける','Make '+n+' equal groups on each side','两边各平均分成 '+n+' 组'):tr('それぞれの1組分を残す','Keep one group on each side','两边各保留一组');
@@ -259,7 +267,7 @@ window.BalanceMotion=(()=>{
   function create({pans,before,operation,amount,language='ja'}){
     const p=plan(before,operation,amount);
     if(!p||pans.some(el=>el.clientWidth<100||el.clientHeight<1))return null;
-    if(p.kind==='groups'&&p.n>2&&p.shares.some(s=>total(s)*40+24>pans[0].clientWidth))return null;
+
     const roots=pans.map(pan=>{
       pan.classList.add('bm-on');
       const root=layer(pan,'bm-scene');root.setAttribute('aria-hidden','true');return root;
@@ -287,7 +295,8 @@ window.BalanceMotion=(()=>{
     }
     try{resize();roots.forEach(r=>observer?.observe(r))}
     catch(e){destroy();throw e}
-    return {duration:p.duration,seek,destroy};
+    const pause=p.kind==='groups' ? .47 : p.shortage ? .435 : p.cancel ? .425 : p.subtract ? .27 : .46;
+    return {pause,seek,destroy};
   }
   return {create,canPlay:(...args)=>!!plan(...args)};
 })();
