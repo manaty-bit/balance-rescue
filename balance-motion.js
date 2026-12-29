@@ -92,62 +92,96 @@ window.BalanceMotion=(()=>{
       links.forEach((l,i)=>draw(l.el,move(l.p,spots[i],t),l.same?1:t));
     };
   }
+  // Reserve a separate stack for the weights that will leave. Up to ten
+  // units fit in two rows of five even when the resting pan shows a bundle.
+  function removalLayout(p,idx){
+    const {variable,k,signIn,count}=p,s=p.sides[idx],take=p.paired[idx];
+    const remainder=s.slice();remainder[k]-=take*signIn;
+    const keep=weights(remainder);
+    const missing=(count-take)*signIn;
+    const debt=missing?[block(-missing,variable)]:[];
+    const limit=count<=10?10:0;
+    const existing=split(take*signIn,variable,limit),supply=split(missing,variable,limit);
+    const staying=keep.length+debt.length,leaving=existing.length+supply.length;
+    const cols=n=>n>4?Math.ceil(n/2):n;
+    return {keep,debt,existing,supply,staying,leaving,colsStay:cols(staying),colsLift:cols(leaving),
+      columns:cols(staying)+cols(leaving),rows:max(staying,leaving)>4?2:1};
+  }
+  function takeAway(root,w,h,p,idx){
+    const side=p.sides[idx],end=side.slice();
+    end[p.k]-=p.count*p.signIn;
+    const layout=removalLayout(p,idx),opposite=removalLayout(p,1-idx);
+    const {keep,debt,existing,supply,staying,leaving,colsStay,colsLift,columns}=layout;
+    const rows=max(layout.rows,opposite.rows),gap=min(22,h*.19);
+    const size=min(49,(w-6)/max(3,columns,opposite.columns)-3,(h-3-gap)/rows-3);
+    const pitch=size+3;
+    const fixed=Array.from({length:staying},(_,i)=>row(w-colsLift*pitch,h,staying,i,size,colsStay));
+    const base=Array.from({length:leaving},(_,i)=>row(w+colsStay*pitch,h,leaving,i,size,colsLift));
+    const first=layer(root,'bm-initial'),last=layer(root,'bm-end');
+    const start=morph(first,w,h,weights(side),[...keep,...existing],fixed.slice(0,keep.length).concat(base));
+    const finish=morph(last,w,h,weights(end),[...keep,...debt],fixed);
+    const stay=[...keep,...debt].map(obj=>tile(root,obj));
+    const lift=[...existing,...supply].map(obj=>tile(root,obj));
+    // If there aren't enough weights, split a zero into the missing units
+    // and their opposite. Only the former join the stack being lifted.
+    const z=debt.length?zero(root):null;
+    const origin=z?shift(fixed[keep.length],-gap):null;
+    const ready=p.shortage ? .19 : .29;
+    return t=>{
+      first.hidden=t>=ready;last.hidden=t<.84;
+      if(!first.hidden)start(ease(t,0,ready));
+      if(!last.hidden)finish(1-ease(t,.84,1));
+      const open=ease(t,.21,.41),raise=ease(t,p.shortage ? .34 : ready,.55);
+      const leave=ease(t,.55,.84);
+      if(z)draw(z,origin,ease(t,.09,.17)*(1-ease(t,.21,.27)));
+      stay.forEach((el,i)=>{
+        if(i<keep.length)draw(el,fixed[i],+(first.hidden&&last.hidden));
+        else draw(el,move(origin,fixed[i],open),last.hidden?ease(t,.21,.27):0);
+      });
+      lift.forEach((el,i)=>{
+        const supplied=i>=existing.length;
+        const from=supplied?move(origin,base[i],open):base[i];
+        const pos=shift(from,-gap*raise);
+        const alpha=supplied?ease(t,.21,.27):+first.hidden;
+        draw(el,shift(pos,-leave*(h-gap),1-leave*.15),alpha*(1-ease(t,.61,.84)));
+      });
+    };
+  }
   function changeLayout(w,p,idx){
-    const {k,variable,subtract,count,signIn,shortage,cancel}=p,s=p.sides[idx];
+    const {k,variable,count,signIn}=p,s=p.sides[idx];
     const take=p.paired[idx],left=count-take;
     const other=split(s[1-k],!variable,2);
-    const remaining=split(s[k]-(subtract?1:-1)*take*signIn,variable,3);
+    const remaining=split(s[k]+take*signIn,variable,3);
     const fixed=variable?[...remaining,...other]:[...other,...remaining];
     const cap=max(3,Math.floor((w-5)/23));
-    let pairs=split(take*(subtract?1:-1)*signIn,variable,cap-fixed.length);
-    let extra=split(left*(subtract?-1:1)*signIn,variable,cap-fixed.length-pairs.length);
+    let pairs=split(-take*signIn,variable,cap-fixed.length);
+    let extra=split(left*signIn,variable,cap-fixed.length-pairs.length);
     // A single row on each side of the collision keeps the matching one-to-one.
     if(fixed.length+pairs.length+extra.length>cap){
-      if(pairs.length>1)pairs=split(take*(subtract?1:-1)*signIn,variable,0);
-      if(fixed.length+pairs.length+extra.length>cap)extra=split(left*(subtract?-1:1)*signIn,variable,0);
+      if(pairs.length>1)pairs=split(-take*signIn,variable,0);
+      if(fixed.length+pairs.length+extra.length>cap)extra=split(left*signIn,variable,0);
     }
     const slots=fixed.length+pairs.length+extra.length;
     return {fixed,pairs,extra,slots};
   }
-  function takeAway(root,w,h,p,idx){
-    const items=weights(p.sides[idx]),spots=stack(w,h,items.length);
-    const stay=[],lift=[];
-    let left=p.count;
-    items.forEach((item,i)=>{
-      const entry={el:tile(root,item),pos:spots[i]};
-      if(item.x===p.variable&&left){lift.push(entry);left-=abs(item.n)}
-      else stay.push(entry);
-    });
-    const target=stack(w,h,stay.length);
-    const empty=stay.length?null:tile(root,block(0));
-    return t=>{
-      const u=ease(t,p.shortage ? 0.46 : .27,p.shortage ? 0.72 : .64);
-      const v=ease(t,p.shortage ? 0.75 : .68,.97);
-      for(const {el,pos} of lift)draw(el,shift(pos,-u*(h+pos.s),1-u*.16),1-ease(u,.6,1));
-      stay.forEach(({el,pos},i)=>draw(el,move(pos,target[i],v)));
-      if(empty)draw(empty,stack(w,h,1)[0],v);
-    };
-  }
   function change(root,w,h,p,idx){
-    const {k,subtract,count,signIn,shortage,cancel}=p,s=p.sides[idx];
-    if(subtract&&count===p.paired[idx]&&weights(s).every(v=>abs(v.n)===1)){
-      return takeAway(root,w,h,p,idx);
-    }
+    if(p.subtract)return takeAway(root,w,h,p,idx);
+    const {k,count,signIn,cancel}=p,s=p.sides[idx];
     const {fixed,pairs,extra,slots}=changeLayout(w,p,idx);
     const widest=max(slots,changeLayout(w,p,1-idx).slots,4);
     const size=min(49,(w-6)/widest-3,(h-13)/2);
     const base=Array.from({length:slots},(_,i)=>row(w,h,slots,i,size,slots));
     const upper=base.map(pos=>shift(pos,-size-5));
     const mid=base.map((pos,i)=>move(pos,upper[i],.5));
-    const old=weights(s),end=s.slice();end[k]+=subtract?-signIn*count:signIn*count;
+    const old=weights(s),end=s.slice();end[k]+=signIn*count;
     const next=weights(end);
     const initialFrame=layer(root,'bm-initial'),endFrame=layer(root,'bm-end');
     const start=morph(initialFrame,w,h,old,[...fixed,...pairs],base);
     const final=morph(endFrame,w,h,next,[...fixed,...extra],base.slice(0,fixed.length).concat(base.slice(fixed.length+pairs.length)));
     const stay=fixed.map(obj=>tile(root,obj));
-    const matched=pairs.map(obj=>({a:tile(root,obj),b:subtract?null:tile(root,block(-obj.n,obj.x)),z:subtract?null:zero(root)}));
-    const added=extra.map(obj=>({a:tile(root,obj),b:subtract?tile(root,block(-obj.n,obj.x)):null,z:subtract?zero(root):null}));
-    const settle=shortage ? 0.75 : cancel ? 0.77 : .68;
+    const matched=pairs.map(obj=>({a:tile(root,obj),b:tile(root,block(-obj.n,obj.x)),z:zero(root)}));
+    const added=extra.map(obj=>tile(root,obj));
+    const settle=cancel ? .77 : .68;
     // Two independent pose lists for the beginning and end are cross-faded
     // only at identical coordinates. This also handles a zero on an empty pan.
     return t=>{
@@ -156,35 +190,23 @@ window.BalanceMotion=(()=>{
       if(first)start(ease(t,0,.16));
       if(last)final(1-ease(t,settle,.97));
       const visible=!first&&!last;
-      const inbound=linear(t,.16,.42);
+      const inbound=linear(t,.16,cancel ? .33 : .42);
       const approach=ease(t,.43,.56),vanish=ease(t,.525,.595);
-      const lift=ease(t,shortage ? 0.46 : .27,shortage ? 0.72 : .64);
       stay.forEach((el,i)=>draw(el,base[i],+visible));
-      function up(el,i){
-        draw(el,shift(base[i],-lift*(h+size),1-lift*.18),visible?1-ease(lift,.55,1):0);
-      }
       function fall(el,i,to){
-        const u=unit((inbound-.018*i)/.89);
+        const u=unit((inbound-min(.11,.018*i))/.89);
         const y=(to.y+size)*(1-u*u);
         draw(el,shift(to,-y,0.9+u*.1),visible?ease(u,0,.24):0);
       }
       matched.forEach(({a,b,z},j)=>{
         const i=fixed.length+j;
-        if(subtract){up(a,i);return}
         draw(a,move(base[i],mid[i],approach),visible?1-vanish:0);
         if(t<.42)fall(b,j,upper[i]);
         else draw(b,move(upper[i],mid[i],approach),visible?1-vanish:0);
         draw(z,shift(mid[i],-ease(t,.68,.77)*7,.83+.12*Math.sin(ease(t,.53,.68)*Math.PI)),
           visible?ease(t,.53,.59)*(1-ease(t,.69,.77)):0);
       });
-      added.forEach(({a,b,z},j)=>{
-        const i=fixed.length+pairs.length+j;
-        if(!subtract){fall(a,j,base[i]);return}
-        const open=ease(t,.24,.43);
-        draw(z,mid[i],visible?ease(t,.155,.21)*(1-ease(t,.25,.345)):0);
-        draw(a,move(mid[i],base[i],open),visible?ease(t,.27,.365):0);
-        draw(b,shift(move(mid[i],upper[i],open),-lift*h),visible?ease(t,.27,.365)*(1-ease(lift,.48,.97)):0);
-      });
+      added.forEach((el,j)=>fall(el,j,base[fixed.length+pairs.length+j]));
     };
   }
   function groups(root,w,h,p,idx){
@@ -295,7 +317,8 @@ window.BalanceMotion=(()=>{
     }
     try{resize();roots.forEach(r=>observer?.observe(r))}
     catch(e){destroy();throw e}
-    const pause=p.kind==='groups' ? .47 : p.shortage ? .435 : p.cancel ? .425 : p.subtract ? .27 : .46;
+    // Hold the teaching pose with lifted stacks or visible zeros, before they fade.
+    const pause=p.kind==='groups' ? .47 : p.subtract ? .55 : p.cancel ? .615 : .46;
     return {pause,seek,destroy};
   }
   return {create,canPlay:(...args)=>!!plan(...args)};
