@@ -43,6 +43,13 @@ try{
   assert.equal(await eq(),'2x=4');
   await op('divide');await key('2');assert.equal((await p.locator('#drop').innerText()).replace(/\s+/g,' '),'両辺を 2 でわる');
   await apply();assert.equal(await eq(),'x=2');
+  await p.goto(url+'?stage=0&demo=nine');
+  assert.equal(await eq(),'x+9=4');
+  assert.match(await p.locator('#practiceGuide').innerText(),/両辺から\s*9\s*をひいて/);
+  await op('subtract');await key('9');await apply();
+  assert.equal(await eq(),'x=−5');
+  assert.match(await p.locator('#checkWork').innerText(),/左辺と右辺が一致しました/);
+  await click('#undo');assert.equal(await eq(),'x+9=4');
   await p.goto(url+'?stage=7');
   await p.evaluate(()=>document.fonts.ready);
   await op('multiply');await key('6');
