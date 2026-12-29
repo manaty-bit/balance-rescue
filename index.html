@@ -240,17 +240,6 @@ body[data-br2-theme=simple] #swapSides{background:#fff;color:var(--ink);border-c
 [data-card=multiply], [data-card=divide] { --card-face: #d3e4ff; --card-edge: #7999bc; --card-ink: #173b63; }
 [data-card=add], [data-card=subtract] { --card-face: #d5f2df; --card-edge: #83ad91; --card-ink: #15462f; }
 .falling { pointer-events: none; position: absolute; z-index: 2; min-width: 44px; padding: 4px 7px; text-align: center; border-width: 2px; border-style: solid; border-radius: 12px; font: 400 1.22rem/1.2 var(--math-display); transform: translateX(-50%); will-change: transform; }
-.impact {
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
-  width: 18px;
-  height: 8px;
-  border: 2px solid var(--impact);
-  border-radius: 50%;
-  animation: impact-ring .36s ease-out both;
-}
-@keyframes impact-ring { from { opacity: 1; transform: translate(-50%,-50%) scale(.35); } to { opacity: 0; transform: translate(-50%,-50%) scale(3); } }
 .pan.box-open .token { animation: unpack .28s ease-out both; }
 @keyframes unpack { from { opacity: .55; transform: translateY(-8px) scale(.88); } to { opacity: 1; transform: none; } }
 #feedback { margin-top: 8px; min-height: 1.5em; color: var(--muted); }
@@ -319,7 +308,7 @@ body > footer a { color: var(--green); }
 }
 @media (prefers-reduced-motion: reduce) {
   .card { transition: none; }
-  .pan.box-open .token, .impact, [data-mode=drop] .board[data-cleared=true] .equation { animation: none; }
+  .pan.box-open .token, [data-mode=drop] .board[data-cleared=true] .equation { animation: none; }
 }
 /* Compact desktop layout: keep the equation history in the right column. */
 @media (min-width: 850px) and (max-height: 900px) {
@@ -1090,7 +1079,7 @@ html[data-appearance=dark] body #feedback.good{color:#95f0c4}
 html[data-appearance=dark] body #feedback.error{color:#ffc2bc}
 </style><link rel="stylesheet" href="./growth.css">
 <link rel="stylesheet" href="./equation-desk.css?v=3">
-<link rel="stylesheet" href="./balance-motion.css?v=pace1">
+<link rel="stylesheet" href="./balance-motion.css?v=drop1">
 </head>
 <body data-mode="drop">
 <header><span class="brand"><a class="ml-portal-link" href="https://manaty-bit.github.io/math-app-portal/" target="_blank" rel="noopener noreferrer" aria-label="MANATY LAB ポータルサイトを別タブで開く / Open MANATY LAB portal in a new tab" title="MANATY LAB ポータルサイト（別タブ）"><img class="ml-brand-symbol" src="./assets/brand/v0.9/manaty-symbol.svg" width="36" height="23" alt="MANATY LAB" title="MANATY LAB" decoding="async"></a></span><h1 data-label="title" role="button" tabindex="0" data-ml-app-home aria-label="アプリのホーム画面へ / App home" title="アプリのホーム画面へ">BALANCE LAB</h1><details id="appSettings"><summary id="appSettingsLabel">設定</summary><div class="app-settings-menu"><div id="languageGroup" class="settings-group" role="group" aria-label="言語"><span id="languageLabel">言語</span><div class="settings-options"><button id="languageJa" type="button" lang="ja">日本語</button><button id="language" type="button" lang="en">English</button><button id="languageZh" type="button" lang="zh-CN">简体中文</button></div></div><details id="teacherMenu"><summary id="teacherBadge">先生モード</summary><div class="teacherActions"><span id="teacherInfo"></span><a id="teacherStart" href="?teacher=1" target="_blank" rel="noopener noreferrer"></a><button id="teacherReset" type="button" hidden></button><button id="teacherEnd" type="button" hidden></button></div></details></div></details></header>
@@ -1240,7 +1229,7 @@ html[data-appearance=dark] body #feedback.error{color:#ffc2bc}
 <script src="./stage7-view.js"></script>
 <script src="./stage7-ui.js"></script>
 <script src="./equation-desk.js?v=2"></script>
-<script src="./balance-motion.js?v=lift2"></script>
+<script src="./balance-motion.js?v=drop1"></script>
 <script>
 (() => {
   'use strict';
@@ -1658,14 +1647,13 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     const raw=number(p,q,true);
     return ['remove','addVariable'].includes(op)?(p===q?'x':p===-q?'−x':raw.includes('/')?'('+raw+')x':raw+'x'):raw;
   }
-  const cardLabel=(op,n)=>{
-    const symbol={add:'+',subtract:'−',addVariable:'+',remove:'−',multiply:'×',divide:'÷'}[op],raw=operandText(op,n);
+  const cardLabel=(op,n,raw=operandText(op,n))=>{
+    const symbol={add:'+',subtract:'−',addVariable:'+',remove:'−',multiply:'×',divide:'÷'}[op];
     return symbol+(pairOf(n)[0]<0?'('+raw+')':raw);
   };
-  function explainOperation(op,n){
-    if(language==='zh')return op==='swap'?'交换等式左右两边。':({add:'两边同时加上 ',subtract:'两边同时减去 ',addVariable:'两边同时加上 ',remove:'两边同时减去 ',multiply:'两边同时乘以 ',divide:'两边同时除以 '}[op]||'')+operandText(op,n)+'。';
+  function explainOperation(op,n,value=op==='swap'?null:operandText(op,n)){
+    if(language==='zh')return op==='swap'?'交换等式左右两边。':({add:'两边同时加上 ',subtract:'两边同时减去 ',addVariable:'两边同时加上 ',remove:'两边同时减去 ',multiply:'两边同时乘以 ',divide:'两边同时除以 '}[op]||'')+value+'。';
     if(op==='swap')return language==='ja'?'左辺と右辺を入れ替えた。':'Swapped the left and right sides.';
-    const value=operandText(op,n);
     return (language==='ja'?{add:'両辺に '+value+' をたした。',subtract:'両辺から '+value+' をひいた。',addVariable:'両辺に '+value+' をたした。',remove:'両辺から '+value+' をひいた。',multiply:'両辺に '+value+' をかけた。',divide:'両辺を '+value+' で割った。'}:{add:'Added '+value+' to both sides.',subtract:'Subtracted '+value+' from both sides.',addVariable:'Added '+value+' to both sides.',remove:'Subtracted '+value+' from both sides.',multiply:'Multiplied both sides by '+value+'.',divide:'Divided both sides by '+value+'.'})[op];
   }
   const copy = () => words[language];
@@ -1718,12 +1706,12 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     const [a,b,c,d,scale=1]=state;
     return term(a,b,scale)+' = '+(form(state)===3?number(d,scale,true):term(c,d,scale));
   }
-  function sameOperation(state,operation,amount,compact=false){
+  function sameOperation(state,operation,amount,compact=false,decimal){
     if(operation==='swap')return equation(state);
     if(state.stage7){const suffix=operation==='multiply'?' × '+operandText(operation,amount):'';return equation(state).split(' = ').map(e=>'('+e+')'+suffix).join(' = ');}
     const [a,b,c,d,scale=1]=state;
     const symbol={add:'+',subtract:'−',addVariable:'+',remove:'−',multiply:'×',divide:'÷'}[operation];
-    const rawOperand=operandText(operation,amount);
+    const rawOperand=decimal??operandText(operation,amount);
     const operand=pairOf(amount)[0]<0?'('+rawOperand+')':rawOperand;
     const side=(expression)=>{
       const needsGroup=!compact||symbol==='×'||symbol==='÷';
@@ -1928,6 +1916,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     if(freeVariable){if(raw===''||raw==='1')return 'x';if(raw==='−'||raw==='−1')return '−x';return (raw.includes('/')?'('+raw+')':raw)+'x';}
     return raw||'□';
   }
+  const inputDecimal=()=>freeRaw.includes('.')?freeLabel():undefined;
   function updateDropSelection(){
     const ja=language==='ja',w=copy();selectedCard=freeSelection();
     const issue=selectedCard?apply(current(),...selectedCard).error:null;
@@ -2165,12 +2154,12 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
   }
   function renderHistory(){
     const w=copy();
-    $('history').replaceChildren(...history.map(({state,operation,amount,expanded,stage7Action},i)=>{
+    $('history').replaceChildren(...history.map(({state,operation,amount,expanded,stage7Action,decimal},i)=>{
       const li=document.createElement('li'),expression=document.createElement('span');expression.className='history-equation';
       if(state.stage7)expression.append(V.equation(state.stage7));
       else if(operation==='stage7')expression.append(equationContent(equation(state)));
       else{
-        const before=expanded||(operation&&sameOperation(history[i-1].state,operation,amount));
+        const before=expanded||(operation&&sameOperation(history[i-1].state,operation,amount,false,decimal));
         const lines=before?before.split(' → '):[];
         const result=equation(state);
         if(lines.at(-1)!==result)lines.push(result);
@@ -2190,7 +2179,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
           }
         }
       }
-      const label=operation==='stage7'?stage7ActionText(stage7Action,amount):operation==='open'?w.opened:operation?explainOperation(operation,amount)+(operation!=='swap'&&groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':(language==='zh'?' 已去括号并化简。':' Expanded brackets and simplified.')):''):w.initial;
+      const label=operation==='stage7'?stage7ActionText(stage7Action,amount):operation==='open'?w.opened:operation?explainOperation(operation,amount,decimal)+(operation!=='swap'&&groupFor(history[i-1].state)?(language==='ja'?' かっこを外して整理した。':(language==='zh'?' 已去括号并化简。':' Expanded brackets and simplified.')):''):w.initial;
       const note=document.createElement('span');note.className='desk-note';note.append(feedbackContent(label||w.initial));
       li.append(note,expression);return li;
     }));
@@ -2476,7 +2465,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     }
     panel.replaceChildren(p,title,expr,choices,msg);
   }
-  function perform(operation,amount,animated=false){
+  function perform(operation,amount,animated=false,decimal){
     if(current().stage7){structurePerform(operation,amount);return;}
     const before=current();
     const result=apply(before,operation,amount);
@@ -2491,7 +2480,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
           for(const id of ['left','right','equation'])$(id).animate?.([{opacity:.6,transform:'translateY(-3px)'},{opacity:1,transform:'translateY(0)'}],{duration:260});
         }
         played++;
-        history.push({state:result.state,operation,amount});
+        history.push({state:result.state,operation,amount,decimal});
       }
       if(mode==='drop'&&!challengeRun?.active&&solved(current())){
         best.set(key(),Math.min(played,best.get(key())??Infinity));
@@ -2541,68 +2530,17 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     event.preventDefault();
 
   });
-  function settle(targets,speed){
-    const seconds=.32;
-    const amplitude=Math.min(12,speed*.022);
-    const frames=Array.from({length:20},(_,i)=>{
-      const time=i*seconds/19;
-      const offset=i===19?0:amplitude*Math.exp(-12*time)*Math.sin(29*time);
-      return {transform:`translateY(${offset}px)`};
-    });
-    for(const pan of targets){
-      for(const animation of pan.getAnimations())animation.cancel();
-      const board=pan.closest('.board');
-      const bounds=board.getBoundingClientRect(), rect=pan.getBoundingClientRect();
-      const ring=document.createElement('span');
-      ring.className='impact';
-      ring.setAttribute('aria-hidden','true');
-      ring.style.left=(rect.left+rect.width/2-bounds.left)+'px';
-      ring.style.top=(rect.bottom-bounds.top-4)+'px';
-      board.append(ring);
-      setTimeout(()=>ring.remove(),360);
-      pan.animate(frames,{duration:seconds*1000,easing:'linear'});
-    }
-  }
+  // The same cards are used for timed practice, clearing denominators and opening a group.
   function fall(label,operation,targets,onImpact){
-    if(!lessonDuration()||BalanceDesk.showingSteps()||matchMedia('(prefers-reduced-motion: reduce)').matches){
-      onImpact();
-      return;
-    }
-    const board=document.querySelector('.board');
-    if(!challengeRun?.active)board.scrollIntoView({block:'nearest',behavior:'instant'});
-    const bounds=board.getBoundingClientRect();
-    const startY=$('equation').getBoundingClientRect().bottom-bounds.top+3;
-    const falling=targets.map(pan=>{
-      for(const animation of pan.getAnimations())animation.cancel();
-      const rect=pan.getBoundingClientRect();
-      const chip=document.createElement('span');
-      chip.className='falling';
-      chip.dataset.card=operation;
-      chip.append(equationContent(label));
-      chip.setAttribute('aria-hidden','true');
-      chip.style.left=(rect.left+rect.width/2-bounds.left)+'px';
-      chip.style.top=startY+'px';
-      board.append(chip);
-      const distance=Math.max(1,rect.bottom-bounds.top-chip.offsetHeight-startY-5);
-      return {chip,distance};
-    });
-    const furthest=Math.max(...falling.map(({distance})=>distance));
-    // A fixed duration keeps short drops on narrow screens easy to follow.
-    const duration=challengeRun?.active?450:lessonDuration()*800/3500;
-    // Show the operation on both cards before they start moving in practice.
-    const launch=performance.now()+(challengeRun?.active?0:lessonDuration()*600/3500);
+    if(!lessonDuration()||BalanceDesk.showingSteps()){onImpact();return;}
+    const entry=current(),duration=challengeRun?.active?450:lessonDuration()*BalanceMotion.duration/speeds.slow;
+    const scene=BalanceMotion.create({pans:targets,operation,label,render:equationContent});
+    const start=performance.now();
     function frame(now){
-      const progress=Math.max(0,(now-launch)/duration);
-      if(progress>=1){
-        falling.forEach(({chip})=>chip.remove());
-        onImpact();
-        settle(targets,2*furthest/(duration/1000));
-        return;
-      }
-      const travel=progress*progress;
-      for(const {chip,distance} of falling){
-        chip.style.transform=`translate(-50%, ${travel*distance}px)`;
-      }
+      if(entry!==current()||!dropping){scene.destroy();return;}
+      const progress=(now-start)/duration;
+      if(progress>=1||!lessonDuration()){scene.destroy();onImpact();return;}
+      scene.seek(progress);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -2740,69 +2678,60 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
   // Preview frames never commit a move. Replay uses the last history entry read-only.
   function teach(before,op,amount,after,replay=false){
     const ms=lessonDuration(),entry=current(),pans=[$('left'),$('right')];
-    const steps=BalanceDesk.showingSteps(),regular=!before.stage7&&!groupFor(before);
-    const change=regular&&op!=='swap'&&amount;
+    const steps=BalanceDesk.showingSteps();
+    if(op==='stage7')op=history.at(-1).stage7Action;
+    const arithmetic=amount!=null&&['add','subtract','addVariable','remove','multiply','divide'].includes(op);
+    const decimal=replay?history.at(-1).decimal:inputDecimal();
+    const label=arithmetic?cardLabel(op,amount,decimal):null;
     dropping=true;render();
     const caption=document.createElement('div');caption.className='bm-caption';
     $('deskMessage').append(caption);
-    let lastCaption;
-    const say=text=>{
-      if(text===lastCaption)return;
-      lastCaption=text;
-      caption.classList.toggle('bm-formula',text===formula);
-      caption.replaceChildren(equationContent(text));
-    };
     const show=state=>{
+      if(state.stage7){
+        $('equation').dataset.stage7='true';$('equation').replaceChildren(V.equation(state.stage7));
+        V.paintPan(pans[0],state.stage7.left);V.paintPan(pans[1],state.stage7.right);return;
+      }
+      delete $('equation').dataset.stage7;
       BalanceDesk.equation($('equation'),equation(state),equationContent);
       const [a,b,c,d,s=1]=state;
-      if(state.stage7){V.paintPan(pans[0],state.stage7.left);V.paintPan(pans[1],state.stage7.right);return}
       if(groupFor(state)){const group=groupFor(state);pan(group.side==='left'?'right':'left',...group.other,1);groupPan(group);}
       else{pan('left',a,b,s);pan('right',c,d,s,solved(state))}
     };
     let scene,finished=false;
     function end(){
-      scene?.destroy();caption.remove();pans.forEach(el=>el.style.removeProperty('opacity'));
+      scene?.destroy();caption.remove();
       if(current()!==entry||!dropping)return;
       dropping=false;
       if(replay){render();$('againStep').focus({preventScroll:true});return}
       selectedCard=null;freeRaw='';freeVariable=false;freePart=0;freeOp='';
-      perform(op,amount,true);
+      perform(op,amount,true,decimal);
     }
     if(!ms&&!replay){end();return}
-    if(replay)show(before);
-    const formula=op==='swap'?explainOperation(op):change?sameOperation(before,op,amount,true):equation(before);
-    say(formula);
-    // With motion disabled, replay is a static review of the last step.
+    const formula=op==='swap'?explainOperation(op):arithmetic?sameOperation(before,op,amount,true,decimal):equation(before);
     if(!ms){
       end();$('feedback').replaceChildren(equationContent(formula));return;
+    }
+    if(replay){show(before);BalanceDesk.refresh({stage,mode,feedback,busy:true});}
+    if(label&&!steps){
+      scene=BalanceMotion.create({pans,operation:op,label,render:equationContent});
+    }else{
+      caption.classList.add('bm-formula');
+      caption.append(equationContent(formula));
     }
     const start=performance.now();
     function tick(now){
       if(entry!==current()||!dropping||!lessonDuration()){end();return}
-      const t=(now-start)*3500/ms;
-      if(t>=3500){end();return}
-      if(t>=2700){
-        if(!finished){
-          scene?.destroy();scene=null;show(after);finished=true;
-          say(trMotion('両辺を整理しました','Both sides simplified','两边已化简'));
-        }
-      }else if(t>=600){
-        if(scene===undefined){
-          scene=null;
-          if(change&&!steps){
-            try{scene=window.BalanceMotion.create({pans,before,operation:op,amount,language})}
-            catch(error){console.warn(error)}
-          }
-        }
-        if(scene){
-          const u=t<1400?(t-600)/800*scene.pause:t<2200?scene.pause:scene.pause+(1-scene.pause)*(t-2200)/500;
-          say(scene.seek(u));
-        }else{
-          say(formula);
-          if(t>=2200&&!steps)pans.forEach(el=>el.style.opacity=String(1-.6*(t-2200)/500));
-        }
+      const t=(now-start)*speeds.slow/ms;
+      if(t>=speeds.slow){end();return}
+      if(t<BalanceMotion.duration)scene?.seek(t/BalanceMotion.duration);
+      else if(!finished){
+        scene?.destroy();scene=null;finished=true;
+        show(after);
+        BalanceDesk.refresh({stage,mode,feedback,busy:true});
+        caption.classList.remove('bm-formula');
+        const message=arithmetic?explainOperation(op,amount,decimal):trMotion('両辺を整理しました','Both sides simplified','两边已化简');
+        caption.replaceChildren(feedbackContent(message));
       }
-      if(finished)pans.forEach(el=>el.style.removeProperty('opacity'));
       requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
@@ -2813,7 +2742,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     if(result.error)return;
     if(!before.stage7&&!challengeRun?.active){teach(before,operation,amount,result.state);return}
     dropping=true;render();
-    fall(cardLabel(operation,amount),operation,[$('left'),$('right')],()=>{
+    fall(cardLabel(operation,amount,inputDecimal()),operation,[$('left'),$('right')],()=>{
       selectedCard=null;freeRaw='';freeVariable=false;freePart=0;freeOp='';
       dropping=false;perform(operation,amount,false);
     });

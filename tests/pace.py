@@ -36,7 +36,10 @@ def check(browser,w,h,speed):
     solved=page.evaluate('motionRead()')
     assert solved==dict(count=3,busy=False,state=[1,0,0,7])
     page.locator('#againStep').tap()
+    expected_cards=[] if speed=='off' else ['÷(−3)']*2
+    assert page.locator('.falling').all_text_contents()==expected_cards
     page.wait_for_function('!motionRead().busy')
+    assert not page.locator('.falling,.bm-dropping').count()
     assert page.evaluate('motionRead()')==solved
     log.append(geometry(page))
     print(w,h,speed,initial,[r for r in log if r!=initial],errors,flush=True)
