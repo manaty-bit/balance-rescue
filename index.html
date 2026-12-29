@@ -1601,7 +1601,8 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
   let guideState=null,guideStep=0,guideMessage='',guideOptions=null;
   let stage7Pending=null,stage7Memory={},stage7Notice='';
   const demoMotion=preview.get('demo')==='motion';
-  const practiceLevel=demoMotion?[[-3,-2,0,-23]]:[[1,1,0,3]];
+  const demoNine=requestedStage===0&&preview.get('demo')==='nine';
+  const practiceLevel=demoMotion?[[-3,-2,0,-23]]:demoNine?[[1,9,0,4]]:[[1,1,0,3]];
   let challengeLevels=[],stageRound=[];
   const recentKey='balance-lab-stage-recent-v2';
   let recentStages=Array.from({length:6},()=>[]);
@@ -2374,6 +2375,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     document.documentElement.lang=language==='zh'?'zh-CN':language;
     $('languageZh').setAttribute('aria-pressed',String(language==='zh'));
     document.querySelectorAll('[data-label]').forEach(el=>el.replaceChildren(equationContent(copy()[el.dataset.label])));
+    if(demoNine)$('practiceGuide').replaceChildren(feedbackContent(trMotion('両辺から 9 をひいてみよう。','Subtract 9 from both sides.','试着从等式两边同时减去 9。')));
     document.querySelector('.board').setAttribute('aria-label',copy().balance);
     $('language').setAttribute('aria-pressed',String(language==='en'));
     $('languageJa').setAttribute('aria-pressed',String(language==='ja'));

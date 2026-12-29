@@ -179,9 +179,16 @@ try{
   }
   assert.equal(await page.evaluate(state=>BalanceRescue.form(state)===3,linear),true);
   assert.equal(await page.locator('#next').isVisible(),true);
-  assert.match(await page.locator('#feedback').innerText(),/解が求まりました/);
+  // In balance mode the solved state replaces the transient feedback with a verification panel.
+  const check=page.locator('#solution #checkWork');
+  assert.ok(await check.isVisible());
+  assert.match(await check.innerText(),/解が求まりました/);
+  assert.match(await check.innerText(),/左辺と右辺が一致しました/);
+  assert.equal(await page.locator('#feedback').textContent(),'');
+  assert.ok(await check.locator('math').count()>0);
   assert.ok(await page.locator('#history math').count()>0);
   await page.locator('#next').click();
+  if(i<examples.length-1)assert.ok(await check.isHidden());
  }
  assert.equal(await page.locator('#recordDialog').isVisible(),true);
  assert.match(await page.locator('#recordList').innerText(),/全6問/);
