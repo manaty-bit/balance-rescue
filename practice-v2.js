@@ -228,7 +228,7 @@ function next(){
   if(index>=0)[bag[index],bag[bag.length-1]]=[bag[bag.length-1],bag[index]];
  }
  elapsed.checkpoint();
- growth.prefer(bag,lastKey);level=0;guideMiss=false;rules.open=false;
+ growth.prefer(bag,lastKey);level=0;guideMiss=false;
  question=bag.pop();guidedStep=0;guidedWrong=false;guidedMessage='';guidedOptions=[];practice.begin(String(++practiceId),question.t);lastKey=question.key;remember(question);answered=false;outcome='';input.value='';answerPart=0;renderQuestion();
 }
 function solutions(q){
@@ -340,8 +340,7 @@ const tr=(ja,en,zh)=>lang()==='ja'?ja:lang()==='en'?en:zh;
 const growth=balanceGrowth({lang,labels:w,el,statsBody,table,details:practiceResults,totalInfo,privacy,skip,save,
  legacyTotals,practiceState:()=>practice.snapshot(),store:balanceSession.storage,teacher:balanceSession.teacher,
  retry:i=>{filter=i;advancedLevel=0;levelSelect.value='0';select.value=String(i);bag=[];restartPractice();document.dispatchEvent(new Event('br2modechange'));panel.scrollIntoView({block:'start'});}});
-const helpBtn=el('button'),hintBox=el('div'),rules=el('details'),ruleTitle=el('summary'),ruleBody=el('div');
-rules.className='bl-study';rules.id='practice-rules';rules.append(ruleTitle,ruleBody);work.append(rules);
+const helpBtn=el('button'),hintBox=el('div');
 hintBox.id='hint-step';hintBox.setAttribute('role','status');helpBtn.id='practice-hint';helpBtn.type='button';
 actions.prepend(helpBtn);actions.before(hintBox);
 let level=0,guideMiss=false;
@@ -389,8 +388,6 @@ new MutationObserver(paintRule).observe(document.querySelector('.board'),{attrib
 new MutationObserver(paintRule).observe($('stage'),{attributes:true,subtree:true,attributeFilter:['aria-current']});
 function paintHint(){
  const v=practice.snapshot(),q=question;
- ruleTitle.textContent=tr('ルールと例題','Rule & example','规则与例题');
- ruleContent(ruleBody,q.t);
  helpBtn.hidden=answered||v.closed;
  helpBtn.disabled=level===3;
  helpBtn.textContent=tr('ヒント','Hint','提示')+' '+Math.min(3,level+1)+'/3'+(v.combo?' · '+tr('あと','Left ','剩余')+(3-v.budgetUsed)+tr('回でコンボ終了',' to reset','次归零'):'');
