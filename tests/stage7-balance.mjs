@@ -75,10 +75,24 @@ try{
   });
   assert.deepEqual(weights,[]);
  }
+ async function checkSignedInput(field){
+  for(const value of ['-4','-12','-99']){
+   await field.fill(value);
+   const fits=await field.evaluate(el=>{
+    const cs=getComputedStyle(el),ctx=document.createElement('canvas').getContext('2d');
+    ctx.font=cs.fontSize+' '+cs.fontFamily;
+    const width=el.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+    const row=el.closest('.expand-fields');
+    return ctx.measureText(el.value).width<=width+1&&row.scrollWidth<=row.clientWidth+1;
+   });
+   assert.ok(fits,'signed coefficient clipped: '+value);
+  }
+ }
  async function expand(s,wrong=false){
   const {side,index,term:t}=M.pendingGroups(s)[0],a=t.k*t.a,b=t.k*t.b;
   await page.locator('[data-stage7-group="'+side+':'+index+'"]').click();
   const input=i=>page.locator('[data-stage7-input="'+i+'"]');
+  if(page.viewportSize().width===320)await checkSignedInput(input(0));
   await input(0).fill(String(a));
   const sign=v=>page.locator('[data-stage7-sign="'+v+'"]');
   assert.equal(await page.locator('[data-stage7-sign]').count(),2);
@@ -110,6 +124,11 @@ try{
   await page.locator('#stage7Task .stage7-check').click();
   return M.combineSide(s,side,a,b<0n?'-':'+',abs(b)).state;
  }
+ await page.setViewportSize({width:320,height:568});
+ await page.goto(url+'?stage=6');
+ await page.locator('#openGroup').click();
+ await checkSignedInput(page.locator('#expandTerm0'));
+ await page.setViewportSize({width:1366,height:768});
  await page.goto(url+'?stage=7');
  assert.match(await page.locator('#stageName').innerText(),/7.*分数の応用/);
  for(let i=0;i<examples.length;i++){

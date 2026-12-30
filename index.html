@@ -356,7 +356,6 @@ body > footer a { color: var(--green); }
 .stage7-task math mo[stretchy="false"]{font-family:var(--math-display)}
 .stage7-expression-editor{align-items:center;gap:clamp(5px,1vw,12px);flex-wrap:nowrap}
 .stage7-expression-editor .expand-value{gap:2px}
-.stage7-expression-editor .expand-field input{width:clamp(44px,10vw,84px)}
 .stage7-sign-group{display:flex;gap:4px;align-items:center}
 .stage7-sign-group button{min-width:38px;min-height:46px;padding:4px 8px;font-size:1.4rem;background:#fff;color:#173c35;border:2px solid #a3b7ac}
 .stage7-sign-group button[aria-pressed=true]{border-color:#176b54;background:#dcefe5;box-shadow:0 0 0 1px #176b54}
@@ -364,7 +363,7 @@ body > footer a { color: var(--green); }
 .stage7-task .stage7-group-list button math{font-size:clamp(1.2rem,2vw,1.6rem)}
 .stage7-task .stage7-group-list button{padding:9px;min-height:62px}
 .stage7-task .stage7-side-prompt{font-size:clamp(1.15rem,2vw,1.5rem)}
-@media(max-width:450px){.stage7-sign-group button{min-width:32px;padding:3px;min-height:40px}.stage7-expression-editor .expand-field input{width:48px}.stage7-task .stage7-choices button{min-height:54px;padding:9px 4px}}
+@media(max-width:450px){.stage7-sign-group button{min-width:32px;padding:3px;min-height:40px}.stage7-task .stage7-choices button{min-height:54px;padding:9px 4px}}
 .stage7-task .guide-choices button[data-wrong=true]{border-color:#b14545;background:#fae3e3;color:#742525}
 .stage7-group-list{display:flex;flex-wrap:wrap;gap:6px}
 .stage7-group-list button{display:grid;justify-items:center;gap:3px;min-height:48px;max-width:100%;flex:1 1 100px}
@@ -834,8 +833,12 @@ body[data-br2-theme=simple] .combine-target{outline-color:#95610c}
 .expand-keys button[data-key="C"]:last-child{grid-column:span 3}
 .expand-fields-split{gap:clamp(6px,1.3vw,12px);align-items:center;flex-wrap:nowrap}
 .expand-fields-split .expand-value{gap:2px}
-.expand-fields-split .expand-field:first-child input,.expand-fields-split .expand-field:last-child input{width:clamp(48px,13vw,82px)}
-.expand-fields-split .expand-field:nth-child(2) input{width:clamp(36px,9vw,56px)}
+/* Reserve room for a signed coefficient beside x, including on narrow phones. */
+:is(.stage7-expression-editor,.expand-fields-split) .expand-field input{
+ box-sizing:border-box;flex:none;width:clamp(68px,11vw,112px);min-width:68px;
+ padding:2px 3px;min-height:44px;font-size:clamp(21px,2vw,26px)
+}
+.expand-fields-split .expand-field:nth-child(2) input{width:clamp(44px,9vw,56px);min-width:44px}
 .expand-fields-split .expand-x math{margin:0;font-size:1em}
 #expandedPreview{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.35em;row-gap:.1em}
 #expandedPreview>math{font-size:1.12em}
@@ -2437,7 +2440,7 @@ practice:'0 · 操作入门',practiceGuide:'从天平两边取走相同的重量
     const {op,n,correct,operations,results}=guideOptions;
     const p=document.createElement('p');p.className='guide-kicker';p.textContent=(ja?'STEP ':'STEP ')+(guideStep+1)+' / 2';
     const title=document.createElement('h2');
-    const target={multiply:ja?'分母（または小数の桁）をそろえるために、両辺に何をかける？':(document.documentElement.lang==='zh-CN'?'乘以几可以消去公分母？':'Which multiplication clears the current common denominator?'),remove:ja?'右辺の文字の項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去右边含未知数的项？':'Which operation cancels the variable on the right?'),addVariable:ja?'右辺の文字の項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去右边含未知数的项？':'Which operation cancels the variable on the right?'),subtract:ja?'左辺の定数項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的常数项？':'Which operation cancels the constant on the left?'),add:ja?'左辺の定数項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的常数项？':'Which operation cancels the constant on the left?'),divide:ja?'x の係数を1にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样使 x 的系数为 1？':'Which operation makes the coefficient of x equal to one?')};
+    const target={multiply:ja?'分母を払う（または小数を整数にする）には、両辺に何をかける？':(document.documentElement.lang==='zh-CN'?'乘以几可以消去公分母？':'Which multiplication clears the current common denominator?'),remove:ja?'右辺の文字の項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去右边含未知数的项？':'Which operation cancels the variable on the right?'),addVariable:ja?'右辺の文字の項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去右边含未知数的项？':'Which operation cancels the variable on the right?'),subtract:ja?'左辺の定数項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的常数项？':'Which operation cancels the constant on the left?'),add:ja?'左辺の定数項を0にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样消去左边的常数项？':'Which operation cancels the constant on the left?'),divide:ja?'x の係数を1にする操作は？':(document.documentElement.lang==='zh-CN'?'怎样使 x 的系数为 1？':'Which operation makes the coefficient of x equal to one?')};
     const aim=ja?target[op].replace('を0にする操作は？','を0にするには、両辺に何をする？').replace('を1にする操作は？','を1にするには、両辺に何をする？'):target[op];
     title.append(equationContent(guideStep===0?aim:(ja?'計算すると、どの式になる？':(document.documentElement.lang==='zh-CN'?'运算后得到哪个方程？':'Which equation results from this operation?'))));
     const expr=document.createElement('div');expr.className='guide-current';
@@ -3087,7 +3090,7 @@ star(1200,880,19,G)
 <script id="ml-brand-nav-js">(()=>{const el=document.querySelector('[data-ml-app-home]');if(!el)return;if(el.tagName!=='BUTTON')el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}});})();</script>
 <script src="./practice-session-v1.js"></script>
 <script src="./growth.js"></script>
-<script src="./practice-v2.js"></script>
+<script src="./practice-v2.js?v=20261230"></script>
 <script>
 (()=>{
  const byId=id=>document.getElementById(id),menu=byId('teacherMenu'),teacher=balanceSession.teacher;
