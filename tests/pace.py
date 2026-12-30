@@ -49,6 +49,37 @@ def check(browser,w,h,speed):
     assert page.locator('#solution').is_hidden()
     page.close()
 
+def check_landing(browser,w,h):
+    page=browser.new_page(viewport=dict(width=w,height=h),has_touch=True,locale='ja-JP',is_mobile=True)
+    page.route('**/*',local)
+    page.goto('http://localhost/index.html?stage=1')
+    page.evaluate('document.fonts.ready')
+    page.evaluate('motionCase([5,[1,2,0,8,4]])')
+    page.locator('#cards [data-op=subtract]').tap()
+    for key in '1/2': page.locator(f'#freeKeys [data-key="{key}"]').tap()
+    # Seek the actual effects at equal intervals, independent of machine speed.
+    frames=page.evaluate("""()=>{
+      document.querySelector('#drop').click();
+      const cards=[...document.querySelectorAll('.falling')];
+      const moves=cards.map(el=>el.getAnimations()[0]);
+      moves.forEach(a=>a.pause());
+      const samples=Array.from({length:49},(_,i)=>{
+        for(const a of moves)a.currentTime=a.effect.getTiming().duration*(600+800*i/48)/2700;
+        return cards.map(el=>el.getBoundingClientRect().top);
+      });
+      for(const a of moves){a.currentTime=0;a.play()}
+      return samples;
+    }""")
+    assert len(frames[0])==2
+    for path in zip(*frames):
+        steps=[b-a for a,b in zip(path,path[1:])]
+        assert min(steps)>=-0.01 and max(steps)>0, steps
+        assert max(steps[0],steps[-1])<max(steps)*.1, steps
+    beam=page.locator('.scale').bounding_box()['y']
+    page.wait_for_function('!motionRead().busy',timeout=7000)
+    assert abs(page.locator('.scale').bounding_box()['y']-beam)<1
+    page.close()
+
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ.get('CHROME_BIN'))
     failures=[]
@@ -56,3 +87,4 @@ with sync_playwright() as pw:
         try: check(b,*args)
         except Exception as err: failures.append((args,str(err)))
     assert not failures,failures
+    for w,h in [(320,568),(390,844)]: check_landing(b,w,h)

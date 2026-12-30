@@ -45,3 +45,19 @@ body #focusWork .board[data-practice-drop=true] #deskVisual .pan{min-height:clam
 #lessonCount{display:none}
 #focusWork .control-panel:has(#solution:not([hidden])) #lessonCount{display:block;margin-right:auto;color:var(--desk-muted);font-size:.82rem}
 #deskMessage .bm-formula{font:400 clamp(1rem,4vw,1.45rem)/1.25 var(--math-display,serif)}
+/* In the stacked phone layout, keep the beam still when the two fraction
+   fields close. Both rows, the bar, gaps and button borders fit this height. */
+@media(max-width:699px),(max-width:820px) and (orientation:portrait){
+ #focusWork #dropControls #cards{
+  --fraction-row:clamp(22px,3dvh,30px);
+  min-height:calc(2 * var(--fraction-row) + 6px);
+ }
+ #focusWork #dropControls #cards button[data-wide=true]:has(.fraction-editor){padding-block:0}
+ #focusWork #dropControls #cards button[data-wide=true] .fraction-editor{gap:1px}
+ #focusWork #dropControls #cards button[data-wide=true] .fraction-cell{min-height:var(--fraction-row);padding-block:0}
+}
+/* Recover the extra 6px from gaps on small phones, keeping full-size keys. */
+@media(max-width:699px) and (max-height:635px){
+ #focusWork .guidance .control-panel:has(#dropControls:not([hidden])){row-gap:1px}
+ #focusWork #dropControls,#focusWork #dropControls #freeKeys{row-gap:2px}
+}
